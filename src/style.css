@@ -358,6 +358,9 @@ body {
 @media (min-width: 900px) {
   .lobby .logo { font-size: clamp(40px, 9vh, 72px); }
   .lobby .menu { padding: clamp(10px, 2.4vh, 24px); }
+  /* 遊戲與選關：在「扣掉走道」後的空間裡垂直置中 */
+  #app:has(.game, .levels-screen) { min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; }
+  #app:has(.game, .levels-screen) > div { flex: 1; display: flex; flex-direction: column; justify-content: center; }
   #app:has(.lobby) { padding-bottom: 104px; } /* 大廳內容可以稍微壓到走道上緣 */
   .lobby { padding-bottom: 0; }
   @media (max-height: 640px) { #app:has(.lobby) { padding-bottom: 64px; } }
