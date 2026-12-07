@@ -1,12 +1,17 @@
 // 遊戲畫面（DOM）
 import {
   Game, newGame, select, moveSelection, inputNumber, clearCell, toggleNoteMode,
-  restart, findConflicts, isPeer,
+  restart, findConflicts, isPeer, useHint, MAX_HINTS,
 } from '../game/board';
+import { Saved, clearSaved, fmtTime, recordClear, saveProgress } from '../game/records';
 import { decorHtml } from './decor';
 
 export interface GameOptions {
   puzzle: string;
+  solution: string;
+  diff: string;
+  level: number;
+  resume?: Saved | null;
   title: string;
   onBack: () => void;
   onNext: (() => void) | null; // 最後一關為 null
@@ -14,11 +19,24 @@ export interface GameOptions {
 
 export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
   const { title } = opts;
-  const g: Game = newGame(opts.puzzle);
+  const g: Game = newGame(opts.puzzle, opts.solution);
+  let secs = 0;
+  let finished = false;
+  const rs = opts.resume;
+  if (rs && rs.d === opts.diff && rs.n === opts.level) {
+    g.cells.forEach((c, i) => {
+      if (c.given) return;
+      c.value = rs.vals[i] || 0;
+      c.notes = rs.notes[i] || 0;
+      c.locked = rs.locked.includes(i) && c.value !== 0;
+    });
+    g.hints = Math.max(0, Math.min(MAX_HINTS, rs.hints));
+    secs = Math.max(0, Math.floor(rs.secs));
+  }
 
   root.innerHTML = `
     <main class="game">
-      <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${title}</h2></div>
+      <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${title}</h2><span class="timer" aria-label="計時">00:00</span></div>
       <div class="board" role="grid" aria-label="數獨盤面"></div>
       <div class="win" hidden>
         <div>🎉 過關了！太棒了！</div>
@@ -30,9 +48,11 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
       <div class="pad">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="btn btn-sub pad-num" data-n="${n}">${n}</button>`).join('')}
       </div>
+      <p class="hint-msg" aria-live="polite"></p>
       <div class="tools">
         <button class="btn btn-sub" data-act="note" aria-pressed="false">筆記：關</button>
         <button class="btn btn-sub" data-act="erase">清除</button>
+        <button class="btn btn-sub" data-act="hint">提示</button>
         <button class="btn btn-danger" data-act="restart">重新開始本關</button>
       </div>
       <div class="modal" hidden>
@@ -50,6 +70,9 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
   const boardEl = root.querySelector<HTMLDivElement>('.board')!;
   const winEl = root.querySelector<HTMLDivElement>('.win')!;
   const modal = root.querySelector<HTMLDivElement>('.modal')!;
+  const timerEl = root.querySelector<HTMLElement>('.timer')!;
+  const hintBtn = root.querySelector<HTMLButtonElement>('[data-act="hint"]')!;
+  const msgEl = root.querySelector<HTMLElement>('.hint-msg')!;
   const noteBtn = root.querySelector<HTMLButtonElement>('[data-act="note"]')!;
 
   const cellEls: HTMLDivElement[] = [];
@@ -61,6 +84,31 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     cellEls.push(el);
     boardEl.appendChild(el);
   }
+
+  function persist(): void {
+    if (finished || g.won) return;
+    const used = g.cells.some((c) => !c.given && (c.value !== 0 || c.notes !== 0));
+    if (!used && secs === 0) return;
+    saveProgress({
+      d: opts.diff,
+      n: opts.level,
+      vals: g.cells.map((c) => (c.given ? 0 : c.value)),
+      notes: g.cells.map((c) => c.notes),
+      locked: g.cells.flatMap((c, i) => (c.locked ? [i] : [])),
+      secs,
+      hints: g.hints,
+    });
+  }
+
+  const running = (): boolean => !document.hidden && !g.won;
+  const timer = window.setInterval(() => {
+    if (!running()) return;
+    secs++;
+    timerEl.textContent = fmtTime(secs);
+  }, 1000);
+  const onVis = (): void => { if (document.hidden) persist(); };
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('pagehide', persist);
 
   function render(): void {
     const bad = findConflicts(g.cells);
@@ -86,6 +134,13 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     noteBtn.setAttribute('aria-pressed', String(g.noteMode));
     noteBtn.classList.toggle('on', g.noteMode);
     winEl.hidden = !g.won;
+    hintBtn.textContent = `提示（剩 ${g.hints}）`;
+    timerEl.textContent = fmtTime(secs);
+    if (g.won && !finished) {
+      finished = true;
+      recordClear(opts.diff, opts.level, secs);
+      clearSaved();
+    } else persist();
   }
 
   boardEl.addEventListener('click', (e) => {
@@ -102,12 +157,25 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     if (b.dataset.n) inputNumber(g, Number(b.dataset.n));
     else if (b.dataset.act === 'note') toggleNoteMode(g);
     else if (b.dataset.act === 'erase') clearCell(g);
+    else if (b.dataset.act === 'hint') {
+      const res = useHint(g);
+      msgEl.textContent = {
+        used: '已填入正確答案並鎖定',
+        'none-left': '提示次數用完了',
+        'no-select': '請先選一個空格或填錯的格子，再按提示',
+        correct: '這格不需要提示（不扣次數）',
+      }[res];
+    }
     else if (b.dataset.act === 'restart') modal.hidden = false;
     else if (b.dataset.act === 'back' || b.dataset.act === 'levels') return opts.onBack();
     else if (b.dataset.act === 'next') return opts.onNext?.();
     else if (b.dataset.act === 'cancel') modal.hidden = true;
     else if (b.dataset.act === 'confirm') {
       restart(g);
+      secs = 0;
+      finished = false;
+      msgEl.textContent = '';
+      clearSaved();
       modal.hidden = true;
     }
     render();
@@ -136,5 +204,11 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
   document.addEventListener('keydown', onKey);
 
   render();
-  return () => document.removeEventListener('keydown', onKey);
+  return () => {
+    persist();
+    window.clearInterval(timer);
+    document.removeEventListener('keydown', onKey);
+    document.removeEventListener('visibilitychange', onVis);
+    window.removeEventListener('pagehide', persist);
+  };
 }
