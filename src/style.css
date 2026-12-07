@@ -187,7 +187,12 @@ body {
 .tabs .tab:active, .levels .lv:active { background: var(--dc-press); }
 .tabs .tab.on { box-shadow: 0 0 0 var(--ink); transform: translateY(var(--shadow-y)); background: var(--dc-press); }
 
-/* 浮水印：左藍右黑的牛仔警長，大大的填滿背景（被內容擋住也沒關係） */
+/* 左藍右黑的牛仔警長：正常顯示（不透明），放在兩側空曠處；手機版不放 */
+.watermark { position: fixed; z-index: -1; top: 52%; height: min(36vh, 280px, 20vw); aspect-ratio: 96 / 108; pointer-events: none; }
+.watermark.left { left: 4vw; transform: translateY(-50%); }
+.watermark.right { right: 4vw; transform: translateY(-50%) scaleX(-1); }
+.watermark svg { width: 100%; height: 100%; display: block; }
+@media (max-width: 899px) { .watermark { display: none; } }
 
 /* 上方「益智屋」浮水印：只在電腦版，放在頂部中央的空白處 */
 .house-mark { display: none; }
@@ -364,6 +369,8 @@ body {
 /* 企鵝：換人淡入、浮水印換動作淡出淡入、更多表演動畫 */
 .walker-in.fresh, .deco-peng { animation: fresh 0.6s ease-out; }
 @keyframes fresh { from { opacity: 0; } }
+.watermark { transition: opacity 0.35s; }
+.watermark.swap { opacity: 0; }
 @media (min-width: 900px) {
   .walker.jump svg { animation: jump 0.9s ease-in-out infinite; }
   .walker.jump-hi svg { animation: jump-hi 1.3s ease-in-out infinite; }

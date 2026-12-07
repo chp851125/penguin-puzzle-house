@@ -1,5 +1,5 @@
 // 電腦版舞台：底部走道（企鵝走來走去：走路時側面、表演時正面；會慢慢換人）；背景浮水印＝左藍右黑兩隻牛仔警長，會定時換動作
-import { PENGUINS, PenguinId, Pose, canSide, poseSvg, randomPoseFor } from '../art/penguins';
+import { PENGUINS, PenguinId, Pose, SHERIFF_POSES, canSide, poseSvg, randomPoseFor, sheriffColor, sheriffSvg } from '../art/penguins';
 import { HOUSE_ITEMS, SCENES, SCENE_IDS, SceneId } from '../art/scenes';
 import { pickDifferent, pickOne, pickPenguins, randomScale } from './decor';
 
@@ -44,6 +44,9 @@ interface Walker {
 }
 
 let stage: HTMLElement | null = null;
+let marks: HTMLElement[] = [];
+let markPoses: Pose[] = [];
+const MARK_COLORS = [0, 9];
 let house: HTMLElement | null = null;
 let walkers: Walker[] = [];
 let lastLeft: SceneId | null = null;
@@ -67,12 +70,25 @@ export function refreshStage(): void {
     stage.className = 'stage';
     stage.setAttribute('aria-hidden', 'true');
     document.body.prepend(stage);
+    marks = ['left', 'right'].map((side) => {
+      const wm = document.createElement('div');
+      wm.className = `watermark ${side}`;
+      wm.setAttribute('aria-hidden', 'true');
+      document.body.prepend(wm);
+      return wm;
+    });
     house = document.createElement('div');
     house.className = 'house-mark';
     house.setAttribute('aria-hidden', 'true');
     document.body.prepend(house);
     requestAnimationFrame(tick);
+    setInterval(rotate, 8000);
   }
+  // 浮水印：藍色在左、黑色在右，動作每次隨機（兩隻不同）
+  const poses = shuffle(SHERIFF_POSES);
+  markPoses = [poses[0], poses[1]];
+  marks.forEach((_, i) => drawMark(i));
+
   // 益智屋：整個畫面是一棟大房子（屋頂＋牆），牆上掛著益智小物；企鵝住在裡面（在它們上層）
   const slots = [[4, 20], [12, 42], [5, 62], [20, 14], [17, 70], [95, 20], [87, 42], [94, 62], [80, 14], [82, 70]];
   const picks = shuffle(HOUSE_ITEMS);
@@ -107,6 +123,23 @@ export function refreshStage(): void {
     place(w);
     return w;
   });
+}
+
+function drawMark(i: number): void {
+  marks[i].innerHTML = sheriffSvg(sheriffColor(MARK_COLORS[i]), markPoses[i], { blush: Math.random() < 0.5 });
+}
+
+/** 停在同一頁也會變化：浮水印換動作、走道上換一隻新企鵝 */
+function rotate(): void {
+  if (document.hidden || reduce.matches || !stage) return;
+  const i = Math.floor(Math.random() * marks.length);
+  const next = pickDifferent(SHERIFF_POSES, markPoses[i]);
+  marks[i].classList.add('swap');
+  setTimeout(() => {
+    markPoses[i] = next;
+    drawMark(i);
+    marks[i].classList.remove('swap');
+  }, 350);
 }
 
 /** 換成另一隻（保留原本顏色，讓畫面上顏色仍不重複） */
