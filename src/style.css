@@ -161,3 +161,25 @@ body {
   text-align: center;
 }
 .modal-btns { display: flex; gap: 12px; justify-content: center; margin-top: 12px; }
+
+/* ===== 大廳／選單畫面 ===== */
+.screen { max-width: 480px; margin: 0 auto; padding: 12px 12px 24px; display: flex; flex-direction: column; gap: var(--gap); }
+.topbar { display: flex; align-items: center; gap: 12px; }
+.topbar h2 { margin: 0; font-size: 22px; }
+.topbar .back { padding: 8px 16px; white-space: nowrap; }
+.game .topbar .game-title { margin: 0; text-align: left; font-size: 20px; }
+.logo { margin: 32px 0 8px; text-align: center; font-size: 48px; letter-spacing: 4px; }
+.menu { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+.menu .btn { width: min(260px, 100%); font-size: 20px; }
+.card { background: var(--card); border: var(--line) solid var(--ink); border-radius: var(--radius-l); padding: 12px 18px; }
+.help h3 { margin: 10px 0 2px; font-size: 18px; }
+.help p { margin: 0; font-size: 16px; color: var(--ink-soft); line-height: 1.5; }
+.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.levels .lv { padding: 8px 0; min-width: 0; }
+
+/* 裝飾：只放在內容下方空白處，不遮擋盤面與按鈕 */
+.decor { position: relative; height: 120px; margin-top: 8px; pointer-events: none; overflow: hidden; }
+.deco-scene { position: absolute; inset: 0; }
+.deco-scene svg { width: 100%; height: 100%; }
+.deco-pengs { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-end; gap: 24px; }
+.deco-peng svg { height: 100px; width: auto; display: block; }
