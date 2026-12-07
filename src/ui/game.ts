@@ -146,7 +146,7 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     noteBtn.setAttribute('aria-pressed', String(g.noteMode));
     noteBtn.classList.toggle('on', g.noteMode);
     winEl.hidden = !g.won;
-    hintBtn.textContent = `提示（剩 ${g.hints}）`;
+    hintBtn.textContent = `提示 ×${g.hints}`;
     timerEl.textContent = fmtTime(secs);
     if (g.won && !finished) {
       finished = true;

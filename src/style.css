@@ -117,8 +117,7 @@ body {
 .cell:nth-child(n+19):nth-child(-n+27), .cell:nth-child(n+46):nth-child(-n+54) { border-bottom: var(--line) solid var(--ink); }
 .cell.given { color: var(--ink); font-weight: 800; background: #f3ead8; }
 .cell.user { color: var(--penguin); font-weight: 600; }
-.cell.peer-line { background: #cfe6f6; }            /* 同列／同行：天藍 */
-.cell.peer-box { background: #e4dcf6; }             /* 同九宮格：淡紫 */
+.cell.peer-line, .cell.peer-box { background: #cfe6f6; } /* 同列／同行／同九宮格：天藍 */
 .cell.same { background: #b4e4c6; box-shadow: inset 0 0 0 3px #4fae7b; } /* 相同數字：薄荷綠＋內框 */
 .cell.selected { background: #ffc94d; box-shadow: inset 0 0 0 3px var(--ink); }
 .cell.conflict { background: var(--pink); color: #c0392b; }
@@ -172,28 +171,38 @@ body {
 .topbar h2 { margin: 0; font-size: 22px; }
 .topbar .back { padding: 8px 16px; white-space: nowrap; }
 .game .topbar .game-title { margin: 0; text-align: left; font-size: 20px; }
+.logo-row { display: flex; align-items: flex-end; justify-content: center; gap: 12px; margin: 24px 0 8px; }
+.logo-row .logo { margin: 0 0 6px; }
+.logo-peng svg { height: 84px; width: auto; display: block; }
 .logo { margin: 32px 0 8px; text-align: center; font-size: 48px; letter-spacing: 4px; }
 .menu { display: flex; flex-direction: column; gap: 16px; align-items: center; }
 .menu .btn { width: min(260px, 100%); font-size: 20px; }
 .card { background: var(--card); border: var(--line) solid var(--ink); border-radius: var(--radius-l); padding: 12px 18px; }
 .help h3 { margin: 10px 0 2px; font-size: 18px; }
 .help p { margin: 0; font-size: 16px; color: var(--ink-soft); line-height: 1.5; }
-.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.levels .lv { padding: 8px 0; min-width: 0; }
+.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 8px; }
+.levels .lv { padding: 12px 0; min-height: 56px; min-width: 0; }
+.d-easy { --dc: #cfeedd; --dc-press: #b4dfc8; }
+.d-medium { --dc: #cfeaf5; --dc-press: #b3d9ea; }
+.d-hard { --dc: #ffd9c2; --dc-press: #f3c0a0; }
+.d-expert { --dc: #ffc2c7; --dc-press: #f2a3aa; }
+.tabs .tab, .levels .lv { background: var(--dc); }
+.tabs .tab:active, .levels .lv:active { background: var(--dc-press); }
+.tabs .tab.on { box-shadow: 0 0 0 var(--ink); transform: translateY(var(--shadow-y)); background: var(--dc-press); }
 
 /* 裝飾：只放在內容下方空白處，不遮擋盤面與按鈕 */
 .decor { position: relative; height: 120px; margin-top: 8px; pointer-events: none; overflow: hidden; }
 .deco-scene { position: absolute; inset: 0; }
 .deco-scene svg { width: 100%; height: 100%; }
-.deco-pengs { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-end; gap: 24px; }
-.deco-peng svg { height: 100px; width: auto; display: block; }
+.deco-pengs { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-end; }
+.deco-peng svg { height: 92px; width: auto; display: block; }
+.deco-pengs { gap: 8px; }
 
 /* ===== Step 6：計時、提示、紀錄 ===== */
 .timer { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 20px; }
 .hint-msg { margin: 0; min-height: 1.4em; text-align: center; font-size: 15px; color: var(--ink-soft); }
 .btn small { display: block; font-size: 12px; font-weight: 400; }
-.lv.cleared { background: var(--mint); }
-.lv small { font-size: 11px; }
+.lv small { font-size: 11px; color: #2f7a52; font-weight: 700; }
 .switch { display: flex; align-items: center; gap: 12px; font-size: 18px; cursor: pointer; user-select: none; }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .switch .track {
@@ -219,32 +228,41 @@ body {
 .side { display: flex; flex-direction: column; gap: var(--gap); }
 
 /* ===== 電腦版：寬版面＋底部走道（企鵝在走道上走動，不碰內容） ===== */
-.stage { display: none; }
+.stage, .sky { display: none; }
 @media (min-width: 900px) {
-  #app { position: relative; z-index: 1; padding-bottom: 160px; }
+  #app { position: relative; z-index: 1; padding-top: 96px; padding-bottom: 160px; }
   .decor { display: none !important; }
+  .sky { display: block; position: fixed; left: 0; right: 0; top: 0; height: 96px; z-index: 0; pointer-events: none; overflow: hidden; background: linear-gradient(var(--ice), var(--paper)); border-bottom: var(--line) solid var(--ink); }
+  .sky > div { position: absolute; bottom: 8px; transform: translateX(-50%); }
+  .sky-item { width: 64px; bottom: 22px !important; opacity: 0.9; }
+  .sky-item svg { width: 100%; display: block; }
+  .perch { display: flex; flex-direction: column; align-items: center; }
+  .perch-peng svg { height: 64px; width: auto; display: block; position: relative; z-index: 1; }
+  .perch-cloud { display: block; width: 84px; height: 20px; margin-top: -14px; border: var(--line) solid var(--ink); border-radius: 999px; background: var(--card); }
   .stage { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 150px; z-index: 0; pointer-events: none; overflow: hidden; }
   .stage-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: var(--ice); border-top: var(--line) solid var(--ink); }
-  .stage-scene { position: absolute; bottom: 30px; width: 240px; opacity: 0.9; }
+  .stage-scene { position: absolute; bottom: 40px; width: 170px; opacity: 0.9; }
   .stage-scene.left { left: 24px; }
   .stage-scene.right { right: 24px; }
   .stage-scene svg { width: 100%; display: block; }
-  .walker { position: absolute; left: 0; bottom: 10px; width: 92px; }
-  .walker-in svg { width: 92px; height: auto; display: block; transform-origin: 50% 100%; }
+  .walker { position: absolute; left: 0; bottom: 10px; width: 80px; }
+  .walker-in svg { width: 80px; height: auto; display: block; transform-origin: 50% 100%; }
   .walker.walking svg { animation: waddle 0.7s ease-in-out infinite; }
   .walker.hop svg { animation: hop 0.6s ease-in-out infinite; }
   @keyframes waddle { 0%, 100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-4px); } }
   @keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
 
   .screen { max-width: 760px; padding-top: 20px; }
-  .logo { font-size: 72px; margin-top: 40px; }
+  .logo { font-size: 72px; }
+  .logo-peng svg { height: 110px; }
+  .logo-row { gap: 28px; margin-top: 16px; }
   .menu { padding: 24px; background: var(--card); border: var(--line) solid var(--ink); border-radius: var(--radius-l); max-width: 420px; margin: 0 auto; width: 100%; }
   .levels { grid-template-columns: repeat(10, 1fr); }
   .tabs .tab { font-size: 20px; }
   .help { columns: 2; column-gap: 32px; }
   .help h3:first-child { margin-top: 0; }
 
-  .game { max-width: 1040px; --bs: min(640px, max(320px, calc(100dvh - 270px))); display: grid; grid-template-columns: var(--bs) 340px; justify-content: center; gap: 16px 32px; align-items: start; }
+  .game { max-width: 1040px; --bs: min(640px, max(320px, calc(100dvh - 380px))); display: grid; grid-template-columns: var(--bs) 340px; justify-content: center; gap: 16px 32px; align-items: start; }
   .game .topbar { grid-column: 1 / -1; }
   .game .board { width: 100%; }
   .game .cell { font-size: clamp(24px, calc(var(--bs) / 15), 38px); }
@@ -252,7 +270,7 @@ body {
   .game .pad { grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .game .pad .btn { font-size: 28px; padding: 14px 0; }
   .game .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .game .tools .btn { font-size: 16px; padding: 6px 4px; }
+  .game .tools .btn { font-size: 16px; padding: 6px 2px; white-space: nowrap; }
   .game .tools .btn-danger { grid-column: 1 / -1; }
 }
 .btn-small { font-size: 16px !important; padding: 8px 16px; }
@@ -260,7 +278,7 @@ body {
 /* ===== Step 7：手機版面 ===== */
 .btn { min-height: max(var(--btn-h), 40px); }
 .pad .btn { min-width: 0; font-size: 18px; }
-.tools .btn { padding: 6px 12px; font-size: 15px; flex: 1 1 auto; }
+.tools .btn { padding: 6px 12px; font-size: 15px; flex: 1 1 auto; white-space: nowrap; }
 .topbar h2, .game .topbar .game-title { min-width: 0; }
 @media (max-width: 420px) {
   .game, .screen { padding: 8px 10px 16px; gap: 8px; }

@@ -1,5 +1,5 @@
 // 大廳、玩法介紹、難度、選關
-import { decorHtml } from './decor';
+import { decorHtml, logoPengs } from './decor';
 import { clearAll, fmtTime, getBest, getSaved, isEnabled, setEnabled } from '../game/records';
 
 export const DIFFS = [
@@ -30,9 +30,10 @@ function bind(root: HTMLElement, h: Record<string, (el: HTMLElement) => void>): 
 
 export function showLobby(root: HTMLElement, nav: Nav): void {
   const saved = getSaved();
+  const lp = logoPengs();
   const dname = saved ? DIFFS.find((x) => x.key === saved.d)?.name : undefined;
   root.innerHTML = `<main class="screen lobby">
-    <h1 class="logo">數獨屋</h1>
+    <div class="logo-row">${lp[0]}<h1 class="logo">數獨屋</h1>${lp[1]}</div>
     <div class="menu">
       ${saved && dname ? `<button class="btn" data-act="resume">繼續遊戲<small>${dname}・第 ${saved.n} 關</small></button>` : ''}
       <button class="btn${saved && dname ? ' btn-sub' : ''}" data-act="start">開始遊戲</button>
@@ -40,7 +41,7 @@ export function showLobby(root: HTMLElement, nav: Nav): void {
       <label class="switch"><input type="checkbox" role="switch" data-act="toggle"${isEnabled() ? ' checked' : ''}><span class="track"><span class="knob"></span></span><span class="switch-text">紀錄 <b>${isEnabled() ? '開' : '關'}</b></span></label>
       <button class="btn btn-danger btn-small" data-act="clear">清除紀錄</button>
     </div>
-    ${decorHtml(2)}
+    ${decorHtml(3)}
     <div class="modal" hidden>
       <div class="modal-card">
         <p class="modal-text"></p>
@@ -114,7 +115,7 @@ export function showLevels(root: HTMLElement, nav: Nav, d: DiffKey = curDiff): v
   root.innerHTML = `<main class="screen levels-screen">
     <div class="topbar">${back('back')}<h2>選擇關卡</h2></div>
     <div class="tabs" role="tablist">
-      ${DIFFS.map((x) => `<button class="btn btn-sub tab" role="tab" data-act="tab" data-d="${x.key}">${x.name}</button>`).join('')}
+      ${DIFFS.map((x) => `<button class="btn btn-sub tab d-${x.key}" role="tab" data-act="tab" data-d="${x.key}">${x.name}</button>`).join('')}
     </div>
     <div class="levels"></div>
     ${decorHtml(1)}
@@ -129,7 +130,7 @@ export function showLevels(root: HTMLElement, nav: Nav, d: DiffKey = curDiff): v
     let h = '';
     for (let i = 1; i <= LEVELS; i++) {
       const best = getBest(curDiff, i);
-      h += `<button class="btn btn-sub lv${best !== undefined ? ' cleared' : ''}" data-act="lv" data-n="${i}">${i}${best !== undefined ? `<small>✓ ${fmtTime(best)}</small>` : ''}</button>`;
+      h += `<button class="btn btn-sub lv d-${curDiff}${best !== undefined ? ' cleared' : ''}" data-act="lv" data-n="${i}">${i}${best !== undefined ? `<small>✓ ${fmtTime(best)}</small>` : ''}</button>`;
     }
     grid.innerHTML = h;
   };
