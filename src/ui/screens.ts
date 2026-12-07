@@ -1,5 +1,6 @@
 // 大廳、玩法介紹、難度、選關
 import { decorHtml } from './decor';
+import { clearAll, fmtTime, getBest, getSaved, isEnabled, setEnabled } from '../game/records';
 
 export const DIFFS = [
   { key: 'easy', name: '簡單' },
@@ -15,7 +16,8 @@ export interface Nav {
   toHelp(): void;
   toDiff(): void;
   toLevels(d: DiffKey): void;
-  toGame(d: DiffKey, n: number): void;
+  toGame(d: DiffKey, n: number, resume?: boolean): void;
+  toResume(): void;
 }
 
 const back = (act: string) => `<button class="btn btn-sub back" data-act="${act}">← 返回</button>`;
@@ -28,15 +30,60 @@ function bind(root: HTMLElement, h: Record<string, (el: HTMLElement) => void>): 
 }
 
 export function showLobby(root: HTMLElement, nav: Nav): void {
+  const saved = getSaved();
+  const dname = saved ? DIFFS.find((x) => x.key === saved.d)?.name : undefined;
   root.innerHTML = `<main class="screen lobby">
     <h1 class="logo">數獨屋</h1>
     <div class="menu">
-      <button class="btn" data-act="start">開始遊戲</button>
+      ${saved && dname ? `<button class="btn" data-act="resume">繼續遊戲<small>${dname}・第 ${saved.n} 關</small></button>` : ''}
+      <button class="btn${saved && dname ? ' btn-sub' : ''}" data-act="start">開始遊戲</button>
       <button class="btn btn-sub" data-act="help">玩法介紹</button>
+      <label class="switch"><input type="checkbox" data-act="toggle"${isEnabled() ? ' checked' : ''}> 紀錄：<b>${isEnabled() ? '開' : '關'}</b></label>
+      <button class="btn btn-danger btn-small" data-act="clear">清除紀錄</button>
     </div>
     ${decorHtml(2)}
+    <div class="modal" hidden>
+      <div class="modal-card">
+        <p class="modal-text"></p>
+        <div class="modal-btns">
+          <button class="btn btn-sub" data-act="cancel">取消</button>
+          <button class="btn btn-danger" data-act="confirm">確定</button>
+        </div>
+      </div>
+    </div>
   </main>`;
-  bind(root, { start: () => nav.toDiff(), help: () => nav.toHelp() });
+  const modal = root.querySelector<HTMLElement>('.modal')!;
+  const text = root.querySelector<HTMLElement>('.modal-text')!;
+  const box = root.querySelector<HTMLInputElement>('[data-act="toggle"]')!;
+  let pending: (() => void) | null = null;
+  const ask = (msg: string, ok: () => void): void => {
+    text.textContent = msg;
+    pending = ok;
+    modal.hidden = false;
+  };
+  box.addEventListener('change', () => {
+    if (box.checked) {
+      setEnabled(true);
+      showLobby(root, nav);
+    } else {
+      box.checked = true; // 確認前維持開啟
+      ask('關閉紀錄會刪除已存的通關、最佳時間與未完成盤面，確定嗎？', () => {
+        setEnabled(false);
+        showLobby(root, nav);
+      });
+    }
+  });
+  bind(root, {
+    start: () => nav.toDiff(),
+    help: () => nav.toHelp(),
+    resume: () => nav.toResume(),
+    clear: () => ask('確定要清除所有紀錄嗎？通關、最佳時間與未完成盤面都會刪除，並關閉紀錄。', () => {
+      clearAll();
+      showLobby(root, nav);
+    }),
+    cancel: () => { modal.hidden = true; pending = null; },
+    confirm: () => { const f = pending; pending = null; modal.hidden = true; f?.(); },
+  });
 }
 
 export function showHelp(root: HTMLElement, nav: Nav): void {
@@ -75,7 +122,10 @@ export function showDifficulty(root: HTMLElement, nav: Nav): void {
 export function showLevels(root: HTMLElement, nav: Nav, d: DiffKey): void {
   const name = DIFFS.find((x) => x.key === d)!.name;
   let grid = '';
-  for (let i = 1; i <= LEVELS; i++) grid += `<button class="btn btn-sub lv" data-act="lv" data-n="${i}">${i}</button>`;
+  for (let i = 1; i <= LEVELS; i++) {
+    const best = getBest(d, i);
+    grid += `<button class="btn btn-sub lv${best !== undefined ? ' cleared' : ''}" data-act="lv" data-n="${i}">${i}${best !== undefined ? `<small>✓ ${fmtTime(best)}</small>` : ''}</button>`;
+  }
   root.innerHTML = `<main class="screen">
     <div class="topbar">${back('back')}<h2>${name}・選擇關卡</h2></div>
     <div class="levels">${grid}</div>
