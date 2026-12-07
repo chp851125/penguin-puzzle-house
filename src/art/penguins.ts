@@ -6,7 +6,7 @@ export type PenguinId = string;
 export type Kind =
   | 'chef' | 'scarf' | 'reader' | 'sleepy' | 'flag' | 'cocoa'
   | 'beanie' | 'bow' | 'crown' | 'shades' | 'phones' | 'party'
-  | 'plain' | 'sheriff';
+  | 'plain' | 'sheriff' | 'friend';
 type Eyes = 'open' | 'closed' | 'happy' | 'wow' | 'wink';
 interface Col { name: string; b: string; d: string }
 
@@ -102,7 +102,7 @@ const stubR = (c: Col, hx: number, hy: number) =>
 const ACC = ['#f08a7a', '#7fc8a4', '#f2cb5c', '#a592d0', '#5fb8c8', '#e8a0b8'];
 const accent = (i: number): string => ACC[(i + 3) % ACC.length];
 
-type SupportKind = Exclude<Kind, 'sheriff'>;
+type SupportKind = Exclude<Kind, 'sheriff' | 'friend'>;
 const BUILDERS: Record<SupportKind, { name: string; make: (c: Col, i: number) => Parts }> = {
   plain: { name: '企鵝', make: () => ({ front: '' }) },
   chef: {
@@ -222,7 +222,11 @@ const BUILDERS: Record<SupportKind, { name: string; make: (c: Col, i: number) =>
 export const SUPPORT_KINDS = (Object.keys(BUILDERS) as SupportKind[]).filter((k) => k !== 'plain');
 
 // 警長企鵝：白臉、黃嘴黃腳、牛仔帽、警長星星（藍色與黑色限定）
-export function sheriffSvg(c: string, pose: Pose = 'stand'): string {
+export const FRIEND_KINDS: SupportKind[] = ['chef', 'scarf', 'beanie', 'bow', 'crown', 'shades', 'phones', 'party'];
+
+interface SheriffOpts { hat?: boolean; star?: boolean; front?: string }
+export function sheriffSvg(c: string, pose: Pose = 'stand', o: SheriffOpts = {}): string {
+  const { hat = true, star = true, front = '' } = o;
   let fl = FL_DOWN;
   let fr = FR_DOWN;
   let eye: Eyes = 'open';
@@ -265,19 +269,23 @@ export function sheriffSvg(c: string, pose: Pose = 'stand'): string {
     ${eyeSet(eye, 27, 53, 40, 5)}
     <ellipse cx="21" cy="50" rx="4.5" ry="3" fill="#ffc2c7" stroke="none"/><ellipse cx="59" cy="50" rx="4.5" ry="3" fill="#ffc2c7" stroke="none"/>
     <ellipse cx="40" cy="49" rx="7.5" ry="${eye === 'wow' || eye === 'happy' ? 6.5 : 5.5}" fill="#f6ee8a" stroke-width="2"/>
-    <path d="M54 58l2.06 5.17l5.54.33l-4.27 3.58l2.37 5.42l-4.7-3l-4.7 3l1.37-5.42l-5.06-3.33l5.5-.33Z" fill="#e8bf94" stroke="#a0524a" stroke-width="2"/>
-    <path d="M26 20C26 4 36 0 43 1c8 1 14 8 14 19Z" fill="#c58a45"/>
+    ${star ? `<path d="M54 58l2.06 5.17l5.54.33l-4.27 3.58l2.37 5.42l-4.7-3l-4.7 3l1.37-5.42l-5.06-3.33l5.5-.33Z" fill="#e8bf94" stroke="#a0524a" stroke-width="2"/>` : ''}
+    ${hat ? `<path d="M26 20C26 4 36 0 43 1c8 1 14 8 14 19Z" fill="#c58a45"/>
     <path d="M13 22q5-8 14-6h26q9-2 14 6q-14 7-27 5q-14 2-27-5Z" fill="#c58a45"/>
-    <path d="M27 17q13 3 26 0" fill="none" stroke-width="2"/>
-    ${before}${after}
+    <path d="M27 17q13 3 26 0" fill="none" stroke-width="2"/>` : ''}
+    ${front}${before}${after}
   </g></svg>`;
 }
 
 export const sheriffColor = (i: number): string => (i === 0 ? '#2f7fd0' : COLORS[i].b);
 
-export const PENGUINS: Record<PenguinId, { name: string; svg: string; kind: Kind; color: number }> = {};
+export const PENGUINS: Record<PenguinId, { name: string; svg: string; kind: Kind; color: number; acc?: SupportKind }> = {};
+const friendFront = (k: SupportKind, i: number): string => BUILDERS[k].make(COLORS[i], i).front;
 COLORS.forEach((c, i) => {
   if (HERO_COLORS.includes(i)) PENGUINS[`sheriff:${i}`] = { name: `${c.name}警長企鵝`, svg: sheriffSvg(sheriffColor(i)), kind: 'sheriff', color: i };
+  for (const k of FRIEND_KINDS) {
+    PENGUINS[`friend-${k}:${i}`] = { name: `${c.name}${BUILDERS[k].name}（警長款）`, svg: sheriffSvg(sheriffColor(i), 'stand', { hat: false, star: false, front: friendFront(k, i) }), kind: 'friend', color: i, acc: k };
+  }
   for (const k of Object.keys(BUILDERS) as SupportKind[]) {
     PENGUINS[`${k}:${i}`] = { name: `${c.name}${BUILDERS[k].name}`, svg: penguin(c, BUILDERS[k].make(c, i), 'stand'), kind: k, color: i };
   }
@@ -287,9 +295,10 @@ COLORS.forEach((c, i) => {
 export function poseSvg(id: PenguinId, pose: Pose): string {
   const p = PENGUINS[id];
   if (p.kind === 'sheriff') return sheriffSvg(sheriffColor(p.color), pose);
+  if (p.kind === 'friend') return sheriffSvg(sheriffColor(p.color), pose, { hat: false, star: false, front: friendFront(p.acc!, p.color) });
   return penguin(COLORS[p.color], BUILDERS[p.kind as SupportKind].make(COLORS[p.color], p.color), pose);
 }
-export const isSheriff = (id: PenguinId): boolean => PENGUINS[id].kind === 'sheriff';
+export const isSheriff = (id: PenguinId): boolean => PENGUINS[id].kind === 'sheriff' || PENGUINS[id].kind === 'friend';
 /** 依角色挑一個隨機動作 */
 export const randomPoseFor = (id: PenguinId): Pose => {
   const list = isSheriff(id) ? SHERIFF_POSES : GENERIC_POSES;
