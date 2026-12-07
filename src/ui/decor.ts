@@ -1,5 +1,5 @@
 // 企鵝與場景輪替：種類與顏色都隨機，不連續重複；只放在空白處
-import { COLORS, HERO_COLORS, PENGUINS, SUPPORT_KINDS, PenguinId, poseSvg, randomPoseFor } from '../art/penguins';
+import { COLORS, FRIEND_KINDS, HERO_COLORS, PENGUINS, SUPPORT_KINDS, PenguinId, poseSvg, randomPoseFor } from '../art/penguins';
 import { SCENES, SCENE_IDS, SceneId } from '../art/scenes';
 
 let lastScene: SceneId | null = null;
@@ -25,8 +25,10 @@ export function pickPenguins(n: number): PenguinId[] {
   const kinds = [...SUPPORT_KINDS].sort(() => Math.random() - 0.5);
   const out: PenguinId[] = [`sheriff:${hero}`];
   for (let i = 1; i < n; i++) {
-    // 配件以警長為基準；其他企鵝配件少一點（偶數位為素色）
-    const kind = i % 2 === 0 ? 'plain' : kinds[((i - 1) >> 1) % kinds.length];
+    // 多數是「警長款」（同警長臉型，無牛仔帽與徽章，改戴其他配件）；每 3 隻夾 1 隻一般款
+    const kind = i % 3 !== 0
+      ? `friend-${FRIEND_KINDS[(i + Math.floor(Math.random() * FRIEND_KINDS.length)) % FRIEND_KINDS.length]}`
+      : i % 2 === 0 ? 'plain' : kinds[((i - 1) >> 1) % kinds.length];
     let color = colors[(i - 1) % colors.length];
     if (lastIds.includes(`${kind}:${color}`)) color = colors[i % colors.length];
     out.push(`${kind}:${color}`);
@@ -48,10 +50,4 @@ export function decorHtml(count: 1 | 2 | 3 = 1): string {
   const scene = SCENES[nextScene()];
   const peng = pickPenguins(count).map((id) => pengHtml(id)).join('');
   return `<div class="decor"><div class="deco-scene">${scene.svg}</div><div class="deco-pengs">${peng}</div></div>`;
-}
-
-/** 大廳標題兩側的企鵝 */
-export function logoPengs(): [string, string] {
-  const [a, b] = pickPenguins(2);
-  return [pengHtml(a, 'logo-peng', 1), pengHtml(b, 'logo-peng', 0.9)];
 }

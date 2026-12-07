@@ -1,6 +1,6 @@
 // 電腦版舞台：底部走道（企鵝走來走去）；背景浮水印＝左藍右黑兩隻牛仔警長，每次換動作
 import { PENGUINS, PenguinId, SHERIFF_POSES, poseSvg, randomPoseFor, sheriffColor, sheriffSvg } from '../art/penguins';
-import { SCENES, SCENE_IDS, SceneId } from '../art/scenes';
+import { SCENES, SCENE_IDS, SKY_ITEMS, SceneId } from '../art/scenes';
 import { pickDifferent, pickPenguins, randomScale } from './decor';
 
 const W = 105;
@@ -18,6 +18,7 @@ interface Walker {
 
 let stage: HTMLElement | null = null;
 let marks: HTMLElement[] = [];
+let sky: HTMLElement | null = null;
 let walkers: Walker[] = [];
 let lastLeft: SceneId | null = null;
 const wide = window.matchMedia('(min-width: 900px)');
@@ -44,8 +45,16 @@ export function refreshStage(): void {
       document.body.prepend(wm);
       return wm;
     });
+    sky = document.createElement('div');
+    sky.className = 'bg-deco';
+    sky.setAttribute('aria-hidden', 'true');
+    document.body.prepend(sky);
     requestAnimationFrame(tick);
   }
+  // 背景淡色小裝飾（太陽、月亮、雲、星星、雪花）：散在浮水印之間，位置略為隨機
+  const slots = [[22, 8], [44, 5], [68, 10], [30, 36], [60, 30], [20, 62], [50, 55], [72, 60]];
+  sky!.innerHTML = shuffle(slots).slice(0, 6).map(([x, y], i) =>
+    `<div style="left:${x + rand(-4, 4)}%;top:${y + rand(-3, 3)}%;width:${Math.round(rand(70, 110))}px">${SKY_ITEMS[(i + Math.floor(Math.random() * SKY_ITEMS.length)) % SKY_ITEMS.length]}</div>`).join('');
   // 浮水印：藍色在左、黑色在右，動作每次隨機（兩隻不同）
   const poses = shuffle(SHERIFF_POSES);
   marks[0].innerHTML = sheriffSvg(sheriffColor(0), poses[0]);
