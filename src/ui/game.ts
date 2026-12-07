@@ -101,7 +101,7 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     if (finished || g.won) return;
     const used = g.cells.some((c) => !c.given && (c.value !== 0 || c.notes !== 0));
     if (!used && secs === 0) return;
-    saveProgress({
+    saveProgress('sudoku', {
       d: opts.diff,
       n: opts.level,
       vals: g.cells.map((c) => (c.given ? 0 : c.value)),
@@ -158,8 +158,8 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     timerEl.textContent = fmtTime(secs);
     if (g.won && !finished) {
       finished = true;
-      recordClear(opts.diff, opts.level, secs);
-      clearSaved();
+      recordClear('sudoku', opts.diff, opts.level, secs);
+      clearSaved('sudoku');
     } else persist();
   }
 
@@ -205,7 +205,7 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     secs = 0;
     finished = false;
     msgEl.textContent = '';
-    clearSaved();
+    clearSaved('sudoku');
   }
 
   // 離開遊戲前的確認（瀏覽器上一頁由 main.ts 處理）

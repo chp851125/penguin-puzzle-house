@@ -419,3 +419,36 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .win-card { max-width: none; width: min(92vw, 440px); }
 .win-btns { flex-wrap: nowrap; }
 .win-btns .btn { flex: 1; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+
+/* ===== 數織 ===== */
+.nono { max-width: 520px; }
+.ng-wrap { display: flex; justify-content: center; width: 100%; container-type: inline-size; }
+.ng-grid {
+  --W: min(100cqw, max(300px, calc(100dvh - 300px)));
+  --cs: calc(var(--W) / (var(--n) + var(--rc)));
+  display: grid;
+  grid-template-columns: calc(var(--cs) * var(--rc)) repeat(var(--n), 1fr);
+  width: var(--W);
+  user-select: none;
+  touch-action: none;
+}
+@media (min-width: 900px) {
+  .nono { max-width: 1040px; }
+  .nono .ng-wrap { justify-content: flex-start; }
+  .nono .ng-grid { --W: var(--bs); }
+}
+.ng-corner { height: calc(var(--cs) * var(--cc) * 0.9); }
+.ng-clue { display: flex; align-items: center; justify-content: center; font-size: clamp(8px, calc(var(--cs) * 0.62), 17px); font-weight: 800; color: var(--ink); line-height: 1.05; }
+.ng-col { flex-direction: column; justify-content: flex-end; padding-bottom: 3px; }
+.ng-row { justify-content: flex-end; padding-right: 5px; gap: calc(var(--cs) * 0.3); }
+.ng-clue.done { color: #b9ab9d; font-weight: 600; }
+.ng-col.g5 { border-right: var(--line-thin) solid var(--ink-soft); }
+.ng-row.g5 { border-bottom: var(--line-thin) solid var(--ink-soft); }
+.ng-cell { aspect-ratio: 1; background: var(--card); border-right: 1px solid #d9cdbd; border-bottom: 1px solid #d9cdbd; position: relative; cursor: pointer; }
+.ng-cell.g5c { border-right: var(--line-thin) solid var(--ink-soft); }
+.ng-cell.g5r { border-bottom: var(--line-thin) solid var(--ink-soft); }
+.ng-cell.fill { background: var(--penguin); }
+.ng-cell.locked.fill { background: var(--penguin-dark); }
+.ng-cell.cross::before, .ng-cell.cross::after { content: ""; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; background: var(--ink-soft); transform: rotate(45deg); }
+.ng-cell.cross::after { transform: rotate(-45deg); }
+.ng-cell.selected { box-shadow: inset 0 0 0 2px #ffc94d; }

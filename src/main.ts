@@ -3,15 +3,22 @@ import easy from './data/easy.json';
 import medium from './data/medium.json';
 import hard from './data/hard.json';
 import expert from './data/expert.json';
-import { getSaved, isEnabled } from './game/records';
+import nEasy from './data/nonogram-easy.json';
+import nMedium from './data/nonogram-medium.json';
+import nHard from './data/nonogram-hard.json';
+import nExpert from './data/nonogram-expert.json';
+import { GameId, getNonoSaved, getSaved, getSavedRef, isEnabled } from './game/records';
+import { mountNonogram } from './ui/nonogram';
 import { mountGame } from './ui/game';
-import { DIFFS, DiffKey, LEVELS, Nav, showLevels, showLobby } from './ui/screens';
+import { DIFFS, DiffKey, LEVELS, NONO_SIZE, Nav, showLevels, showLobby } from './ui/screens';
 import { GameKey, showHelp } from './ui/help';
 import { refreshStage } from './ui/stage';
 import { askConfirm, guard } from './ui/confirm';
 import { installPointerScroll } from './ui/pointer';
 
 const DATA: Record<DiffKey, { p: string; s: string }[]> = { easy, medium, hard, expert };
+
+const NONO: Record<DiffKey, string[]> = { easy: nEasy, medium: nMedium, hard: nHard, expert: nExpert };
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 let dispose: (() => void) | null = null;
@@ -36,7 +43,7 @@ function fresh(): HTMLElement {
 }
 
 // ===== 瀏覽器歷史：上一頁 = 回到上一個畫面（大廳 ← 選關 ← 遊戲）；大廳再上一頁會先確認是否離開網頁 =====
-type St = { s: 'exit' } | { s: 'lobby' } | { s: 'levels'; d?: DiffKey } | { s: 'game'; d: DiffKey; n: number };
+type St = { s: 'exit' } | { s: 'lobby' } | { s: 'levels'; g: GameId; d?: DiffKey } | { s: 'game'; g: GameId; d: DiffKey; n: number };
 let current: St = { s: 'lobby' };
 let exiting = false;
 
@@ -46,12 +53,25 @@ function render(st: St, resume = false): void {
     helpGame = null;
     showLobby(fresh(), nav);
   } else if (st.s === 'levels') {
-    helpGame = 'sudoku';
-    showLevels(fresh(), nav, st.d);
+    helpGame = st.g;
+    showLevels(fresh(), nav, st.g, st.d);
   } else {
-    helpGame = 'sudoku';
-    const { d, n } = st;
+    helpGame = st.g;
+    const { g, d, n } = st;
     const name = DIFFS.find((x) => x.key === d)!.name;
+    if (g === 'nonogram') {
+      const size = NONO_SIZE[d];
+      dispose = mountNonogram(fresh(), {
+        solution: NONO[d][n - 1],
+        diff: d,
+        level: n,
+        resume: resume ? getNonoSaved(size) : null,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        onBack: () => history.back(),
+        onNext: n < LEVELS ? () => nav.toGame(g, d, n + 1, false, true) : null,
+      });
+      return;
+    }
     dispose = mountGame(fresh(), {
       puzzle: DATA[d][n - 1].p,
       solution: DATA[d][n - 1].s,
@@ -60,7 +80,7 @@ function render(st: St, resume = false): void {
       resume: resume ? getSaved() : null,
       title: `${name}・第 ${n} 關`,
       onBack: () => history.back(),
-      onNext: n < LEVELS ? () => nav.toGame(d, n + 1, false, true) : null,
+      onNext: n < LEVELS ? () => nav.toGame(g, d, n + 1, false, true) : null,
     });
   }
 }
@@ -75,13 +95,14 @@ function go(st: St, resume = false, replace = false): void {
 const nav: Nav = {
   toLobby: () => go({ s: 'lobby' }, false, true),
   back: () => history.back(),
-  toLevels: (d) => go({ s: 'levels', d }),
-  toResume: () => {
-    const s = getSaved();
-    if (s && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(s.d as DiffKey, s.n, true);
+  toLevels: (g, d) => go({ s: 'levels', g, d }),
+  toResume: (g) => {
+    const s = getSavedRef(g);
+    const ok = g === 'sudoku' ? getSaved() : s && s.d in NONO_SIZE ? getNonoSaved(NONO_SIZE[s.d as DiffKey]) : null;
+    if (s && ok && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(g, s.d as DiffKey, s.n, true);
     else nav.toLobby();
   },
-  toGame: (d, n, resume = false, replace = false) => go({ s: 'game', d, n }, resume, replace),
+  toGame: (g, d, n, resume = false, replace = false) => go({ s: 'game', g, d, n }, resume, replace),
 };
 
 const leaveMsg = (): string =>
