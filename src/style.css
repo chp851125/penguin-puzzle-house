@@ -294,3 +294,8 @@ body {
   .levels { gap: 6px; }
 }
 @media (max-height: 700px) { .game .decor { display: none; } }
+
+/* 遊戲大廳 */
+.lobby-top { display: flex; justify-content: flex-end; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.levels-screen .resume { display: block; margin: 12px auto 0; }
