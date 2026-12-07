@@ -50,12 +50,20 @@ export const SCENES: Record<SceneId, { name: string; svg: string }> = {
 
 export const SCENE_IDS = Object.keys(SCENES) as SceneId[];
 
-// 上方天空裝飾（電腦版頂部）：小型、淡色
-const sky = (body: string) => `<svg viewBox="0 0 100 60" aria-hidden="true"><g ${LINE}>${body}</g></svg>`;
-export const SKY_ITEMS: string[] = [
-  sky(`<circle cx="50" cy="30" r="16" fill="#ffe9a8"/><path d="M50 4v6M50 50v6M24 30h6M70 30h6M32 12l4 4M68 12l-4 4M32 48l4-4M68 48l-4-4" fill="none"/>`),
-  sky(`<path d="M44 12a18 18 0 1 0 22 28a14 14 0 1 1-22-28Z" fill="#ffe9a8"/><path d="M76 16l2 5l5 1l-4 3l1 5l-4-3l-4 3l1-5l-4-3l5-1Z" fill="#ffe9a8" stroke-width="2"/>`),
-  sky(`<path d="M18 44q-12 0-12-9t10-9q2-12 16-12q10 0 14 8q16-2 20 10q12 0 12 12Z" fill="#fffdf7"/>`),
-  sky(`<path d="M20 36l3 7l7 1l-5 5l1 7l-6-4l-6 4l1-7l-5-5l7-1Z" fill="#ffe9a8" stroke-width="2"/><path d="M62 14l2 5l5 1l-4 3l1 5l-4-3l-4 3l1-5l-4-3l5-1Z" fill="#ffe9a8" stroke-width="2"/>`),
-  sky(`<g fill="none"><path d="M30 12v22M19 23h22M22 15l16 16M38 15l-16 16"/><path d="M72 28v14M65 35h14"/></g>`),
-];
+// 益智屋浮水印（電腦版頂部中央）：屋頂有拼圖塊、窗戶是數獨格、旁邊有骰子與數字積木
+const ink = 'stroke="#4a3a2e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+export const HOUSE_SVG = `<svg viewBox="0 0 320 170" aria-hidden="true"><g ${ink}>
+  <path d="M60 78L160 12l100 66Z" fill="#ffc2c7"/>
+  <rect x="82" y="78" width="156" height="82" rx="6" fill="#fffdf7"/>
+  <path d="M206 38V18h16v34Z" fill="#cfeaf5"/>
+  <path d="M148 12c0-9 12-9 12 0c0 3 3 5 6 3c9-4 12 8 3 8c-3 0-4 4-1 6c6 6-5 14-9 6c-1-3-5-3-6 0c-4 8-15 0-9-6c3-2 2-6-1-6c-9 0-6-12 3-8c3 2 6 0 6-3Z" fill="#ffe9a8" transform="translate(0 20) scale(1)"/>
+  <rect x="98" y="92" width="60" height="60" rx="4" fill="#e6f4fb"/>
+  <path d="M118 92v60M138 92v60M98 112h60M98 132h60" fill="none" stroke-width="2"/>
+  <g fill="#4a3a2e" stroke="none" font-family="sans-serif" font-weight="700" font-size="14" text-anchor="middle"><text x="108" y="108">5</text><text x="148" y="108">3</text><text x="128" y="128">9</text><text x="108" y="148">2</text><text x="148" y="148">7</text></g>
+  <path d="M178 160v-44q0-14 14-14t14 14v44Z" fill="#ffd9c2"/>
+  <circle cx="200" cy="134" r="2.2" fill="#4a3a2e" stroke="none"/>
+  <rect x="22" y="120" width="40" height="40" rx="7" fill="#cfeedd"/>
+  <g fill="#4a3a2e" stroke="none"><circle cx="34" cy="132" r="3.4"/><circle cx="50" cy="132" r="3.4"/><circle cx="42" cy="140" r="3.4"/><circle cx="34" cy="148" r="3.4"/><circle cx="50" cy="148" r="3.4"/></g>
+  <rect x="254" y="132" width="32" height="28" rx="5" fill="#ffe9a8"/><rect x="274" y="108" width="32" height="28" rx="5" fill="#cfeaf5"/>
+  <g fill="#4a3a2e" stroke="none" font-family="sans-serif" font-weight="700" font-size="18" text-anchor="middle"><text x="270" y="153">4</text><text x="290" y="129">8</text></g>
+</g></svg>`;

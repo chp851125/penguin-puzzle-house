@@ -194,12 +194,11 @@ body {
 .watermark svg { width: 100%; height: 100%; display: block; }
 @media (max-width: 899px) { .watermark { height: min(58vh, 420px); } .watermark.left { left: -14vw; } .watermark.right { right: -14vw; } }
 
-/* 背景淡色小裝飾：只在電腦版，墊在浮水印之間 */
-.bg-deco { display: none; }
+/* 上方「益智屋」浮水印：只在電腦版，放在頂部中央的空白處 */
+.house-mark { display: none; }
 @media (min-width: 900px) {
-  .bg-deco { display: block; position: fixed; inset: 0; z-index: -1; opacity: 0.4; pointer-events: none; }
-  .bg-deco div { position: absolute; }
-  .bg-deco svg { width: 100%; display: block; }
+  .house-mark { display: block; position: fixed; z-index: -1; top: -4px; left: 50%; transform: translateX(-50%); width: min(760px, 52vw); opacity: 0.24; pointer-events: none; }
+  .house-mark svg { width: 100%; display: block; }
 }
 
 /* 裝飾：只放在內容下方空白處，不遮擋盤面與按鈕 */
@@ -244,7 +243,7 @@ body {
 @media (min-width: 900px) {
   #app { position: relative; z-index: 1; padding-bottom: 160px; }
   .decor { display: none !important; }
-  .stage { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 150px; z-index: 0; pointer-events: none; overflow: hidden; }
+  .stage { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 200px; z-index: 0; pointer-events: none; overflow: hidden; }
   .stage-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: var(--ice); border-top: var(--line) solid var(--ink); }
   .stage-scene { position: absolute; bottom: 40px; width: 170px; opacity: 0.9; }
   .stage-scene.left { left: 24px; }
@@ -252,7 +251,11 @@ body {
   .stage-scene svg { width: 100%; display: block; }
   .walker { position: absolute; left: 0; bottom: 10px; width: calc(80px * var(--s, 1)); }
   .walker-in svg { width: calc(80px * var(--s, 1)); height: auto; display: block; transform-origin: 50% 100%; }
+  .stage-icons { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; opacity: 0.55; }
+  .g-icon { position: absolute; height: auto; }
   .walker.walking svg { animation: waddle 0.7s ease-in-out infinite; }
+  .walker.running svg { animation: run 0.32s ease-in-out infinite; }
+  @keyframes run { 0%, 100% { transform: rotate(-9deg) translateY(0); } 50% { transform: rotate(-3deg) translateY(-9px); } }
   .walker.hop svg { animation: hop 0.6s ease-in-out infinite; }
   @keyframes waddle { 0%, 100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-4px); } }
   @keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
@@ -359,6 +362,10 @@ body {
 .watermark.swap { opacity: 0; }
 @media (min-width: 900px) {
   .walker.jump svg { animation: jump 0.9s ease-in-out infinite; }
+  .walker.jump-hi svg { animation: jump-hi 1.1s ease-in-out infinite; }
+  .walker.jump-lo svg { animation: jump-lo 0.45s ease-in-out infinite; }
+  @keyframes jump-hi { 0%, 100% { transform: translateY(0) scale(1.08, 0.9); } 50% { transform: translateY(-62px) scale(0.95, 1.08); } }
+  @keyframes jump-lo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
   .walker.dance svg { animation: dance 0.5s ease-in-out infinite; }
   .walker.shake svg { animation: shake 0.25s linear infinite; }
   .walker.droop svg { animation: droop 2s ease-in-out infinite; }

@@ -38,8 +38,9 @@ export const SHERIFF_POSES: Pose[] = [...GENERIC_POSES, 'salute', 'magnifier', '
 // 手臂（翅膀）。「上舉」的手畫在身體前面，才不會被身體擋住
 const FL_DOWN = 'M11 48q-9 11-4 24q9-3 11-17Z';
 const FR_DOWN = 'M69 48q9 11 4 24q-9-3-11-17Z';
-const FL_UP = 'M12 56q-12-4-10-26q10 0 16 14Z';
-const FR_UP = 'M68 56q12-4 10-26q-10 0-16 14Z';
+// 上舉的手往外張開，不貼著身體（避免與身體重疊成一塊）
+const FL_UP = 'M10 56q-16-2-14-28q8-1 11 6q2 8 3 14Z';
+const FR_UP = 'M70 56q16-2 14-28q-8-1-11 6q-2 8-3 14Z';
 const FL_OUT = 'M11 50q-10-2-9 10q6 3 12-4Z';
 const FR_OUT = 'M69 50q10-2 9 10q-6 3-12-4Z';
 const FR_SALUTE = 'M67 57q13-10 1-31q-8 3-10 15Z';
