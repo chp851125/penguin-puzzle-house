@@ -1,5 +1,5 @@
 // 企鵝與場景輪替：種類與顏色都隨機，不連續重複；只放在空白處
-import { COLORS, PENGUINS, SHERIFF_POSES, SUPPORT_KINDS, PenguinId, poseSvg } from '../art/penguins';
+import { COLORS, HERO_COLORS, PENGUINS, SUPPORT_KINDS, PenguinId, poseSvg, randomPoseFor } from '../art/penguins';
 import { SCENES, SCENE_IDS, SceneId } from '../art/scenes';
 
 let lastScene: SceneId | null = null;
@@ -15,28 +15,31 @@ export function nextScene(): SceneId {
   return lastScene;
 }
 
-const rnd = <T>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
+let lastHero: number | null = null;
 
-/** 一次挑 n 隻：第 1 隻是警長（主角），其餘為不同造型；顏色彼此不同，且避開上一次用過的 */
+/** 一次挑 n 隻：第 1 隻是戴牛仔帽的警長（藍或黑，主角）；其餘造型、顏色都不同（藍、黑也會出現其他配件版本） */
 export function pickPenguins(n: number): PenguinId[] {
-  const colors = COLORS.map((_, i) => i).sort(() => Math.random() - 0.5);
+  const hero = pickDifferent(HERO_COLORS, lastHero);
+  lastHero = hero;
+  const colors = COLORS.map((_, i) => i).filter((i) => i !== hero).sort(() => Math.random() - 0.5);
   const kinds = [...SUPPORT_KINDS].sort(() => Math.random() - 0.5);
-  const out: PenguinId[] = [];
-  for (let i = 0; i < n; i++) {
-    const kind = i === 0 ? 'sheriff' : kinds[(i - 1) % kinds.length];
-    let color = colors[i % colors.length];
-    if (lastIds.includes(`${kind}:${color}`)) color = colors[(i + n) % colors.length];
+  const out: PenguinId[] = [`sheriff:${hero}`];
+  for (let i = 1; i < n; i++) {
+    const kind = kinds[(i - 1) % kinds.length];
+    let color = colors[(i - 1) % colors.length];
+    if (lastIds.includes(`${kind}:${color}`)) color = colors[i % colors.length];
     out.push(`${kind}:${color}`);
   }
   lastIds = out;
   return out;
 }
 
-export const randomPose = () => rnd(SHERIFF_POSES);
+/** 大小不一：0.7～1.25 倍 */
+export const randomScale = (): number => Math.round((0.7 + Math.random() * 0.55) * 100) / 100;
 
-/** 一隻企鵝的 HTML；警長會擺隨機動作 */
-export function pengHtml(id: PenguinId, cls = 'deco-peng'): string {
-  return `<span class="${cls}" role="img" aria-label="${PENGUINS[id].name}">${poseSvg(id, randomPose())}</span>`;
+/** 一隻企鵝的 HTML；隨機動作表情、隨機大小 */
+export function pengHtml(id: PenguinId, cls = 'deco-peng', scale = randomScale()): string {
+  return `<span class="${cls}" style="--s:${scale}" role="img" aria-label="${PENGUINS[id].name}">${poseSvg(id, randomPoseFor(id))}</span>`;
 }
 
 /** 手機／窄螢幕：內容下方的靜態裝飾 */
@@ -49,5 +52,5 @@ export function decorHtml(count: 1 | 2 | 3 = 1): string {
 /** 大廳標題兩側的企鵝 */
 export function logoPengs(): [string, string] {
   const [a, b] = pickPenguins(2);
-  return [pengHtml(a, 'logo-peng'), pengHtml(b, 'logo-peng')];
+  return [pengHtml(a, 'logo-peng', 1), pengHtml(b, 'logo-peng', 0.9)];
 }
