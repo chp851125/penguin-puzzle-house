@@ -59,7 +59,7 @@ export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void 
   for (let r = 0; r < n; r++) {
     grid += `<div class="ng-clue ng-row${(r + 1) % 5 === 0 && r < n - 1 ? ' g5' : ''}" data-r="${r}">${rowClues[r].map((v) => `<span>${v}</span>`).join('')}</div>`;
     for (let c = 0; c < n; c++) {
-      grid += `<div class="ng-cell${(c + 1) % 5 === 0 && c < n - 1 ? ' g5c' : ''}${(r + 1) % 5 === 0 && r < n - 1 ? ' g5r' : ''}" data-i="${r * n + c}" role="gridcell"></div>`;
+      grid += `<div class="ng-cell${(c + 1) % 5 === 0 && c < n - 1 ? ' g5c' : ''}${(r + 1) % 5 === 0 && r < n - 1 ? ' g5r' : ''}${c === n - 1 ? ' le' : ''}${r === n - 1 ? ' lb' : ''}${c === 0 ? ' fc' : ''}${r === 0 ? ' ft' : ''}" data-i="${r * n + c}" role="gridcell"></div>`;
     }
   }
 
@@ -175,12 +175,13 @@ export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void 
   };
 
   gridEl.addEventListener('pointerdown', (e) => {
-    if (won || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (won || (e.pointerType === 'mouse' && e.button > 2)) return;
     const i = cellAt(e.clientX, e.clientY);
     if (i < 0) return;
     e.preventDefault();
     selected = i;
-    const val = cells[i] === mode ? 0 : mode;
+    const m = e.pointerType === 'mouse' && e.button === 2 ? 2 : mode; // 電腦右鍵＝打叉
+    const val = cells[i] === m ? 0 : m;
     drag = { val, start: i, axis: null };
     paint(i, val);
     msgEl.textContent = '';
