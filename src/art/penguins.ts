@@ -6,7 +6,7 @@ export type PenguinId = string;
 export type Kind =
   | 'chef' | 'scarf' | 'reader' | 'sleepy' | 'flag' | 'cocoa'
   | 'beanie' | 'bow' | 'crown' | 'shades' | 'phones' | 'party'
-  | 'sheriff';
+  | 'plain' | 'sheriff';
 type Eyes = 'open' | 'closed' | 'happy' | 'wow' | 'wink';
 interface Col { name: string; b: string; d: string }
 
@@ -104,6 +104,7 @@ const accent = (i: number): string => ACC[(i + 3) % ACC.length];
 
 type SupportKind = Exclude<Kind, 'sheriff'>;
 const BUILDERS: Record<SupportKind, { name: string; make: (c: Col, i: number) => Parts }> = {
+  plain: { name: '企鵝', make: () => ({ front: '' }) },
   chef: {
     name: '廚師企鵝',
     make: () => ({
@@ -218,7 +219,7 @@ const BUILDERS: Record<SupportKind, { name: string; make: (c: Col, i: number) =>
   },
 };
 
-export const SUPPORT_KINDS = Object.keys(BUILDERS) as SupportKind[];
+export const SUPPORT_KINDS = (Object.keys(BUILDERS) as SupportKind[]).filter((k) => k !== 'plain');
 
 // 警長企鵝：白臉、黃嘴黃腳、牛仔帽、警長星星（藍色與黑色限定）
 export function sheriffSvg(c: string, pose: Pose = 'stand'): string {
@@ -277,7 +278,7 @@ export const sheriffColor = (i: number): string => (i === 0 ? '#2f7fd0' : COLORS
 export const PENGUINS: Record<PenguinId, { name: string; svg: string; kind: Kind; color: number }> = {};
 COLORS.forEach((c, i) => {
   if (HERO_COLORS.includes(i)) PENGUINS[`sheriff:${i}`] = { name: `${c.name}警長企鵝`, svg: sheriffSvg(sheriffColor(i)), kind: 'sheriff', color: i };
-  for (const k of SUPPORT_KINDS) {
+  for (const k of Object.keys(BUILDERS) as SupportKind[]) {
     PENGUINS[`${k}:${i}`] = { name: `${c.name}${BUILDERS[k].name}`, svg: penguin(c, BUILDERS[k].make(c, i), 'stand'), kind: k, color: i };
   }
 });
