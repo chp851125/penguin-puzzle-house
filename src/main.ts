@@ -3,11 +3,13 @@ import easy from './data/easy.json';
 import medium from './data/medium.json';
 import hard from './data/hard.json';
 import expert from './data/expert.json';
-import { getSaved } from './game/records';
+import { getSaved, isEnabled } from './game/records';
 import { mountGame } from './ui/game';
 import { DIFFS, DiffKey, LEVELS, Nav, showLevels, showLobby } from './ui/screens';
 import { GameKey, showHelp } from './ui/help';
 import { refreshStage } from './ui/stage';
+import { askConfirm, guard } from './ui/confirm';
+import { installPointerScroll } from './ui/pointer';
 
 const DATA: Record<DiffKey, { p: string; s: string }[]> = { easy, medium, hard, expert };
 
@@ -33,16 +35,22 @@ function fresh(): HTMLElement {
   return el;
 }
 
-const nav: Nav = {
-  toLobby: () => { helpGame = null; showLobby(fresh(), nav); },
-  toLevels: (d) => { helpGame = 'sudoku'; showLevels(fresh(), nav, d); },
-  toResume: () => {
-    const s = getSaved();
-    if (s && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(s.d as DiffKey, s.n, true);
-    else nav.toLobby();
-  },
-  toGame: (d, n, resume = false) => {
+// ===== 瀏覽器歷史：上一頁 = 回到上一個畫面（大廳 ← 選關 ← 遊戲）；大廳再上一頁會先確認是否離開網頁 =====
+type St = { s: 'exit' } | { s: 'lobby' } | { s: 'levels'; d?: DiffKey } | { s: 'game'; d: DiffKey; n: number };
+let current: St = { s: 'lobby' };
+let exiting = false;
+
+function render(st: St, resume = false): void {
+  current = st;
+  if (st.s === 'lobby' || st.s === 'exit') {
+    helpGame = null;
+    showLobby(fresh(), nav);
+  } else if (st.s === 'levels') {
     helpGame = 'sudoku';
+    showLevels(fresh(), nav, st.d);
+  } else {
+    helpGame = 'sudoku';
+    const { d, n } = st;
     const name = DIFFS.find((x) => x.key === d)!.name;
     dispose = mountGame(fresh(), {
       puzzle: DATA[d][n - 1].p,
@@ -51,10 +59,61 @@ const nav: Nav = {
       level: n,
       resume: resume ? getSaved() : null,
       title: `${name}・第 ${n} 關`,
-      onBack: () => nav.toLevels(d),
-      onNext: n < LEVELS ? () => nav.toGame(d, n + 1) : null,
+      onBack: () => history.back(),
+      onNext: n < LEVELS ? () => nav.toGame(d, n + 1, false, true) : null,
     });
+  }
+}
+
+/** 前往新畫面（加一筆歷史）；replace 則取代目前這筆 */
+function go(st: St, resume = false, replace = false): void {
+  if (replace) history.replaceState(st, '');
+  else history.pushState(st, '');
+  render(st, resume);
+}
+
+const nav: Nav = {
+  toLobby: () => go({ s: 'lobby' }, false, true),
+  back: () => history.back(),
+  toLevels: (d) => go({ s: 'levels', d }),
+  toResume: () => {
+    const s = getSaved();
+    if (s && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(s.d as DiffKey, s.n, true);
+    else nav.toLobby();
   },
+  toGame: (d, n, resume = false, replace = false) => go({ s: 'game', d, n }, resume, replace),
 };
 
-nav.toLobby();
+const leaveMsg = (): string =>
+  `這一關還沒過關，確定要離開嗎？${isEnabled() ? '進度會保存，之後可從「繼續遊戲」接續。' : '紀錄是關閉的，進度不會保存。'}`;
+
+window.addEventListener('popstate', async (e) => {
+  const st = e.state as St | null;
+  if (exiting) { history.back(); return; }
+  if (!st || st.s === 'exit') {
+    // 已退到最底：先確認是否真的要離開網頁
+    const ok = await askConfirm('要離開企鵝益智屋嗎？', '離開', '留下');
+    if (ok) { exiting = true; guard.skip = true; history.back(); }
+    else history.pushState({ s: 'lobby' } satisfies St, '');
+    return;
+  }
+  if (current.s === 'game' && guard.unfinished()) {
+    if (!(await askConfirm(leaveMsg(), '離開', '繼續玩'))) {
+      history.pushState(current, '');
+      return;
+    }
+  }
+  render(st, st.s === 'game');
+});
+
+// 關閉分頁／重新整理時，若遊戲進行中，請瀏覽器跳出確認（手機瀏覽器可能不支援）
+window.addEventListener('beforeunload', (e) => {
+  if (!guard.skip && guard.dirty()) { e.preventDefault(); e.returnValue = ''; }
+});
+
+installPointerScroll();
+
+// 底部放一筆「離開確認」用的歷史，再放大廳
+history.replaceState({ s: 'exit' } satisfies St, '');
+history.pushState({ s: 'lobby' } satisfies St, '');
+render({ s: 'lobby' });

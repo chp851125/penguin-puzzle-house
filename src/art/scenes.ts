@@ -50,20 +50,18 @@ export const SCENES: Record<SceneId, { name: string; svg: string }> = {
 
 export const SCENE_IDS = Object.keys(SCENES) as SceneId[];
 
-// 益智屋浮水印（電腦版頂部中央）：屋頂有拼圖塊、窗戶是數獨格、旁邊有骰子與數字積木
+// 益智屋牆面擺飾（電腦版背景）：數獨框、拼圖塊、骰子、數字積木、迷宮、燈泡等益智小物
 const ink = 'stroke="#4a3a2e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
-export const HOUSE_SVG = `<svg viewBox="0 0 320 170" aria-hidden="true"><g ${ink}>
-  <path d="M60 78L160 12l100 66Z" fill="#ffc2c7"/>
-  <rect x="82" y="78" width="156" height="82" rx="6" fill="#fffdf7"/>
-  <path d="M206 38V18h16v34Z" fill="#cfeaf5"/>
-  <path d="M148 12c0-9 12-9 12 0c0 3 3 5 6 3c9-4 12 8 3 8c-3 0-4 4-1 6c6 6-5 14-9 6c-1-3-5-3-6 0c-4 8-15 0-9-6c3-2 2-6-1-6c-9 0-6-12 3-8c3 2 6 0 6-3Z" fill="#ffe9a8" transform="translate(0 20) scale(1)"/>
-  <rect x="98" y="92" width="60" height="60" rx="4" fill="#e6f4fb"/>
-  <path d="M118 92v60M138 92v60M98 112h60M98 132h60" fill="none" stroke-width="2"/>
-  <g fill="#4a3a2e" stroke="none" font-family="sans-serif" font-weight="700" font-size="14" text-anchor="middle"><text x="108" y="108">5</text><text x="148" y="108">3</text><text x="128" y="128">9</text><text x="108" y="148">2</text><text x="148" y="148">7</text></g>
-  <path d="M178 160v-44q0-14 14-14t14 14v44Z" fill="#ffd9c2"/>
-  <circle cx="200" cy="134" r="2.2" fill="#4a3a2e" stroke="none"/>
-  <rect x="22" y="120" width="40" height="40" rx="7" fill="#cfeedd"/>
-  <g fill="#4a3a2e" stroke="none"><circle cx="34" cy="132" r="3.4"/><circle cx="50" cy="132" r="3.4"/><circle cx="42" cy="140" r="3.4"/><circle cx="34" cy="148" r="3.4"/><circle cx="50" cy="148" r="3.4"/></g>
-  <rect x="254" y="132" width="32" height="28" rx="5" fill="#ffe9a8"/><rect x="274" y="108" width="32" height="28" rx="5" fill="#cfeaf5"/>
-  <g fill="#4a3a2e" stroke="none" font-family="sans-serif" font-weight="700" font-size="18" text-anchor="middle"><text x="270" y="153">4</text><text x="290" y="129">8</text></g>
-</g></svg>`;
+const item = (body: string) => `<svg viewBox="0 0 72 72" aria-hidden="true"><g ${ink}>${body}</g></svg>`;
+const num = (x: number, y: number, t: string, sz = 14) =>
+  `<text x="${x}" y="${y}" font-size="${sz}" font-weight="700" font-family="sans-serif" text-anchor="middle" fill="#4a3a2e" stroke="none">${t}</text>`;
+export const HOUSE_ITEMS: string[] = [
+  item(`<rect x="6" y="6" width="60" height="60" rx="6" fill="#e6f4fb"/><path d="M26 6v60M46 6v60M6 26h60M6 46h60" fill="none" stroke-width="2"/>${num(16, 21, '5')}${num(56, 21, '3')}${num(36, 41, '9')}${num(16, 61, '2')}${num(56, 61, '7')}`),
+  item(`<path d="M14 24h12c-4-12 16-12 12 0h12v12c12-4 12 16 0 12v14H14V48c-10-4-10-20 0-12Z" fill="#ffe9a8"/>`),
+  item(`<rect x="10" y="10" width="52" height="52" rx="10" fill="#cfeedd"/><g fill="#4a3a2e" stroke="none"><circle cx="24" cy="24" r="4.5"/><circle cx="48" cy="24" r="4.5"/><circle cx="36" cy="36" r="4.5"/><circle cx="24" cy="48" r="4.5"/><circle cx="48" cy="48" r="4.5"/></g>`),
+  item(`<rect x="6" y="38" width="28" height="28" rx="5" fill="#ffd9c2"/><rect x="38" y="38" width="28" height="28" rx="5" fill="#cfeaf5"/><rect x="22" y="8" width="28" height="28" rx="5" fill="#ffe9a8"/>${num(20, 59, '1', 20)}${num(52, 59, '2', 20)}${num(36, 29, '3', 20)}`),
+  item(`<rect x="6" y="6" width="60" height="60" rx="6" fill="#fffdf7"/><path d="M6 24h30M52 24h14M20 24v24M36 38h30M36 38v18M20 56h16M52 38v-14" fill="none" stroke-width="2.5"/>`),
+  item(`<path d="M36 6c14 0 22 10 22 20c0 8-5 12-8 18H22c-3-6-8-10-8-18c0-10 8-20 22-20Z" fill="#ffe9a8"/><rect x="23" y="44" width="26" height="8" rx="3" fill="#cfeaf5"/><rect x="26" y="54" width="20" height="8" rx="3" fill="#cfeaf5"/><path d="M30 30l6-8l6 8" fill="none" stroke-width="2.5"/>`),
+  item(`<rect x="6" y="10" width="60" height="52" rx="6" fill="#fffdf7"/><circle cx="50" cy="26" r="7" fill="#ffe9a8"/><path d="M6 54l18-20l14 14l10-8l18 16v6H12Z" fill="#cfeedd"/>`),
+  item(`<rect x="6" y="6" width="28" height="28" rx="4" fill="#ffc2c7"/><rect x="38" y="6" width="28" height="28" rx="4" fill="#fffdf7"/><rect x="6" y="38" width="28" height="28" rx="4" fill="#fffdf7"/><rect x="38" y="38" width="28" height="28" rx="4" fill="#ffc2c7"/>`),
+];

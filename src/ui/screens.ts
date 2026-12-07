@@ -14,8 +14,9 @@ export const LEVELS = 50;
 
 export interface Nav {
   toLobby(): void;
+  back(): void;
   toLevels(d?: DiffKey): void;
-  toGame(d: DiffKey, n: number, resume?: boolean): void;
+  toGame(d: DiffKey, n: number, resume?: boolean, replace?: boolean): void;
   toResume(): void;
 }
 
@@ -34,14 +35,13 @@ const GAMES = [
   { key: 'slitherlink', name: '數迴', ready: false },
   { key: 'slide', name: '滑動拼圖', ready: false },
   { key: 'jigsaw', name: '圖片拼圖', ready: false },
-  { key: 'more', name: '更多遊戲', ready: false },
 ];
 
 export function showLobby(root: HTMLElement, nav: Nav): void {
   root.innerHTML = `<main class="screen lobby">
     <h1 class="logo">企鵝益智屋</h1>
     <div class="menu">
-      <div class="games">${GAMES.map((g) => `<button class="game-card" style="--gc:${GAME_COLORS[g.key]}" data-act="game" data-g="${g.key}"${g.ready ? '' : ' disabled'}><span class="ico">${GAME_ICONS[g.key]}</span>${g.name}${g.ready ? '' : `<small>${g.key === 'more' ? '敬請期待' : '即將推出'}</small>`}</button>`).join('')}</div>
+      <div class="games">${GAMES.map((g) => `<button class="game-card" style="--gc:${GAME_COLORS[g.key]}" data-act="game" data-g="${g.key}"${g.ready ? '' : ' disabled'}><span class="ico">${GAME_ICONS[g.key]}</span>${g.name}${g.ready ? '' : `<small>即將推出</small>`}</button>`).join('')}</div>
       <label class="switch"><input type="checkbox" role="switch" data-act="toggle"${isEnabled() ? ' checked' : ''}><span class="track"><span class="knob"></span></span><span class="switch-text">紀錄 <b>${isEnabled() ? '開' : '關'}</b></span></label>
       <button class="btn btn-danger btn-small" data-act="clear">清除紀錄</button>
     </div>
@@ -123,7 +123,7 @@ export function showLevels(root: HTMLElement, nav: Nav, d: DiffKey = curDiff): v
   };
   draw();
   bind(root, {
-    back: () => nav.toLobby(),
+    back: () => nav.back(),
     resume: () => nav.toResume(),
     tab: (el) => { curDiff = el.dataset.d as DiffKey; draw(); },
     lv: (el) => nav.toGame(curDiff, Number(el.dataset.n)),
