@@ -187,12 +187,12 @@ body {
 .tabs .tab:active, .levels .lv:active { background: var(--dc-press); }
 .tabs .tab.on { box-shadow: 0 0 0 var(--ink); transform: translateY(var(--shadow-y)); background: var(--dc-press); }
 
-/* 浮水印：左藍右黑的牛仔警長，大大的填滿背景（被內容擋住也沒關係） */
-.watermark { position: fixed; z-index: -1; top: 50%; height: min(52vh, 440px, 28vw); aspect-ratio: 96 / 108; opacity: 0.2; pointer-events: none; }
+/* 左藍右黑的牛仔警長：正常顯示（不透明），放在兩側空曠處；手機版不放 */
+.watermark { position: fixed; z-index: -1; top: 52%; height: min(36vh, 280px, 20vw); aspect-ratio: 96 / 108; pointer-events: none; }
 .watermark.left { left: 4vw; transform: translateY(-50%); }
 .watermark.right { right: 4vw; transform: translateY(-50%) scaleX(-1); }
 .watermark svg { width: 100%; height: 100%; display: block; }
-@media (max-width: 899px) { .watermark { height: min(38vh, 280px); } .watermark.left { left: -14vw; } .watermark.right { right: -14vw; } }
+@media (max-width: 899px) { .watermark { display: none; } }
 
 /* 上方「益智屋」浮水印：只在電腦版，放在頂部中央的空白處 */
 .house-mark { display: none; }
