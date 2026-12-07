@@ -359,8 +359,9 @@ body {
   .lobby .logo { font-size: clamp(40px, 9vh, 72px); }
   .lobby .menu { padding: clamp(10px, 2.4vh, 24px); }
   /* 遊戲與選關：在「扣掉走道」後的空間裡垂直置中 */
-  #app:has(.game, .levels-screen) { min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; }
-  #app:has(.game, .levels-screen) > div { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  #app:has(.game) { min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; }
+  #app:has(.game) > div { flex: 1; display: flex; flex-direction: column; }
+  #app:has(.game) .game { margin-block: auto; width: 100%; }
   #app:has(.lobby) { padding-bottom: 104px; } /* 大廳內容可以稍微壓到走道上緣 */
   .lobby { padding-bottom: 0; }
   @media (max-height: 640px) { #app:has(.lobby) { padding-bottom: 64px; } }
@@ -440,18 +441,25 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
   .nono .ng-wrap { justify-content: flex-start; }
   .nono .ng-grid { --W: var(--bs); }
 }
+.ng-grid { position: relative; }
 .ng-corner { height: calc(var(--cs) * var(--cc) * 0.9); }
 .ng-clue { display: flex; align-items: center; justify-content: center; font-size: clamp(8px, calc(var(--cs) * 0.62), 17px); font-weight: 800; color: var(--ink); line-height: 1.05; }
 .ng-col { flex-direction: column; justify-content: flex-end; padding-bottom: 3px; }
-.ng-row { justify-content: flex-end; padding-right: 5px; gap: calc(var(--cs) * 0.3); }
+.ng-row { justify-content: flex-end; padding-right: 6px; gap: calc(var(--cs) * 0.3); }
 .ng-clue.done { color: #b9ab9d; font-weight: 600; }
-.ng-col.g5 { border-right: var(--line-thin) solid var(--ink-soft); }
-.ng-row.g5 { border-bottom: var(--line-thin) solid var(--ink-soft); }
-.ng-cell { aspect-ratio: 1; background: var(--card); border-right: 1px solid #d9cdbd; border-bottom: 1px solid #d9cdbd; position: relative; cursor: pointer; }
-.ng-cell.g5c { border-right: var(--line-thin) solid var(--ink-soft); }
-.ng-cell.g5r { border-bottom: var(--line-thin) solid var(--ink-soft); }
+.ng-cell { aspect-ratio: 1; background: var(--card); border-right: 1px solid var(--ink-soft); border-bottom: 1px solid var(--ink-soft); position: relative; cursor: pointer; }
+.ng-cell.g5c { border-right: var(--line) solid var(--ink); }
+.ng-cell.g5r { border-bottom: var(--line) solid var(--ink); }
+.ng-cell.le { border-right: var(--line) solid var(--ink); }
+.ng-cell.lb { border-bottom: var(--line) solid var(--ink); }
+.ng-cell.fc { border-left: var(--line) solid var(--ink); }
+.ng-cell.ft { border-top: var(--line) solid var(--ink); }
+.ng-cell.ft.fc { border-top-left-radius: var(--radius-m); }
+.ng-cell.ft.le { border-top-right-radius: var(--radius-m); }
+.ng-cell.lb.fc { border-bottom-left-radius: var(--radius-m); }
+.ng-cell.lb.le { border-bottom-right-radius: var(--radius-m); }
 .ng-cell.fill { background: var(--penguin); }
 .ng-cell.locked.fill { background: var(--penguin-dark); }
-.ng-cell.cross::before, .ng-cell.cross::after { content: ""; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; background: var(--ink-soft); transform: rotate(45deg); }
+.ng-cell.cross::before, .ng-cell.cross::after { content: ""; position: absolute; left: 24%; right: 24%; top: calc(50% - 1.5px); height: 3px; border-radius: 2px; background: var(--danger); transform: rotate(45deg); }
 .ng-cell.cross::after { transform: rotate(-45deg); }
-.ng-cell.selected { box-shadow: inset 0 0 0 2px #ffc94d; }
+.ng-cell.selected { box-shadow: inset 0 0 0 3px #ffc94d; }
