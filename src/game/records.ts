@@ -1,5 +1,5 @@
 // 紀錄統一管理：記憶體永遠運作，只有開關開啟（key 存在）時才寫入 localStorage
-const KEY = 'sudoku-house';
+const KEY = 'penguin-puzzle-house';
 const VERSION = 1;
 
 export interface Saved {
