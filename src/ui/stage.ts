@@ -3,7 +3,7 @@ import { PENGUINS, PenguinId, Pose, SHERIFF_POSES, canSide, poseSvg, randomPoseF
 import { HOUSE_ITEMS, SCENES, SCENE_IDS, SceneId } from '../art/scenes';
 import { pickDifferent, pickOne, pickPenguins, randomScale } from './decor';
 
-const W = 105;
+const W = 76;
 const WALKERS = 10;
 // 表演動作對應的動畫（沒列到的用 hop）
 const ANIM: Partial<Record<Pose, string>> = {
@@ -92,7 +92,7 @@ export function refreshStage(): void {
   // 益智屋：整個畫面是一棟大房子（屋頂＋牆），牆上掛著益智小物；企鵝住在裡面（在它們上層）
   const slots = [[4, 20], [12, 42], [5, 62], [20, 14], [17, 70], [95, 20], [87, 42], [94, 62], [80, 14], [82, 70]];
   const picks = shuffle(HOUSE_ITEMS);
-  house!.innerHTML = `<div class="roof"><i class="chimney"></i></div>${slots.map(([x, y], i) =>
+  house!.innerHTML = `<div class="roof"><i class="chimney"></i></div><div class="hwin" style="left:21%"></div><div class="hwin" style="right:21%"></div>${slots.map(([x, y], i) =>
     `<div style="left:${x + rand(-2, 2)}%;top:${y + rand(-3, 3)}%;width:${Math.round(rand(56, 84))}px;transform:rotate(${Math.round(rand(-10, 10))}deg)">${picks[i % picks.length]}</div>`).join('')}`;
 
   lastLeft = pickDifferent(SCENE_IDS, lastLeft);
@@ -185,6 +185,12 @@ function tick(t: number): void {
       w.x += w.dir * w.speed * dt;
       if (w.x <= 0) { w.x = 0; w.dir = 1; }
       else if (w.x >= max) { w.x = max; w.dir = -1; }
+      // 不要疊在一起：靠近別隻（含正在表演、停住的）就轉向
+      for (const o of walkers) {
+        if (o === w) continue;
+        const gap = o.x - w.x;
+        if (Math.abs(gap) < 62 && Math.sign(gap) === w.dir) { w.dir = (-w.dir) as 1 | -1; w.x += w.dir * 2; break; }
+      }
     }
     place(w);
   }
