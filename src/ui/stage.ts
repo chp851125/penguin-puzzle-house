@@ -1,9 +1,9 @@
-// 電腦版舞台：畫面底部的專屬走道，企鵝在這裡走來走去，不會碰到遊戲內容
-import { PENGUINS, SHERIFF_POSES, PenguinId, poseSvg } from '../art/penguins';
-import { SCENES, SCENE_IDS, SceneId } from '../art/scenes';
-import { pickDifferent, pickPair } from './decor';
+// 電腦版舞台：上方天空（靜止企鵝坐在雲上）＋底部走道（企鵝走來走去），都不碰到內容
+import { PENGUINS, isSheriff, PenguinId, poseSvg } from '../art/penguins';
+import { SCENES, SCENE_IDS, SKY_ITEMS, SceneId } from '../art/scenes';
+import { pengHtml, pickDifferent, pickPenguins, randomPose } from './decor';
 
-const W = 92;
+const W = 80;
 interface Walker {
   id: PenguinId;
   el: HTMLElement;
@@ -16,12 +16,14 @@ interface Walker {
 }
 
 let stage: HTMLElement | null = null;
+let sky: HTMLElement | null = null;
 let walkers: Walker[] = [];
 let lastLeft: SceneId | null = null;
 const wide = window.matchMedia('(min-width: 900px)');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const rand = (a: number, b: number): number => a + Math.random() * (b - a);
+const shuffle = <T>(a: T[]): T[] => [...a].sort(() => Math.random() - 0.5);
 
 function place(w: Walker): void {
   w.el.style.transform = `translateX(${w.x}px)`;
@@ -29,25 +31,45 @@ function place(w: Walker): void {
 }
 
 export function refreshStage(): void {
-  if (!stage) {
+  if (!stage || !sky) {
+    sky = document.createElement('div');
+    sky.className = 'sky';
+    sky.setAttribute('aria-hidden', 'true');
     stage = document.createElement('div');
     stage.className = 'stage';
     stage.setAttribute('aria-hidden', 'true');
     document.body.prepend(stage);
+    document.body.prepend(sky);
     requestAnimationFrame(tick);
   }
   lastLeft = pickDifferent(SCENE_IDS, lastLeft);
   const right = pickDifferent(SCENE_IDS.filter((s) => s !== lastLeft), null);
-  const pair = pickPair();
+  const ids = pickPenguins(6);
+  const walk = [ids[0], ids[1]];
+  const perch = ids.slice(2);
+
+  // 上方：4 隻坐在雲上的企鵝（靜止）＋天空小裝飾
+  const items = shuffle(SKY_ITEMS);
+  const slots = [6, 20, 34, 50, 66, 80, 93];
+  let pi = 0;
+  const sk = slots
+    .map((x, i) =>
+      i % 2 === 0 && pi < perch.length
+        ? `<div class="perch" style="left:${x}%">${pengHtml(perch[pi++], 'perch-peng')}<i class="perch-cloud"></i></div>`
+        : `<div class="sky-item" style="left:${x}%">${items[i % items.length]}</div>`,
+    )
+    .join('');
+  sky.innerHTML = sk;
+
   stage.innerHTML = `<div class="stage-scene left">${SCENES[lastLeft].svg}</div>
     <div class="stage-scene right">${SCENES[right].svg}</div>
     <div class="stage-ground"></div>
-    ${pair.map((id) => `<div class="walker" title="${PENGUINS[id].name}"><div class="walker-in">${PENGUINS[id].svg}</div></div>`).join('')}`;
+    ${walk.map((id) => `<div class="walker" title="${PENGUINS[id].name}"><div class="walker-in">${PENGUINS[id].svg}</div></div>`).join('')}`;
   const max = Math.max(0, stage.clientWidth - W);
   const els = Array.from(stage.querySelectorAll<HTMLElement>('.walker'));
   walkers = els.map((el, i) => {
     const w: Walker = {
-      id: pair[i],
+      id: walk[i],
       el,
       inner: el.firstElementChild as HTMLElement,
       x: rand(0, max),
@@ -64,11 +86,8 @@ export function refreshStage(): void {
 function setActing(w: Walker, on: boolean, now: number): void {
   w.acting = on;
   w.el.classList.toggle('walking', !on);
-  w.el.classList.toggle('hop', on && w.id !== 'sheriff' && w.id !== 'sheriffBlack');
-  if (w.id === 'sheriff' || w.id === 'sheriffBlack') {
-    const pose = SHERIFF_POSES[Math.floor(Math.random() * SHERIFF_POSES.length)];
-    w.inner.innerHTML = poseSvg(w.id, on ? pose : 'stand');
-  }
+  w.el.classList.toggle('hop', on && !isSheriff(w.id));
+  if (isSheriff(w.id)) w.inner.innerHTML = poseSvg(w.id, on ? randomPose() : 'stand');
   w.until = now + (on ? rand(2200, 3600) : rand(4000, 9000));
 }
 
