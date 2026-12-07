@@ -5,6 +5,12 @@ const SOON = '<p>即將推出，敬請期待。</p>';
 
 const HELP: { key: GameKey | 'records'; name: string; html: string }[] = [
   {
+    key: 'records',
+    name: '紀錄',
+    html: `<h3>紀錄開關</h3><p>預設關閉，不會儲存任何資料。開啟後，才會記下通關、最佳時間與未完成的盤面；關閉會刪除已存資料。</p>
+      <h3>清除紀錄</h3><p>清掉所有遊戲的紀錄，並關閉紀錄開關。</p>`,
+  },
+  {
     key: 'sudoku',
     name: '數獨',
     html: `<h3>規則</h3><p>每個橫列、直行、3×3 九宮格都要填入 1～9，且不能重複。</p>
@@ -17,44 +23,48 @@ const HELP: { key: GameKey | 'records'; name: string; html: string }[] = [
   { key: 'slitherlink', name: '數迴', html: SOON },
   { key: 'slide', name: '滑動拼圖', html: SOON },
   { key: 'jigsaw', name: '圖片拼圖', html: SOON },
-  {
-    key: 'records',
-    name: '紀錄',
-    html: `<h3>紀錄開關</h3><p>預設關閉，不會儲存任何資料。開啟後，才會記下通關、最佳時間與未完成的盤面；關閉會刪除已存資料。</p>
-      <h3>清除紀錄</h3><p>清掉所有遊戲的紀錄，並關閉紀錄開關。</p>`,
-  },
 ];
 
 let open: HTMLElement | null = null;
+let nav: ((d: number) => void) | null = null;
 
 export function closeHelp(): void {
   open?.remove();
   open = null;
+  nav = null;
 }
 
 /** game 為 null 時顯示全部遊戲（大廳） */
 export function showHelp(game: GameKey | null): void {
   closeHelp();
   const items = game ? HELP.filter((h) => h.key === game) : HELP;
-  let cur = items[0].key;
+  nav = null;
+  let idx = 0;
   const el = document.createElement('div');
   el.className = 'modal help-modal';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-label', '玩法介紹');
+  const many = items.length > 1;
   const draw = (): void => {
-    const it = items.find((h) => h.key === cur)!;
+    const it = items[idx];
     el.innerHTML = `<div class="modal-card help-card">
       <h2>${game ? `${it.name}玩法` : '玩法介紹'}</h2>
-      ${items.length > 1 ? `<div class="help-tabs" role="tablist">${items.map((h) => `<button class="btn btn-sub tab${h.key === cur ? ' on' : ''}" role="tab" aria-selected="${h.key === cur}" data-k="${h.key}">${h.name}</button>`).join('')}</div>` : ''}
+      ${many ? `<div class="help-nav"><button class="btn btn-sub nav-btn" data-nav="-1" aria-label="上一個">‹</button><div class="help-page" aria-live="polite">${it.name}<small>${idx + 1} / ${items.length}</small></div><button class="btn btn-sub nav-btn" data-nav="1" aria-label="下一個">›</button></div>` : ''}
       <div class="help-body">${it.html}</div>
       <div class="modal-btns"><button class="btn" data-close>關閉</button></div>
     </div>`;
   };
+  const go = (d: number): void => {
+    idx = (idx + d + items.length) % items.length;
+    draw();
+    el.querySelector<HTMLElement>(`[data-nav="${d}"]`)?.focus();
+  };
+  nav = many ? go : null;
   draw();
   el.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
-    const tab = t.closest<HTMLElement>('[data-k]');
-    if (tab) { cur = tab.dataset.k as typeof cur; draw(); return; }
+    const step = t.closest<HTMLElement>('[data-nav]');
+    if (step) { go(Number(step.dataset.nav)); return; }
     if (t === el || t.closest('[data-close]')) closeHelp();
   });
   document.body.append(el);
@@ -64,4 +74,6 @@ export function showHelp(game: GameKey | null): void {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeHelp();
+  else if (e.key === 'ArrowLeft') nav?.(-1);
+  else if (e.key === 'ArrowRight') nav?.(1);
 });
