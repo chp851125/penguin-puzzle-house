@@ -312,26 +312,65 @@ body {
 .help-btn:active { transform: translateY(3px); box-shadow: none; background: var(--butter-press); }
 .topbar { padding-right: 48px; }
 .help-modal { z-index: 20; }
-.help-card { width: min(440px, 100%); max-height: 100%; display: flex; flex-direction: column; text-align: left; }
+.help-card { width: min(440px, 100%); height: min(480px, 100%); max-width: 440px; display: flex; flex-direction: column; text-align: left; } /* 固定大小，內容多就在內文區捲動 */
 .help-card h2 { margin: 0 0 8px; text-align: center; font-size: 22px; }
-.help-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.help-tabs .tab { flex: 1 1 auto; padding: 4px 10px; min-height: 36px; font-size: 15px; background: var(--card); }
-.help-tabs .tab.on { background: var(--butter); }
-.help-body { overflow-y: auto; min-height: 0; }
+.help-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.help-nav .nav-btn { width: 40px; height: 40px; min-height: 40px; flex: none; padding: 0; border-radius: 50%; font-size: 24px; line-height: 1; }
+.help-page { flex: 1; text-align: center; font-size: 19px; font-weight: 800; }
+.help-page small { display: block; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.help-body { flex: 1; overflow-y: auto; min-height: 0; }
 .help-body h3 { margin: 8px 0 2px; font-size: 17px; }
 .help-body p { margin: 0; font-size: 15px; color: var(--ink-soft); line-height: 1.5; }
 
 /* 大廳：一頁放得下，不出現捲軸 */
-.games { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(340px, 100%); }
-.games .btn { width: 100%; font-size: 18px; padding: 6px 8px; }
-.games .btn:first-child { grid-column: 1 / -1; font-size: 22px; }
+.games { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 10px; width: min(360px, 100%); }
+.game-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0;
+  padding: clamp(4px, 1vh, 10px) 6px clamp(4px, 0.8vh, 8px);
+  border: var(--line) solid var(--ink); border-radius: var(--radius-l);
+  background: var(--gc, var(--card)); color: var(--ink);
+  font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 var(--shadow-y) 0 var(--ink); transition: transform 0.06s, box-shadow 0.06s;
+}
+.game-card:active:not(:disabled) { transform: translateY(var(--shadow-y)); box-shadow: 0 0 0 var(--ink); }
+.game-card:focus-visible { outline: 3px solid var(--penguin); outline-offset: 3px; }
+.game-card:disabled { cursor: not-allowed; filter: saturate(0.4); opacity: 0.8; }
+.game-card .ico { display: block; width: clamp(34px, 7vh, 60px); height: clamp(34px, 7vh, 60px); }
+.game-card .ico svg { width: 100%; height: 100%; display: block; }
+.game-card small { position: absolute; top: 5px; right: 6px; padding: 0 6px; border: 2px solid var(--ink-soft); border-radius: var(--radius-pill); background: var(--card); font-size: 10px; font-weight: 700; color: var(--ink-soft); line-height: 1.5; }
 .lobby { gap: clamp(6px, 1.5vh, 12px); }
-.lobby .logo { margin: clamp(8px, 4vh, 32px) 0 clamp(2px, 1vh, 8px); font-size: clamp(34px, 8vh, 56px); }
+.lobby .logo { margin: clamp(4px, 2.5vh, 28px) 0 clamp(2px, 0.8vh, 8px); font-size: clamp(34px, 8vh, 56px); }
 .lobby .menu { gap: clamp(8px, 1.8vh, 16px); }
 @media (min-width: 900px) {
-  .lobby .logo { font-size: clamp(40px, 10vh, 72px); }
-  .lobby .menu { padding: clamp(12px, 3vh, 24px); }
+  .lobby .logo { font-size: clamp(40px, 9vh, 72px); }
+  .lobby .menu { padding: clamp(10px, 2.4vh, 24px); }
+  #app:has(.lobby) { padding-bottom: 104px; } /* 大廳內容可以稍微壓到走道上緣 */
+  .lobby { padding-bottom: 0; }
+  @media (max-height: 640px) { #app:has(.lobby) { padding-bottom: 64px; } }
 }
 @media (max-height: 640px) { .lobby .decor { display: none; } }
 .levels .lv { min-height: clamp(38px, 5.4vh, 56px); padding: 4px 0; }
 @media (max-width: 899px) { .levels-screen .decor { display: none; } }
+
+/* 企鵝：換人淡入、浮水印換動作淡出淡入、更多表演動畫 */
+.walker-in.fresh, .deco-peng { animation: fresh 0.6s ease-out; }
+@keyframes fresh { from { opacity: 0; } }
+.watermark { transition: opacity 0.35s; }
+.watermark.swap { opacity: 0; }
+@media (min-width: 900px) {
+  .walker.jump svg { animation: jump 0.9s ease-in-out infinite; }
+  .walker.dance svg { animation: dance 0.5s ease-in-out infinite; }
+  .walker.shake svg { animation: shake 0.25s linear infinite; }
+  .walker.droop svg { animation: droop 2s ease-in-out infinite; }
+  .walker.wobble svg { animation: wobble 0.4s ease-in-out infinite; }
+  .walker.pop svg { animation: pop 0.5s ease-in-out infinite alternate; }
+  .walker.sway svg { animation: sway 1s ease-in-out infinite; }
+  @keyframes jump { 0%, 100% { transform: translateY(0) scale(1.06, 0.92); } 50% { transform: translateY(-36px) scale(0.96, 1.06); } }
+  @keyframes dance { 0%, 100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-8px); } }
+  @keyframes shake { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-3px) rotate(-3deg); } 75% { transform: translateX(3px) rotate(3deg); } }
+  @keyframes droop { 0%, 100% { transform: scaleY(0.95) rotate(-2deg); } 50% { transform: scaleY(0.93) rotate(2deg); } }
+  @keyframes wobble { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+  @keyframes pop { from { transform: scale(1); } to { transform: scale(1.12); } }
+  @keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+}
+@media (prefers-reduced-motion: reduce) { .walker svg { animation: none !important; } }

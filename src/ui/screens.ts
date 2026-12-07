@@ -1,4 +1,5 @@
 // 大廳、玩法介紹、難度、選關
+import { GAME_COLORS, GAME_ICONS } from '../art/icons';
 import { decorHtml } from './decor';
 import { clearAll, fmtTime, getBest, getSaved, isEnabled, setEnabled } from '../game/records';
 
@@ -33,13 +34,14 @@ const GAMES = [
   { key: 'slitherlink', name: '數迴', ready: false },
   { key: 'slide', name: '滑動拼圖', ready: false },
   { key: 'jigsaw', name: '圖片拼圖', ready: false },
+  { key: 'more', name: '更多遊戲', ready: false },
 ];
 
 export function showLobby(root: HTMLElement, nav: Nav): void {
   root.innerHTML = `<main class="screen lobby">
     <h1 class="logo">企鵝益智屋</h1>
     <div class="menu">
-      <div class="games">${GAMES.map((g) => `<button class="btn${g.ready ? '' : ' btn-sub'}" data-act="game" data-g="${g.key}"${g.ready ? '' : ' disabled'}>${g.name}${g.ready ? '' : '<small>即將推出</small>'}</button>`).join('')}</div>
+      <div class="games">${GAMES.map((g) => `<button class="game-card" style="--gc:${GAME_COLORS[g.key]}" data-act="game" data-g="${g.key}"${g.ready ? '' : ' disabled'}><span class="ico">${GAME_ICONS[g.key]}</span>${g.name}${g.ready ? '' : `<small>${g.key === 'more' ? '敬請期待' : '即將推出'}</small>`}</button>`).join('')}</div>
       <label class="switch"><input type="checkbox" role="switch" data-act="toggle"${isEnabled() ? ' checked' : ''}><span class="track"><span class="knob"></span></span><span class="switch-text">紀錄 <b>${isEnabled() ? '開' : '關'}</b></span></label>
       <button class="btn btn-danger btn-small" data-act="clear">清除紀錄</button>
     </div>
