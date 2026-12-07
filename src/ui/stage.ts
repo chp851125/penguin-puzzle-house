@@ -1,6 +1,6 @@
 // 電腦版舞台：底部走道（企鵝走來走去：走路時側面、表演時正面；會慢慢換人）；背景浮水印＝左藍右黑兩隻牛仔警長，會定時換動作
 import { PENGUINS, PenguinId, Pose, SHERIFF_POSES, canSide, poseSvg, randomPoseFor, sheriffColor, sheriffSvg } from '../art/penguins';
-import { HOUSE_SVG, SCENES, SCENE_IDS, SceneId } from '../art/scenes';
+import { HOUSE_ITEMS, SCENES, SCENE_IDS, SceneId } from '../art/scenes';
 import { pickDifferent, pickOne, pickPenguins, randomScale } from './decor';
 
 const W = 105;
@@ -80,7 +80,6 @@ export function refreshStage(): void {
     house = document.createElement('div');
     house.className = 'house-mark';
     house.setAttribute('aria-hidden', 'true');
-    house.innerHTML = HOUSE_SVG;
     document.body.prepend(house);
     requestAnimationFrame(tick);
     setInterval(rotate, 8000);
@@ -89,6 +88,12 @@ export function refreshStage(): void {
   const poses = shuffle(SHERIFF_POSES);
   markPoses = [poses[0], poses[1]];
   marks.forEach((_, i) => drawMark(i));
+
+  // 益智屋：整個畫面是一棟大房子（屋頂＋牆），牆上掛著益智小物；企鵝住在裡面（在它們上層）
+  const slots = [[4, 20], [12, 42], [5, 62], [20, 14], [17, 70], [95, 20], [87, 42], [94, 62], [80, 14], [82, 70]];
+  const picks = shuffle(HOUSE_ITEMS);
+  house!.innerHTML = `<div class="roof"><i class="chimney"></i></div>${slots.map(([x, y], i) =>
+    `<div style="left:${x + rand(-2, 2)}%;top:${y + rand(-3, 3)}%;width:${Math.round(rand(56, 84))}px;transform:rotate(${Math.round(rand(-10, 10))}deg)">${picks[i % picks.length]}</div>`).join('')}`;
 
   lastLeft = pickDifferent(SCENE_IDS, lastLeft);
   const right = pickDifferent(SCENE_IDS.filter((s) => s !== lastLeft), null);
@@ -109,7 +114,7 @@ export function refreshStage(): void {
       inner: el.firstElementChild as HTMLElement,
       x: rand(0, max),
       dir: Math.random() < 0.5 ? 1 : -1,
-      speed: rand(28, 48),
+      speed: rand(14, 60),
       run: false,
       acting: false,
       until: performance.now() + rand(3000, 7000),
@@ -159,7 +164,7 @@ function setActing(w: Walker, on: boolean, now: number): void {
     if (Math.random() < 0.4) swapWalker(w);
     // 有的走路、有的跑步
     w.run = Math.random() < 0.35;
-    w.speed = w.run ? rand(90, 130) : rand(28, 48);
+    w.speed = w.run ? rand(70, 150) : rand(12, 60);
     w.el.classList.add(w.run ? 'running' : 'walking');
     w.inner.innerHTML = poseSvg(w.id, walkPose(w.id));
   }

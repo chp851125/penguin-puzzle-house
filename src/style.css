@@ -197,8 +197,12 @@ body {
 /* 上方「益智屋」浮水印：只在電腦版，放在頂部中央的空白處 */
 .house-mark { display: none; }
 @media (min-width: 900px) {
-  .house-mark { display: block; position: fixed; z-index: -1; top: -4px; left: 50%; transform: translateX(-50%); width: min(760px, 52vw); opacity: 0.24; pointer-events: none; }
+  .house-mark { display: block; position: fixed; inset: 0; z-index: -1; opacity: 0.45; pointer-events: none; }
+  .house-mark > div:not(.roof) { position: absolute; }
   .house-mark svg { width: 100%; display: block; }
+  /* 屋頂：整排屋瓦 */
+  .house-mark .roof { position: absolute; left: 0; right: 0; top: 0; height: 84px; background: radial-gradient(circle at 50% 0, transparent 13px, #e89aa4 14px 16px, #ffc2c7 17px) 0 0 / 34px 17px; border-bottom: 4px solid #cf8a94; clip-path: polygon(0 0, 100% 0, 100% 62%, 97% 100%, 3% 100%, 0 62%); }
+  .house-mark .chimney { position: absolute; right: 12%; top: 0; width: 38px; height: 84px; background: #cfeaf5; border: 3px solid #9bbfcf; border-top: 0; }
 }
 
 /* 裝飾：只放在內容下方空白處，不遮擋盤面與按鈕 */
@@ -243,7 +247,7 @@ body {
 @media (min-width: 900px) {
   #app { position: relative; z-index: 1; padding-bottom: 160px; }
   .decor { display: none !important; }
-  .stage { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 200px; z-index: 0; pointer-events: none; overflow: hidden; }
+  .stage { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 200px; z-index: 2; pointer-events: none; overflow: hidden; }
   .stage-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: var(--ice); border-top: var(--line) solid var(--ink); }
   .stage-scene { position: absolute; bottom: 40px; width: 170px; opacity: 0.9; }
   .stage-scene.left { left: 24px; }
@@ -381,3 +385,23 @@ body {
   @keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
 }
 @media (prefers-reduced-motion: reduce) { .walker svg { animation: none !important; } }
+
+/* ===== 操作手感：不可反白、捲軸統一風格、拖曳捲動 ===== */
+html, body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
+* { scrollbar-width: thin; scrollbar-color: var(--ink-soft) transparent; }
+*::-webkit-scrollbar { width: 12px; height: 12px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--sky); border: 3px solid var(--ink); border-radius: 999px; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--butter); }
+.help-body { padding-right: 6px; scrollbar-gutter: stable; }
+
+/* 過關視窗：置中、擋住背景 */
+.win-modal { z-index: 30; }
+.win-modal .modal-card { padding: 24px 28px; }
+.win-modal h3 { margin: 0 0 4px; font-size: 26px; }
+.win-time { margin: 0; color: var(--ink-soft); font-size: 18px; }
+.win-btns { flex-wrap: wrap; }
+.confirm-modal { z-index: 40; }
+.game .tools .btn-danger { grid-column: span 2; }
+.game .tools .btn-danger:last-child { grid-column: 1 / -1; }

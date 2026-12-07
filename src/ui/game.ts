@@ -5,6 +5,8 @@ import {
 } from '../game/board';
 import { Saved, clearSaved, fmtTime, recordClear, saveProgress } from '../game/records';
 import { decorHtml } from './decor';
+import { askConfirm, guard } from './confirm';
+import { isEnabled } from '../game/records';
 
 export interface GameOptions {
   puzzle: string;
@@ -39,13 +41,6 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
       <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${title}</h2><span class="timer" aria-label="計時">00:00</span></div>
       <div class="board" role="grid" aria-label="數獨盤面"></div>
       <div class="side">
-      <div class="win" hidden>
-        <div>🎉 過關了！太棒了！</div>
-        <div class="modal-btns">
-          <button class="btn btn-sub" data-act="levels">回選關</button>
-          ${opts.onNext ? '<button class="btn" data-act="next">下一關</button>' : ''}
-        </div>
-      </div>
       <div class="pad">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="btn btn-sub pad-num" data-n="${n}">${n}</button>`).join('')}
       </div>
@@ -55,6 +50,7 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
         <button class="btn btn-sub" data-act="erase">清除</button>
         <button class="btn btn-sub" data-act="hint">提示</button>
         <button class="btn btn-danger" data-act="restart">重新開始本關</button>
+        ${opts.onNext ? '<button class="btn btn-sub" data-act="skip">跳到下一關</button>' : ''}
       </div>
       </div>
       <div class="modal" hidden>
@@ -66,12 +62,24 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
           </div>
         </div>
       </div>
+      <div class="modal win-modal" hidden role="dialog" aria-modal="true">
+        <div class="modal-card">
+          <h3>🎉 過關了！</h3>
+          <p class="win-time"></p>
+          <div class="modal-btns win-btns">
+            <button class="btn btn-sub" data-act="levels">回選關</button>
+            <button class="btn btn-sub" data-act="again">重新開始</button>
+            ${opts.onNext ? '<button class="btn" data-act="next">下一關</button>' : ''}
+          </div>
+        </div>
+      </div>
       ${decorHtml(1)}
     </main>`;
 
   const boardEl = root.querySelector<HTMLDivElement>('.board')!;
-  const winEl = root.querySelector<HTMLDivElement>('.win')!;
-  const modal = root.querySelector<HTMLDivElement>('.modal')!;
+  const winEl = root.querySelector<HTMLDivElement>('.win-modal')!;
+  const winTime = root.querySelector<HTMLElement>('.win-time')!;
+  const modal = root.querySelector<HTMLDivElement>('.modal:not(.win-modal)')!;
   const timerEl = root.querySelector<HTMLElement>('.timer')!;
   const hintBtn = root.querySelector<HTMLButtonElement>('[data-act="hint"]')!;
   const msgEl = root.querySelector<HTMLElement>('.hint-msg')!;
@@ -146,6 +154,7 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     noteBtn.setAttribute('aria-pressed', String(g.noteMode));
     noteBtn.classList.toggle('on', g.noteMode);
     winEl.hidden = !g.won;
+    winTime.textContent = `用時 ${fmtTime(secs)}`;
     hintBtn.textContent = `提示 ×${g.hints}`;
     timerEl.textContent = fmtTime(secs);
     if (g.won && !finished) {
@@ -181,20 +190,33 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     else if (b.dataset.act === 'restart') modal.hidden = false;
     else if (b.dataset.act === 'back' || b.dataset.act === 'levels') return opts.onBack();
     else if (b.dataset.act === 'next') return opts.onNext?.();
-    else if (b.dataset.act === 'cancel') modal.hidden = true;
-    else if (b.dataset.act === 'confirm') {
-      restart(g);
-      secs = 0;
-      finished = false;
-      msgEl.textContent = '';
-      clearSaved();
-      modal.hidden = true;
+    else if (b.dataset.act === 'skip') {
+      // 還沒過關就跳下一關：先確認
+      void askConfirm(`這一關還沒過關，確定要直接進下一關嗎？${isEnabled() ? '本關進度會先保存。' : '紀錄是關閉的，進度不會保存。'}`, '下一關', '繼續玩')
+        .then((ok) => { if (ok) opts.onNext?.(); });
+      return;
     }
+    else if (b.dataset.act === 'again') doRestart();
+    else if (b.dataset.act === 'cancel') modal.hidden = true;
+    else if (b.dataset.act === 'confirm') { doRestart(); modal.hidden = true; }
     render();
   });
 
+  function doRestart(): void {
+    restart(g);
+    secs = 0;
+    finished = false;
+    msgEl.textContent = '';
+    clearSaved();
+  }
+
+  // 離開遊戲前的確認（瀏覽器上一頁由 main.ts 處理）
+  guard.unfinished = () => !g.won;
+  guard.dirty = () => !g.won && (secs > 0 || g.cells.some((c) => !c.given && (c.value !== 0 || c.notes !== 0)));
+
   const onKey = (e: KeyboardEvent): void => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (g.won) return;
     if (!modal.hidden) {
       if (e.key === 'Escape') {
         modal.hidden = true;
@@ -218,6 +240,8 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
   render();
   return () => {
     persist();
+    guard.unfinished = () => false;
+    guard.dirty = () => false;
     window.clearInterval(timer);
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
