@@ -21,6 +21,7 @@ export function installPointerScroll(): void {
 
   document.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('.ng-grid')) { box = null; return; } // 數織盤面上拖曳是塗色，不是捲動
     box = scrollerOf(e.target as HTMLElement);
     y0 = e.clientY;
     top0 = box?.scrollTop ?? 0;

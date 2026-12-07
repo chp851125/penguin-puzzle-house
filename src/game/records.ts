@@ -1,6 +1,7 @@
 // 紀錄統一管理：記憶體永遠運作，只有開關開啟（key 存在）時才寫入 localStorage
+// 各遊戲分開存放在同一個 key 底下：{ v: 2, games: { sudoku: {...}, nonogram: {...} } }
 const KEY = 'penguin-puzzle-house';
-const VERSION = 1;
+const VERSION = 2;
 
 export interface Saved {
   d: string; // 難度 key
@@ -12,21 +13,49 @@ export interface Saved {
   hints: number; // 剩餘提示
 }
 
-interface Data {
-  v: number;
-  clears: Record<string, number>; // "難度-關卡" → 最佳秒數
-  saved: Saved | null;
+export interface NonoSaved {
+  d: string;
+  n: number;
+  cells: number[]; // 0 空、1 填色、2 打叉
+  secs: number;
+  hints: number;
 }
 
-const empty = (): Data => ({ v: VERSION, clears: {}, saved: null });
+export type GameId = 'sudoku' | 'nonogram';
+const GAME_IDS: GameId[] = ['sudoku', 'nonogram'];
+
+interface GameData {
+  clears: Record<string, number>; // "難度-關卡" → 最佳秒數
+  saved: unknown; // 各遊戲自己的未完成盤面，使用時由各遊戲驗證
+}
+interface Data {
+  v: number;
+  games: Record<GameId, GameData>;
+}
+
+const emptyGame = (): GameData => ({ clears: {}, saved: null });
+const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame() } });
+
+function validGame(o: unknown): GameData {
+  const x = o as GameData | null;
+  if (!x || typeof x.clears !== 'object' || x.clears === null) return emptyGame();
+  return { clears: x.clears, saved: x.saved ?? null };
+}
 
 function read(): { exists: boolean; data: Data } {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw === null) return { exists: false, data: empty() };
     const o = JSON.parse(raw);
-    if (!o || o.v !== VERSION || typeof o.clears !== 'object' || o.clears === null) return { exists: true, data: empty() };
-    return { exists: true, data: { v: VERSION, clears: o.clears, saved: validSaved(o.saved) } };
+    if (!o || typeof o !== 'object') return { exists: true, data: empty() };
+    const d = empty();
+    if (o.v === 1 && o.clears) {
+      // 舊版（只有數獨）→ 搬進 sudoku
+      d.games.sudoku = validGame({ clears: o.clears, saved: o.saved });
+    } else if (o.v === VERSION && o.games) {
+      for (const g of GAME_IDS) d.games[g] = validGame(o.games[g]);
+    }
+    return { exists: true, data: d };
   } catch {
     return { exists: false, data: empty() };
   }
@@ -37,6 +66,14 @@ function validSaved(s: unknown): Saved | null {
   if (!x || typeof x.d !== 'string' || typeof x.n !== 'number') return null;
   if (!Array.isArray(x.vals) || x.vals.length !== 81 || !Array.isArray(x.notes) || x.notes.length !== 81) return null;
   if (!Array.isArray(x.locked) || typeof x.secs !== 'number' || typeof x.hints !== 'number') return null;
+  return x;
+}
+
+export function validNonoSaved(s: unknown, size: number): NonoSaved | null {
+  const x = s as NonoSaved | null;
+  if (!x || typeof x.d !== 'string' || typeof x.n !== 'number') return null;
+  if (!Array.isArray(x.cells) || x.cells.length !== size * size || x.cells.some((v) => v !== 0 && v !== 1 && v !== 2)) return null;
+  if (typeof x.secs !== 'number' || typeof x.hints !== 'number') return null;
   return x;
 }
 
@@ -73,7 +110,7 @@ export function setEnabled(on: boolean): void {
   }
 }
 
-/** 清除通關、最佳時間、未完成盤面（含記憶體），並關閉紀錄 */
+/** 清除所有遊戲的通關、最佳時間、未完成盤面（含記憶體），並關閉紀錄 */
 export function clearAll(): void {
   data = empty();
   enabled = false;
@@ -82,27 +119,34 @@ export function clearAll(): void {
 
 const k = (d: string, n: number) => `${d}-${n}`;
 
-export function getBest(d: string, n: number): number | undefined {
-  const t = data.clears[k(d, n)];
+export function getBest(g: GameId, d: string, n: number): number | undefined {
+  const t = data.games[g].clears[k(d, n)];
   return typeof t === 'number' ? t : undefined;
 }
 
-export function recordClear(d: string, n: number, secs: number): void {
-  const old = getBest(d, n);
-  if (old === undefined || secs < old) data.clears[k(d, n)] = secs;
+export function recordClear(g: GameId, d: string, n: number, secs: number): void {
+  const old = getBest(g, d, n);
+  if (old === undefined || secs < old) data.games[g].clears[k(d, n)] = secs;
   persist();
 }
 
-export const getSaved = (): Saved | null => data.saved;
+export const getSaved = (): Saved | null => validSaved(data.games.sudoku.saved);
+export const getNonoSaved = (size: number): NonoSaved | null => validNonoSaved(data.games.nonogram.saved, size);
 
-export function saveProgress(s: Saved): void {
-  data.saved = s;
+/** 該遊戲未完成盤面的難度與關卡（只看基本欄位，細節由各遊戲驗證） */
+export function getSavedRef(g: GameId): { d: string; n: number } | null {
+  const x = data.games[g].saved as { d?: unknown; n?: unknown } | null;
+  return x && typeof x.d === 'string' && typeof x.n === 'number' ? { d: x.d, n: x.n } : null;
+}
+
+export function saveProgress(g: GameId, s: Saved | NonoSaved): void {
+  data.games[g].saved = s;
   persist();
 }
 
-export function clearSaved(): void {
-  if (!data.saved) return;
-  data.saved = null;
+export function clearSaved(g: GameId): void {
+  if (!data.games[g].saved) return;
+  data.games[g].saved = null;
   persist();
 }
 

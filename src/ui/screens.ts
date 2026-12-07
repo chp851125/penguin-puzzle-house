@@ -1,7 +1,7 @@
 // 大廳、玩法介紹、難度、選關
 import { GAME_COLORS, GAME_ICONS } from '../art/icons';
 import { decorHtml } from './decor';
-import { clearAll, fmtTime, getBest, getSaved, isEnabled, setEnabled } from '../game/records';
+import { GameId, clearAll, fmtTime, getBest, getSavedRef, isEnabled, setEnabled } from '../game/records';
 
 export const DIFFS = [
   { key: 'easy', name: '簡單' },
@@ -11,13 +11,15 @@ export const DIFFS = [
 ] as const;
 export type DiffKey = (typeof DIFFS)[number]['key'];
 export const LEVELS = 50;
+export const PLAYABLE: Record<string, string> = { sudoku: '數獨', nonogram: '數織' };
+export const NONO_SIZE: Record<DiffKey, number> = { easy: 5, medium: 10, hard: 15, expert: 20 };
 
 export interface Nav {
   toLobby(): void;
   back(): void;
-  toLevels(d?: DiffKey): void;
-  toGame(d: DiffKey, n: number, resume?: boolean, replace?: boolean): void;
-  toResume(): void;
+  toLevels(g: GameId, d?: DiffKey): void;
+  toGame(g: GameId, d: DiffKey, n: number, resume?: boolean, replace?: boolean): void;
+  toResume(g: GameId): void;
 }
 
 const back = (act: string) => `<button class="btn btn-sub back" data-act="${act}">← 返回</button>`;
@@ -31,7 +33,7 @@ function bind(root: HTMLElement, h: Record<string, (el: HTMLElement) => void>): 
 
 const GAMES = [
   { key: 'sudoku', name: '數獨', ready: true },
-  { key: 'nonogram', name: '數織', ready: false },
+  { key: 'nonogram', name: '數織', ready: true },
   { key: 'slitherlink', name: '數迴', ready: false },
   { key: 'slide', name: '滑動拼圖', ready: false },
   { key: 'jigsaw', name: '圖片拼圖', ready: false },
@@ -78,7 +80,7 @@ export function showLobby(root: HTMLElement, nav: Nav): void {
     }
   });
   bind(root, {
-    game: (el) => { if (el.dataset.g === 'sudoku') nav.toLevels(); },
+    game: (el) => { const g = el.dataset.g as GameId; if (g in PLAYABLE) nav.toLevels(g); },
     clear: () => ask('確定要清除所有紀錄嗎？通關、最佳時間與未完成盤面都會刪除，並關閉紀錄。', () => {
       clearAll();
       showLobby(root, nav);
@@ -88,19 +90,19 @@ export function showLobby(root: HTMLElement, nav: Nav): void {
   });
 }
 
-function resumeBtn(): string {
-  const saved = getSaved();
+function resumeBtn(g: GameId): string {
+  const saved = getSavedRef(g);
   const dname = saved ? DIFFS.find((x) => x.key === saved.d)?.name : undefined;
   return saved && dname ? `<button class="btn resume" data-act="resume">繼續遊戲<small>${dname}・第 ${saved.n} 關</small></button>` : '';
 }
 
 let curDiff: DiffKey = 'easy';
 
-export function showLevels(root: HTMLElement, nav: Nav, d: DiffKey = curDiff): void {
+export function showLevels(root: HTMLElement, nav: Nav, game: GameId, d: DiffKey = curDiff): void {
   curDiff = d;
   root.innerHTML = `<main class="screen levels-screen">
-    <div class="topbar">${back('back')}<h2>數獨・選擇關卡</h2></div>
-    ${resumeBtn()}
+    <div class="topbar">${back('back')}<h2>${PLAYABLE[game]}・選擇關卡</h2></div>
+    ${resumeBtn(game)}
     <div class="tabs" role="tablist">
       ${DIFFS.map((x) => `<button class="btn btn-sub tab d-${x.key}" role="tab" data-act="tab" data-d="${x.key}">${x.name}</button>`).join('')}
     </div>
@@ -116,7 +118,7 @@ export function showLevels(root: HTMLElement, nav: Nav, d: DiffKey = curDiff): v
     });
     let h = '';
     for (let i = 1; i <= LEVELS; i++) {
-      const best = getBest(curDiff, i);
+      const best = getBest(game, curDiff, i);
       h += `<button class="btn btn-sub lv d-${curDiff}${best !== undefined ? ' cleared' : ''}" data-act="lv" data-n="${i}">${i}${best !== undefined ? `<small>✓ ${fmtTime(best)}</small>` : ''}</button>`;
     }
     grid.innerHTML = h;
@@ -124,8 +126,8 @@ export function showLevels(root: HTMLElement, nav: Nav, d: DiffKey = curDiff): v
   draw();
   bind(root, {
     back: () => nav.back(),
-    resume: () => nav.toResume(),
+    resume: () => nav.toResume(game),
     tab: (el) => { curDiff = el.dataset.d as DiffKey; draw(); },
-    lv: (el) => nav.toGame(curDiff, Number(el.dataset.n)),
+    lv: (el) => nav.toGame(game, curDiff, Number(el.dataset.n)),
   });
 }
