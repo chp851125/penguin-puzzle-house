@@ -5,7 +5,8 @@ import hard from './data/hard.json';
 import expert from './data/expert.json';
 import { getSaved } from './game/records';
 import { mountGame } from './ui/game';
-import { DIFFS, DiffKey, LEVELS, Nav, showDifficulty, showHelp, showLevels, showLobby } from './ui/screens';
+import { DIFFS, DiffKey, LEVELS, Nav, showHelp, showLevels, showLobby } from './ui/screens';
+import { refreshStage } from './ui/stage';
 
 const DATA: Record<DiffKey, { p: string; s: string }[]> = { easy, medium, hard, expert };
 
@@ -18,13 +19,13 @@ function fresh(): HTMLElement {
   const el = document.createElement('div');
   app.replaceChildren(el);
   window.scrollTo(0, 0);
+  refreshStage();
   return el;
 }
 
 const nav: Nav = {
   toLobby: () => showLobby(fresh(), nav),
   toHelp: () => showHelp(fresh(), nav),
-  toDiff: () => showDifficulty(fresh(), nav),
   toLevels: (d) => showLevels(fresh(), nav, d),
   toResume: () => {
     const s = getSaved();
