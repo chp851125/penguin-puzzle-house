@@ -188,9 +188,9 @@ body {
 .tabs .tab.on { box-shadow: 0 0 0 var(--ink); transform: translateY(var(--shadow-y)); background: var(--dc-press); }
 
 /* 左藍右黑的牛仔警長：正常顯示（不透明），放在兩側空曠處；手機版不放 */
-.watermark { position: fixed; z-index: -1; top: 52%; height: min(36vh, 280px, 20vw); aspect-ratio: 96 / 108; pointer-events: none; }
-.watermark.left { left: 4vw; transform: translateY(-50%); }
-.watermark.right { right: 4vw; transform: translateY(-50%) scaleX(-1); }
+.watermark { --h: min(34vh, 280px, 17vw); position: fixed; z-index: -1; top: 66%; height: var(--h); aspect-ratio: 96 / 108; pointer-events: none; }
+.watermark.left { left: calc(50% - 260px - var(--h) * 0.889); transform: translateY(-50%); }
+.watermark.right { right: calc(50% - 260px - var(--h) * 0.889); transform: translateY(-50%) scaleX(-1); }
 .watermark svg { width: 100%; height: 100%; display: block; }
 @media (max-width: 899px) { .watermark { display: none; } }
 
