@@ -90,10 +90,11 @@ export function refreshStage(): void {
   marks.forEach((_, i) => drawMark(i));
 
   // 益智屋：整個畫面是一棟大房子（屋頂＋牆），牆上掛著益智小物；企鵝住在裡面（在它們上層）
-  const slots = [[4, 20], [12, 42], [5, 62], [20, 14], [17, 70], [95, 20], [87, 42], [94, 62], [80, 14], [82, 70]];
+  // 益智小物只放在上方一排（左右兩邊是大企鵝浮水印，不疊到）
+  const slots = [[3, 12], [15, 14], [27, 11], [39, 14], [51, 11], [63, 14], [75, 11], [87, 14]];
   const picks = shuffle(HOUSE_ITEMS);
-  house!.innerHTML = `<div class="roof"><i class="chimney"></i></div><div class="hwin" style="left:21%"></div><div class="hwin" style="right:21%"></div>${slots.map(([x, y], i) =>
-    `<div style="left:${x + rand(-2, 2)}%;top:${y + rand(-3, 3)}%;width:${Math.round(rand(56, 84))}px;transform:rotate(${Math.round(rand(-10, 10))}deg)">${picks[i % picks.length]}</div>`).join('')}`;
+  house!.innerHTML = `<div class="roof"><i class="chimney"></i></div>${slots.map(([x, y], i) =>
+    `<div style="left:${x + rand(-2, 2)}%;top:${y + rand(-3, 3)}%;width:${Math.round(rand(52, 68))}px;transform:rotate(${Math.round(rand(-10, 10))}deg)">${picks[i % picks.length]}</div>`).join('')}`;
 
   lastLeft = pickDifferent(SCENE_IDS, lastLeft);
   const right = pickDifferent(SCENE_IDS.filter((s) => s !== lastLeft), null);
@@ -126,7 +127,7 @@ export function refreshStage(): void {
 }
 
 function drawMark(i: number): void {
-  marks[i].innerHTML = sheriffSvg(sheriffColor(MARK_COLORS[i]), markPoses[i], { blush: Math.random() < 0.5 });
+  marks[i].innerHTML = sheriffSvg(sheriffColor(MARK_COLORS[i]), markPoses[i], { blush: false });
 }
 
 /** 停在同一頁也會變化：浮水印換動作、走道上換一隻新企鵝 */
