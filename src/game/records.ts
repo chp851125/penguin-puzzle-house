@@ -63,11 +63,14 @@ function removeStored(): void {
 
 export const isEnabled = (): boolean => enabled;
 
-/** 開啟：寫入目前記憶體資料；關閉：刪除已存資料（記憶體保留） */
+/** 開啟：寫入目前記憶體資料；關閉：刪除已存資料（記憶體一併清空，重新開啟不會復原） */
 export function setEnabled(on: boolean): void {
   enabled = on;
   if (on) persist();
-  else removeStored();
+  else {
+    data = empty();
+    removeStored();
+  }
 }
 
 /** 清除通關、最佳時間、未完成盤面（含記憶體），並關閉紀錄 */

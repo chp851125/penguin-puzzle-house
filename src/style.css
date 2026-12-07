@@ -28,7 +28,7 @@
 
   /* 尺寸 */
   --gap: 12px;
-  --btn-h: 48px;
+  --btn-h: 44px;
   --shadow-y: 4px;         /* 按鈕立體厚度 */
 
   /* 字型 */
@@ -38,8 +38,10 @@
 
 * { box-sizing: border-box; }
 
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
+  overflow-x: hidden;
   min-height: 100vh;
   font-family: var(--font);
   font-size: 17px;
@@ -89,7 +91,8 @@ body {
 .board {
   display: grid;
   grid-template-columns: repeat(9, 1fr);
-  width: 100%;
+  width: min(100%, max(280px, calc(100dvh - 300px)));
+  margin: 0 auto;
   aspect-ratio: 1;
   border: var(--line) solid var(--ink);
   border-radius: var(--radius-m);
@@ -193,3 +196,20 @@ body {
 .switch { display: flex; align-items: center; gap: 8px; font-size: 18px; cursor: pointer; }
 .switch input { width: 22px; height: 22px; }
 .btn-small { font-size: 16px !important; padding: 8px 16px; }
+
+/* ===== Step 7：手機版面 ===== */
+.btn { min-height: max(var(--btn-h), 40px); }
+.pad .btn { min-width: 0; font-size: 18px; }
+.tools .btn { padding: 6px 12px; font-size: 15px; flex: 1 1 auto; }
+.topbar h2, .game .topbar .game-title { min-width: 0; }
+@media (max-width: 420px) {
+  .game, .screen { padding: 8px 10px 16px; gap: 8px; }
+  .game .topbar .game-title { font-size: 17px; }
+  .topbar .back { padding: 6px 10px; }
+  .timer { font-size: 17px; }
+  .pad { gap: 4px; }
+  .hint-msg { font-size: 14px; min-height: 1.2em; }
+  .logo { font-size: 40px; margin-top: 16px; }
+  .levels { gap: 6px; }
+}
+@media (max-height: 700px) { .game .decor { display: none; } }
