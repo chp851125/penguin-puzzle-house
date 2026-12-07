@@ -1,6 +1,9 @@
 # penguin-puzzle-house（遊戲名稱：企鵝益智屋）
 企鵝主題益智遊戲合輯（數獨、數織、數迴、拼圖…），同一個入口選遊戲。目前已有：數獨（遊戲名稱：數獨屋）。
-企鵝主題關卡型數獨。Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。部署：GitHub Pages。介面一律繁體中文（台灣）。
+Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面一律繁體中文（台灣）。
+- GitHub repo：chp851125/penguin-puzzle-house（原名 sudoku，已改名）；本機資料夾仍叫 sudoku，不影響
+- 部署：GitHub Pages（Actions workflow，push main 自動部署），網址 https://chp851125.github.io/penguin-puzzle-house/ ，vite `base` 為 `/penguin-puzzle-house/`
+- 部署若失敗且錯誤是 No artifacts named "github-pages"，多半是暫時性問題，`gh run rerun <id>` 重跑即可
 
 ## Git 流程
 - main 是線上版本，不直接在 main 上 commit
@@ -40,3 +43,8 @@
 - [x] 5 大廳、玩法介紹、難度與選關
 - [x] 6 計時、提示、紀錄開關與清除
 - [x] 7 手機版面與收尾
+
+## 後續規劃（尚未做）
+- 新遊戲依序加入大廳：數織、數迴、滑動拼圖、圖片拼圖（兩種拼圖都要）；大廳已有灰色「即將推出」按鈕，做好後啟用並在玩法介紹補說明
+- 每個新遊戲的紀錄都放同一個 localStorage key，各遊戲用自己的欄位，規則同上（預設關閉、清除紀錄涵蓋所有遊戲）
+- 沿用同一套企鵝畫風與裝飾（docs/style-guide.md）
