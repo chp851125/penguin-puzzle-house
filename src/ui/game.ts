@@ -3,15 +3,30 @@ import {
   Game, newGame, select, moveSelection, inputNumber, clearCell, toggleNoteMode,
   restart, findConflicts, isPeer,
 } from '../game/board';
+import { decorHtml } from './decor';
 
-export function mountGame(root: HTMLElement, puzzle: string, title: string): void {
-  const g: Game = newGame(puzzle);
+export interface GameOptions {
+  puzzle: string;
+  title: string;
+  onBack: () => void;
+  onNext: (() => void) | null; // 最後一關為 null
+}
+
+export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
+  const { title } = opts;
+  const g: Game = newGame(opts.puzzle);
 
   root.innerHTML = `
     <main class="game">
-      <h2 class="game-title">${title}</h2>
+      <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${title}</h2></div>
       <div class="board" role="grid" aria-label="數獨盤面"></div>
-      <div class="win" hidden>🎉 過關了！太棒了！</div>
+      <div class="win" hidden>
+        <div>🎉 過關了！太棒了！</div>
+        <div class="modal-btns">
+          <button class="btn btn-sub" data-act="levels">回選關</button>
+          ${opts.onNext ? '<button class="btn" data-act="next">下一關</button>' : ''}
+        </div>
+      </div>
       <div class="pad">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="btn btn-sub pad-num" data-n="${n}">${n}</button>`).join('')}
       </div>
@@ -29,6 +44,7 @@ export function mountGame(root: HTMLElement, puzzle: string, title: string): voi
           </div>
         </div>
       </div>
+      ${decorHtml(1)}
     </main>`;
 
   const boardEl = root.querySelector<HTMLDivElement>('.board')!;
@@ -87,6 +103,8 @@ export function mountGame(root: HTMLElement, puzzle: string, title: string): voi
     else if (b.dataset.act === 'note') toggleNoteMode(g);
     else if (b.dataset.act === 'erase') clearCell(g);
     else if (b.dataset.act === 'restart') modal.hidden = false;
+    else if (b.dataset.act === 'back' || b.dataset.act === 'levels') return opts.onBack();
+    else if (b.dataset.act === 'next') return opts.onNext?.();
     else if (b.dataset.act === 'cancel') modal.hidden = true;
     else if (b.dataset.act === 'confirm') {
       restart(g);
@@ -95,7 +113,7 @@ export function mountGame(root: HTMLElement, puzzle: string, title: string): voi
     render();
   });
 
-  document.addEventListener('keydown', (e) => {
+  const onKey = (e: KeyboardEvent): void => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!modal.hidden) {
       if (e.key === 'Escape') {
@@ -114,7 +132,9 @@ export function mountGame(root: HTMLElement, puzzle: string, title: string): voi
     else return;
     e.preventDefault();
     render();
-  });
+  };
+  document.addEventListener('keydown', onKey);
 
   render();
+  return () => document.removeEventListener('keydown', onKey);
 }
