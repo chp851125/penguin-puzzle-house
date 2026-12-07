@@ -187,10 +187,10 @@ body {
 .tabs .tab:active, .levels .lv:active { background: var(--dc-press); }
 .tabs .tab.on { box-shadow: 0 0 0 var(--ink); transform: translateY(var(--shadow-y)); background: var(--dc-press); }
 
-/* 左藍右黑的牛仔警長：正常顯示（不透明），放在兩側空曠處；手機版不放 */
-.watermark { --h: min(34vh, 280px, 17vw); position: fixed; z-index: -1; top: 66%; height: var(--h); aspect-ratio: 96 / 108; pointer-events: none; }
-.watermark.left { left: calc(50% - 260px - var(--h) * 0.889); transform: translateY(-50%); }
-.watermark.right { right: calc(50% - 260px - var(--h) * 0.889); transform: translateY(-50%) scaleX(-1); }
+/* 左藍右黑的牛仔警長：大隻、淡淡的浮水印，站在左右兩邊；手機版不放 */
+.watermark { --h: min(76vh, 660px, 36vw); position: fixed; z-index: -1; top: 48%; height: var(--h); aspect-ratio: 96 / 108; opacity: 0.16; pointer-events: none; }
+.watermark.left { left: 1vw; transform: translateY(-50%); }
+.watermark.right { right: 1vw; transform: translateY(-50%) scaleX(-1); }
 .watermark svg { width: 100%; height: 100%; display: block; }
 @media (max-width: 899px) { .watermark { display: none; } }
 
@@ -198,7 +198,7 @@ body {
 .house-mark { display: none; }
 @media (min-width: 900px) {
   /* 整個畫面是一棟益智屋：牆紙、屋頂、窗戶、踢腳板（最底層，連大隻警長浮水印都在它上面） */
-  .house-mark { display: block; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  .house-mark { display: block; position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: 0.5;
     background: repeating-linear-gradient(90deg, #fff4d9 0 48px, #fdebc6 48px 96px); }
   .house-mark > div:not(.roof):not(.hwin) { position: absolute; opacity: 0.8; }
   .house-mark svg { width: 100%; display: block; }
@@ -256,7 +256,7 @@ body {
   .decor { display: none !important; }
   .stage { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 260px; z-index: 2; pointer-events: none; overflow: hidden; }
   .stage-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: var(--ice); border-top: var(--line) solid var(--ink); }
-  .stage-scene { z-index: 0; position: absolute; bottom: 40px; width: 170px; opacity: 0.9; }
+  .stage-scene { z-index: 0; position: absolute; bottom: 40px; width: 170px; opacity: 0.4; }
   .stage-scene.left { left: 24px; }
   .stage-scene.right { right: 24px; }
   .stage-scene svg { width: 100%; display: block; }
