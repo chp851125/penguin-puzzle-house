@@ -1,4 +1,5 @@
-# sudoku（遊戲名稱：數獨屋）
+# penguin-puzzle-house（遊戲名稱：企鵝益智屋）
+企鵝主題益智遊戲合輯（數獨、數織、數迴、拼圖…），同一個入口選遊戲。目前已有：數獨（遊戲名稱：數獨屋）。
 企鵝主題關卡型數獨。Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。部署：GitHub Pages。介面一律繁體中文（台灣）。
 
 ## Git 流程
@@ -19,7 +20,7 @@
 - 計時僅顯示，分頁隱藏時暫停
 - 支援電腦與手機
 - 不使用 cookie
-- localStorage：預設關閉，關閉時不得寫入任何資料。單一 key `sudoku-house`（key 存在 = 開啟）
+- localStorage：預設關閉，關閉時不得寫入任何資料。單一 key `penguin-puzzle-house`（key 存在 = 開啟）
 - 紀錄開關由開改關：確認後刪除已存資料
 - 「清除紀錄」是獨立按鈕，隨時可按：確認後清掉通關、最佳時間、未完成盤面（含記憶體中的），並關閉紀錄開關
 - 畫風：手繪可愛 Q 版（Step 2 完成後以 docs/style-guide.md 為準）

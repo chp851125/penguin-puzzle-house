@@ -32,7 +32,7 @@ export function showLobby(root: HTMLElement, nav: Nav): void {
   const saved = getSaved();
   const dname = saved ? DIFFS.find((x) => x.key === saved.d)?.name : undefined;
   root.innerHTML = `<main class="screen lobby">
-    <h1 class="logo">數獨屋</h1>
+    <h1 class="logo">企鵝益智屋</h1>
     <div class="menu">
       ${saved && dname ? `<button class="btn" data-act="resume">繼續遊戲<small>${dname}・第 ${saved.n} 關</small></button>` : ''}
       <button class="btn${saved && dname ? ' btn-sub' : ''}" data-act="start">開始遊戲</button>
