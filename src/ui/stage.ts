@@ -91,7 +91,8 @@ export function refreshStage(): void {
 
   // 益智屋：整個畫面是一棟大房子（屋頂＋牆），牆上掛著益智小物；企鵝住在裡面（在它們上層）
   // 益智小物只放在上方一排（左右兩邊是大企鵝浮水印，不疊到）
-  const slots = [[3, 12], [15, 14], [27, 11], [39, 14], [51, 11], [63, 14], [75, 11], [87, 14]];
+  const slots = [[3, 12], [15, 14], [27, 11], [39, 14], [51, 11], [63, 14], [75, 11], [87, 14],
+    [37, 56], [48, 60], [58, 55], [41, 70], [53, 72]];
   const picks = shuffle(HOUSE_ITEMS);
   house!.innerHTML = `<div class="roof"><i class="chimney"></i></div>${slots.map(([x, y], i) =>
     `<div style="left:${x + rand(-2, 2)}%;top:${y + rand(-3, 3)}%;width:${Math.round(rand(52, 68))}px;transform:rotate(${Math.round(rand(-10, 10))}deg)">${picks[i % picks.length]}</div>`).join('')}`;
