@@ -1,10 +1,76 @@
+/* 畫風變數（詳見 docs/style-guide.md） */
+:root {
+  /* 色彩 */
+  --ink: #4a3a2e;          /* 外框、文字 */
+  --ink-soft: #8a7566;     /* 次要文字 */
+  --paper: #fff7e8;        /* 頁面底色 */
+  --card: #fffdf7;         /* 卡片、格子底 */
+  --sky: #cfeaf5;          /* 淡藍 */
+  --ice: #e6f4fb;
+  --mint: #cfeedd;
+  --peach: #ffd9c2;
+  --butter: #ffe9a8;       /* 主按鈕 */
+  --butter-press: #f7d36f;
+  --pink: #ffc2c7;         /* 腮紅、提醒 */
+  --danger: #f08a7a;       /* 重複／錯誤標示 */
+  --penguin: #5c7396;      /* 企鵝身體 */
+  --penguin-dark: #44587a;
+  --belly: #fffdf7;
+  --beak: #ffb84d;
+
+  /* 外框與圓角 */
+  --line: 3px;
+  --line-thin: 2px;
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --radius-pill: 999px;
+
+  /* 尺寸 */
+  --gap: 12px;
+  --btn-h: 48px;
+  --shadow-y: 4px;         /* 按鈕立體厚度 */
+
+  /* 字型 */
+  --font: "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "PingFang TC",
+    "Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
-  background: #f4f8fb;
-  color: #2b3a4a;
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 600;
+  background: var(--paper);
+  color: var(--ink);
 }
+
+/* 按鈕：粗外框＋底部厚度，按下時下沉 */
+.btn {
+  min-height: var(--btn-h);
+  padding: 8px 24px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--butter);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 var(--shadow-y) 0 var(--ink);
+  transform: translateY(0);
+  transition: transform 0.06s, box-shadow 0.06s, background 0.06s;
+}
+.btn:active {
+  background: var(--butter-press);
+  transform: translateY(var(--shadow-y));
+  box-shadow: 0 0 0 var(--ink);
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-sub { background: var(--card); }
+.btn-sub:active { background: var(--ice); }
+.btn-danger { background: var(--danger); }
+.btn-danger:active { background: #e0705f; }
