@@ -190,10 +190,12 @@ body {
 .tabs .tab:active, .levels .lv:active { background: var(--dc-press); }
 .tabs .tab.on { box-shadow: 0 0 0 var(--ink); transform: translateY(var(--shadow-y)); background: var(--dc-press); }
 
-/* 浮水印：背景裡揮手說 hello 的主角，淡淡的，不擋內容 */
-.watermark { position: fixed; z-index: -1; right: 4vw; top: 50%; transform: translateY(-50%); height: min(70vh, 520px); aspect-ratio: 96 / 108; opacity: 0.09; pointer-events: none; }
+/* 浮水印：左藍右黑的牛仔警長，大大的填滿背景（被內容擋住也沒關係） */
+.watermark { position: fixed; z-index: -1; top: 50%; height: min(88vh, 760px); aspect-ratio: 96 / 108; opacity: 0.13; pointer-events: none; }
+.watermark.left { left: -2vw; transform: translateY(-50%); }
+.watermark.right { right: -2vw; transform: translateY(-50%) scaleX(-1); }
 .watermark svg { width: 100%; height: 100%; display: block; }
-@media (max-width: 899px) { .watermark { right: -8vw; height: min(60vh, 380px); } }
+@media (max-width: 899px) { .watermark { height: min(58vh, 420px); } .watermark.left { left: -14vw; } .watermark.right { right: -14vw; } }
 
 /* 裝飾：只放在內容下方空白處，不遮擋盤面與按鈕 */
 .decor { position: relative; height: 120px; margin-top: 8px; pointer-events: none; overflow: hidden; }
@@ -233,17 +235,10 @@ body {
 .side { display: flex; flex-direction: column; gap: var(--gap); }
 
 /* ===== 電腦版：寬版面＋底部走道（企鵝在走道上走動，不碰內容） ===== */
-.stage, .sky { display: none; }
+.stage { display: none; }
 @media (min-width: 900px) {
-  #app { position: relative; z-index: 1; padding-top: 96px; padding-bottom: 160px; }
+  #app { position: relative; z-index: 1; padding-bottom: 160px; }
   .decor { display: none !important; }
-  .sky { display: block; position: fixed; left: 0; right: 0; top: 0; height: 96px; z-index: 0; pointer-events: none; overflow: hidden; background: linear-gradient(var(--ice), var(--paper)); border-bottom: var(--line) solid var(--ink); }
-  .sky > div { position: absolute; bottom: 8px; transform: translateX(-50%); }
-  .sky-item { width: 64px; bottom: 22px !important; opacity: 0.9; }
-  .sky-item svg { width: 100%; display: block; }
-  .perch { display: flex; flex-direction: column; align-items: center; }
-  .perch-peng svg { height: calc(64px * var(--s, 1)); width: auto; display: block; position: relative; z-index: 1; }
-  .perch-cloud { display: block; width: 84px; height: 20px; margin-top: -14px; border: var(--line) solid var(--ink); border-radius: 999px; background: var(--card); }
   .stage { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 150px; z-index: 0; pointer-events: none; overflow: hidden; }
   .stage-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: var(--ice); border-top: var(--line) solid var(--ink); }
   .stage-scene { position: absolute; bottom: 40px; width: 170px; opacity: 0.9; }

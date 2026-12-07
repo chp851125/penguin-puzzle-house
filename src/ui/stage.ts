@@ -1,9 +1,10 @@
-// 電腦版舞台：上方天空（靜止企鵝坐在雲上）＋底部走道（企鵝走來走去），都不碰到內容
-import { PENGUINS, PenguinId, poseSvg, randomPoseFor, sheriffSvg } from '../art/penguins';
-import { SCENES, SCENE_IDS, SKY_ITEMS, SceneId } from '../art/scenes';
-import { pengHtml, pickDifferent, pickPenguins, randomScale } from './decor';
+// 電腦版舞台：底部走道（企鵝走來走去）；背景浮水印＝左藍右黑兩隻牛仔警長，每次換動作
+import { PENGUINS, PenguinId, SHERIFF_POSES, poseSvg, randomPoseFor, sheriffColor, sheriffSvg } from '../art/penguins';
+import { SCENES, SCENE_IDS, SceneId } from '../art/scenes';
+import { pickDifferent, pickPenguins, randomScale } from './decor';
 
 const W = 105;
+const WALKERS = 6;
 interface Walker {
   id: PenguinId;
   el: HTMLElement;
@@ -16,7 +17,7 @@ interface Walker {
 }
 
 let stage: HTMLElement | null = null;
-let sky: HTMLElement | null = null;
+let marks: HTMLElement[] = [];
 let walkers: Walker[] = [];
 let lastLeft: SceneId | null = null;
 const wide = window.matchMedia('(min-width: 900px)');
@@ -31,41 +32,28 @@ function place(w: Walker): void {
 }
 
 export function refreshStage(): void {
-  if (!stage || !sky) {
-    sky = document.createElement('div');
-    sky.className = 'sky';
-    sky.setAttribute('aria-hidden', 'true');
+  if (!stage) {
     stage = document.createElement('div');
     stage.className = 'stage';
     stage.setAttribute('aria-hidden', 'true');
     document.body.prepend(stage);
-    document.body.prepend(sky);
-    // 浮水印：主角（藍色警長）在背景揮手說 hello
-    const wm = document.createElement('div');
-    wm.className = 'watermark';
-    wm.setAttribute('aria-hidden', 'true');
-    wm.innerHTML = sheriffSvg('#2f7fd0', 'wave');
-    document.body.prepend(wm);
+    marks = ['left', 'right'].map((side) => {
+      const wm = document.createElement('div');
+      wm.className = `watermark ${side}`;
+      wm.setAttribute('aria-hidden', 'true');
+      document.body.prepend(wm);
+      return wm;
+    });
     requestAnimationFrame(tick);
   }
+  // 浮水印：藍色在左、黑色在右，動作每次隨機（兩隻不同）
+  const poses = shuffle(SHERIFF_POSES);
+  marks[0].innerHTML = sheriffSvg(sheriffColor(0), poses[0]);
+  marks[1].innerHTML = sheriffSvg(sheriffColor(9), poses[1]);
+
   lastLeft = pickDifferent(SCENE_IDS, lastLeft);
   const right = pickDifferent(SCENE_IDS.filter((s) => s !== lastLeft), null);
-  const ids = pickPenguins(6);
-  const walk = [ids[0], ids[1]];
-  const perch = ids.slice(2);
-
-  // 上方：4 隻坐在雲上的企鵝（靜止）＋天空小裝飾
-  const items = shuffle(SKY_ITEMS);
-  const slots = [6, 20, 34, 50, 66, 80, 93];
-  let pi = 0;
-  const sk = slots
-    .map((x, i) =>
-      i % 2 === 0 && pi < perch.length
-        ? `<div class="perch" style="left:${x}%">${pengHtml(perch[pi++], 'perch-peng')}<i class="perch-cloud"></i></div>`
-        : `<div class="sky-item" style="left:${x}%">${items[i % items.length]}</div>`,
-    )
-    .join('');
-  sky.innerHTML = sk;
+  const walk = pickPenguins(WALKERS);
 
   const scales = walk.map(() => randomScale());
   stage.innerHTML = `<div class="stage-scene left">${SCENES[lastLeft].svg}</div>

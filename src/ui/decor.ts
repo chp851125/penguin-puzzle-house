@@ -25,7 +25,8 @@ export function pickPenguins(n: number): PenguinId[] {
   const kinds = [...SUPPORT_KINDS].sort(() => Math.random() - 0.5);
   const out: PenguinId[] = [`sheriff:${hero}`];
   for (let i = 1; i < n; i++) {
-    const kind = kinds[(i - 1) % kinds.length];
+    // 配件以警長為基準；其他企鵝配件少一點（偶數位為素色）
+    const kind = i % 2 === 0 ? 'plain' : kinds[((i - 1) >> 1) % kinds.length];
     let color = colors[(i - 1) % colors.length];
     if (lastIds.includes(`${kind}:${color}`)) color = colors[i % colors.length];
     out.push(`${kind}:${color}`);
