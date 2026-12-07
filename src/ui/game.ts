@@ -1,7 +1,7 @@
 // 遊戲畫面（DOM）
 import {
   Game, newGame, select, moveSelection, inputNumber, clearCell, toggleNoteMode,
-  restart, findConflicts, isPeer, useHint, MAX_HINTS,
+  restart, findConflicts, useHint, MAX_HINTS,
 } from '../game/board';
 import { Saved, clearSaved, fmtTime, recordClear, saveProgress } from '../game/records';
 import { decorHtml } from './decor';
@@ -38,6 +38,7 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     <main class="game">
       <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${title}</h2><span class="timer" aria-label="計時">00:00</span></div>
       <div class="board" role="grid" aria-label="數獨盤面"></div>
+      <div class="side">
       <div class="win" hidden>
         <div>🎉 過關了！太棒了！</div>
         <div class="modal-btns">
@@ -54,6 +55,7 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
         <button class="btn btn-sub" data-act="erase">清除</button>
         <button class="btn btn-sub" data-act="hint">提示</button>
         <button class="btn btn-danger" data-act="restart">重新開始本關</button>
+      </div>
       </div>
       <div class="modal" hidden>
         <div class="modal-card">
@@ -75,6 +77,9 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
   const msgEl = root.querySelector<HTMLElement>('.hint-msg')!;
   const noteBtn = root.querySelector<HTMLButtonElement>('[data-act="note"]')!;
 
+  const padBtns = Array.from(root.querySelectorAll<HTMLElement>('.pad-num'));
+  const rowOf = (i: number): number => Math.floor(i / 9);
+  const boxOf = (i: number): number => Math.floor(i / 27) * 3 + Math.floor((i % 9) / 3);
   const cellEls: HTMLDivElement[] = [];
   for (let i = 0; i < 81; i++) {
     const el = document.createElement('div');
@@ -113,13 +118,20 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
   function render(): void {
     const bad = findConflicts(g.cells);
     const sel = g.selected;
+    const sv = sel >= 0 ? g.cells[sel].value : 0;
+    const count = new Array(10).fill(0) as number[];
+    g.cells.forEach((c, i) => { if (c.value && !bad.has(i)) count[c.value]++; });
+    padBtns.forEach((b) => b.classList.toggle('done', count[Number(b.dataset.n)] === 9));
     cellEls.forEach((el, i) => {
       const c = g.cells[i];
       el.classList.toggle('given', c.given);
       el.classList.toggle('user', !c.given && c.value !== 0);
       el.classList.toggle('conflict', bad.has(i));
       el.classList.toggle('selected', i === sel);
-      el.classList.toggle('peer', sel >= 0 && isPeer(sel, i));
+      const line = sel >= 0 && i !== sel && (rowOf(i) === rowOf(sel) || i % 9 === sel % 9);
+      el.classList.toggle('peer-line', line);
+      el.classList.toggle('peer-box', sel >= 0 && i !== sel && !line && boxOf(i) === boxOf(sel));
+      el.classList.toggle('same', sv !== 0 && i !== sel && c.value === sv);
       if (c.value !== 0) {
         el.textContent = String(c.value);
       } else if (c.notes !== 0) {

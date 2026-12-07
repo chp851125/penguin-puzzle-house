@@ -14,8 +14,7 @@ export const LEVELS = 50;
 export interface Nav {
   toLobby(): void;
   toHelp(): void;
-  toDiff(): void;
-  toLevels(d: DiffKey): void;
+  toLevels(d?: DiffKey): void;
   toGame(d: DiffKey, n: number, resume?: boolean): void;
   toResume(): void;
 }
@@ -38,7 +37,7 @@ export function showLobby(root: HTMLElement, nav: Nav): void {
       ${saved && dname ? `<button class="btn" data-act="resume">繼續遊戲<small>${dname}・第 ${saved.n} 關</small></button>` : ''}
       <button class="btn${saved && dname ? ' btn-sub' : ''}" data-act="start">開始遊戲</button>
       <button class="btn btn-sub" data-act="help">玩法介紹</button>
-      <label class="switch"><input type="checkbox" data-act="toggle"${isEnabled() ? ' checked' : ''}> 紀錄：<b>${isEnabled() ? '開' : '關'}</b></label>
+      <label class="switch"><input type="checkbox" role="switch" data-act="toggle"${isEnabled() ? ' checked' : ''}><span class="track"><span class="knob"></span></span><span class="switch-text">紀錄 <b>${isEnabled() ? '開' : '關'}</b></span></label>
       <button class="btn btn-danger btn-small" data-act="clear">清除紀錄</button>
     </div>
     ${decorHtml(2)}
@@ -74,7 +73,7 @@ export function showLobby(root: HTMLElement, nav: Nav): void {
     }
   });
   bind(root, {
-    start: () => nav.toDiff(),
+    start: () => nav.toLevels(),
     help: () => nav.toHelp(),
     resume: () => nav.toResume(),
     clear: () => ask('確定要清除所有紀錄嗎？通關、最佳時間與未完成盤面都會刪除，並關閉紀錄。', () => {
@@ -108,28 +107,36 @@ export function showHelp(root: HTMLElement, nav: Nav): void {
   bind(root, { back: () => nav.toLobby() });
 }
 
-export function showDifficulty(root: HTMLElement, nav: Nav): void {
-  root.innerHTML = `<main class="screen">
-    <div class="topbar">${back('back')}<h2>選擇難度</h2></div>
-    <div class="menu">
-      ${DIFFS.map((d) => `<button class="btn" data-act="diff" data-d="${d.key}">${d.name}</button>`).join('')}
-    </div>
-    ${decorHtml(1)}
-  </main>`;
-  bind(root, { back: () => nav.toLobby(), diff: (el) => nav.toLevels(el.dataset.d as DiffKey) });
-}
+let curDiff: DiffKey = 'easy';
 
-export function showLevels(root: HTMLElement, nav: Nav, d: DiffKey): void {
-  const name = DIFFS.find((x) => x.key === d)!.name;
-  let grid = '';
-  for (let i = 1; i <= LEVELS; i++) {
-    const best = getBest(d, i);
-    grid += `<button class="btn btn-sub lv${best !== undefined ? ' cleared' : ''}" data-act="lv" data-n="${i}">${i}${best !== undefined ? `<small>✓ ${fmtTime(best)}</small>` : ''}</button>`;
-  }
-  root.innerHTML = `<main class="screen">
-    <div class="topbar">${back('back')}<h2>${name}・選擇關卡</h2></div>
-    <div class="levels">${grid}</div>
+export function showLevels(root: HTMLElement, nav: Nav, d: DiffKey = curDiff): void {
+  curDiff = d;
+  root.innerHTML = `<main class="screen levels-screen">
+    <div class="topbar">${back('back')}<h2>選擇關卡</h2></div>
+    <div class="tabs" role="tablist">
+      ${DIFFS.map((x) => `<button class="btn btn-sub tab" role="tab" data-act="tab" data-d="${x.key}">${x.name}</button>`).join('')}
+    </div>
+    <div class="levels"></div>
     ${decorHtml(1)}
   </main>`;
-  bind(root, { back: () => nav.toDiff(), lv: (el) => nav.toGame(d, Number(el.dataset.n)) });
+  const grid = root.querySelector<HTMLElement>('.levels')!;
+  const draw = (): void => {
+    root.querySelectorAll<HTMLElement>('.tab').forEach((t) => {
+      const on = t.dataset.d === curDiff;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    let h = '';
+    for (let i = 1; i <= LEVELS; i++) {
+      const best = getBest(curDiff, i);
+      h += `<button class="btn btn-sub lv${best !== undefined ? ' cleared' : ''}" data-act="lv" data-n="${i}">${i}${best !== undefined ? `<small>✓ ${fmtTime(best)}</small>` : ''}</button>`;
+    }
+    grid.innerHTML = h;
+  };
+  draw();
+  bind(root, {
+    back: () => nav.toLobby(),
+    tab: (el) => { curDiff = el.dataset.d as DiffKey; draw(); },
+    lv: (el) => nav.toGame(curDiff, Number(el.dataset.n)),
+  });
 }
