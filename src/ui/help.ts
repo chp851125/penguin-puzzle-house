@@ -45,6 +45,8 @@ const HELP: { key: GameKey | 'records'; name: string; html: string }[] = [
 let open: HTMLElement | null = null;
 let nav: ((d: number) => void) | null = null;
 
+export const isHelpOpen = (): boolean => open !== null;
+
 export function closeHelp(): void {
   open?.remove();
   open = null;
