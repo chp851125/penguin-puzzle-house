@@ -41,7 +41,7 @@ const GAMES = [
 
 export function showLobby(root: HTMLElement, nav: Nav): void {
   root.innerHTML = `<main class="screen lobby">
-    <h1 class="logo">企鵝益智屋</h1>
+    <h1 class="logo" aria-label="企鵝益智屋">${[...'企鵝益智屋'].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('')}</h1>
     <div class="menu">
       <div class="games">${GAMES.map((g) => `<button class="game-card" style="--gc:${GAME_COLORS[g.key]}" data-act="game" data-g="${g.key}"${g.ready ? '' : ' disabled'}><span class="ico">${GAME_ICONS[g.key]}</span>${g.name}${g.ready ? '' : `<small>即將推出</small>`}</button>`).join('')}</div>
       <label class="switch"><input type="checkbox" role="switch" data-act="toggle"${isEnabled() ? ' checked' : ''}><span class="track"><span class="knob"></span></span><span class="switch-text">紀錄 <b>${isEnabled() ? '開' : '關'}</b></span></label>
