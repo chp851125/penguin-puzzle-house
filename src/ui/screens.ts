@@ -33,7 +33,7 @@ function bind(root: HTMLElement, h: Record<string, (el: HTMLElement) => void>): 
   });
 }
 
-// 大廳順序：已開放的在前，其後依預計開發順序排列；每頁 6 張（3 列×2），大廳不捲動
+// 大廳順序：已開放的在前，其後依預計開發順序排列；全部一頁列出，大廳不捲動
 export const GAMES = [
   { key: 'sudoku', name: '數獨', ready: true },
   { key: 'nonogram', name: '數織', ready: true },
@@ -54,16 +54,14 @@ export const GAMES = [
   { key: 'slide', name: '滑動拼圖', ready: false },
   { key: 'jigsaw', name: '圖片拼圖', ready: false },
 ];
-const PER_PAGE = 6;
-const PAGES = Math.ceil(GAMES.length / PER_PAGE);
-let lobbyPage = 0;
 
 export function showLobby(root: HTMLElement, nav: Nav): void {
   root.innerHTML = `<main class="screen lobby">
     <h1 class="logo" aria-label="企鵝益智屋">${[...'企鵝益智屋'].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('')}</h1>
     <div class="menu">
-      <div class="games">${GAMES.slice(lobbyPage * PER_PAGE, (lobbyPage + 1) * PER_PAGE).map((g) => `<button class="game-card" style="--gc:${GAME_COLORS[g.key]}" data-act="game" data-g="${g.key}"${g.ready ? '' : ' disabled'}><span class="ico">${GAME_ICONS[g.key]}</span>${g.name}${g.ready ? '' : `<small>即將推出</small>`}</button>`).join('')}</div>
-      <div class="pager"><button class="btn btn-sub nav-btn" data-act="page" data-d="-1" aria-label="上一頁"${lobbyPage === 0 ? ' disabled' : ''}>‹</button><span class="pager-dots" aria-live="polite">${Array.from({ length: PAGES }, (_, i) => `<i class="${i === lobbyPage ? 'on' : ''}"></i>`).join('')}<small>${lobbyPage + 1} / ${PAGES}</small></span><button class="btn btn-sub nav-btn" data-act="page" data-d="1" aria-label="下一頁"${lobbyPage === PAGES - 1 ? ' disabled' : ''}>›</button></div>
+      <div class="games">${GAMES.map((g) => `<button class="game-card" style="--gc:${GAME_COLORS[g.key]}" data-act="game" data-g="${g.key}"${g.ready ? '' : ' disabled'}><span class="ico">${GAME_ICONS[g.key]}</span>${g.name}${g.ready ? '' : `<small>即將推出</small>`}</button>`).join('')}</div>
+    </div>
+    <div class="lobby-tools">
       <label class="switch"><input type="checkbox" role="switch" data-act="toggle"${isEnabled() ? ' checked' : ''}><span class="track"><span class="knob"></span></span><span class="switch-text">紀錄 <b>${isEnabled() ? '開' : '關'}</b></span></label>
       <button class="btn btn-danger btn-small" data-act="clear">清除紀錄</button>
     </div>
@@ -101,7 +99,6 @@ export function showLobby(root: HTMLElement, nav: Nav): void {
   });
   bind(root, {
     game: (el) => { const g = el.dataset.g as GameId; if (g in PLAYABLE) nav.toLevels(g); },
-    page: (el) => { lobbyPage = Math.max(0, Math.min(PAGES - 1, lobbyPage + Number(el.dataset.d))); showLobby(root, nav); },
     clear: () => ask('確定要清除所有紀錄嗎？通關、最佳時間與未完成盤面都會刪除，並關閉紀錄。', () => {
       clearAll();
       showLobby(root, nav);
