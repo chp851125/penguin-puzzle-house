@@ -198,9 +198,9 @@ body {
 .house-mark { display: none; }
 @media (min-width: 900px) {
   /* 整個畫面是一棟益智屋：牆紙、屋頂、窗戶、踢腳板（最底層，連大隻警長浮水印都在它上面） */
-  .house-mark { display: block; position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: 0.5;
+  .house-mark { display: block; position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: 0.3;
     background: repeating-linear-gradient(90deg, #fff4d9 0 48px, #fdebc6 48px 96px); }
-  .house-mark > div:not(.roof):not(.hwin) { position: absolute; opacity: 0.8; }
+  .house-mark > div:not(.roof):not(.hwin) { position: absolute; opacity: 0.55; }
   .house-mark svg { width: 100%; display: block; }
   .house-mark::after { content: ''; position: absolute; left: 0; right: 0; bottom: 44px; height: 22px; background: #e6c999; border-top: 4px solid var(--ink); }
   .house-mark .roof { position: absolute; left: 0; right: 0; top: 0; height: 56px; background: radial-gradient(circle at 50% 0, #ffc2c7 0 13px, #e8929d 14px 16px, #ffc2c7 17px) 0 0 / 34px 17px; border-bottom: 5px solid var(--ink); box-shadow: 0 14px 0 #e6c999, 0 18px 0 var(--ink), 0 30px 24px rgba(74, 58, 46, 0.18); }
@@ -256,13 +256,13 @@ body {
   .decor { display: none !important; }
   .stage { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 260px; z-index: 2; pointer-events: none; overflow: hidden; }
   .stage-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: var(--ice); border-top: var(--line) solid var(--ink); }
-  .stage-scene { z-index: 0; position: absolute; bottom: 40px; width: 170px; opacity: 0.4; }
+  .stage-scene { z-index: 0; position: absolute; bottom: 40px; width: 170px; opacity: 0.22; }
   .stage-scene.left { left: 24px; }
   .stage-scene.right { right: 24px; }
   .stage-scene svg { width: 100%; display: block; }
   .walker { z-index: 3; position: absolute; left: 0; bottom: 10px; width: calc(56px * var(--s, 1)); }
   .walker-in svg { width: calc(56px * var(--s, 1)); height: auto; display: block; transform-origin: 50% 100%; }
-  .stage-icons { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; opacity: 0.55; }
+  .stage-icons { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; opacity: 0.3; }
   .g-icon { position: absolute; height: auto; }
   .walker.walking svg { animation: waddle 0.7s ease-in-out infinite; }
   .walker.running svg { animation: run 0.32s ease-in-out infinite; }
@@ -443,8 +443,7 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 }
 .ng-grid { position: relative; }
 .ng-corner { height: calc(var(--cs) * var(--cc) * 0.9); }
-.ng-clue { display: flex; align-items: center; justify-content: center; font-size: clamp(10px, calc(var(--cs) * 0.72), 20px); font-weight: 800; color: var(--ink); line-height: 1.05; background: #f3ead8; }
-.ng-corner { background: #f3ead8; border-top-left-radius: var(--radius-m); }
+.ng-clue { display: flex; align-items: center; justify-content: center; font-size: clamp(10px, calc(var(--cs) * 0.72), 20px); font-weight: 800; color: var(--ink); line-height: 1.05; }
 .ng-clue.done, .ng-clue span.done { color: #b9ab9d; font-weight: 600; }
 .ng-col { flex-direction: column; justify-content: flex-end; padding-bottom: 3px; }
 .ng-row { justify-content: flex-end; padding-right: 6px; gap: calc(var(--cs) * 0.3); }
@@ -467,6 +466,9 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 
 /* 遊戲畫面：浮水印更淡；標題與計時加底色，比較明顯 */
 body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
-.game .topbar .game-title, .game .timer { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 3px 14px; font-weight: 800; color: var(--ink); }
+.game .topbar .game-title, .levels-screen .topbar h2 { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 3px 14px; font-weight: 800; color: var(--ink); }
 .game .topbar .game-title { margin: 0; }
 .nono { padding-top: 4px; gap: 6px; }
+.levels-screen .topbar h2 { margin: 0; font-size: 22px; }
+.game .side .timer { margin: 0 auto; background: var(--butter); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 2px 18px; font-size: 22px; font-weight: 800; }
+@media (min-width: 900px) { .game .side { align-self: center; } }

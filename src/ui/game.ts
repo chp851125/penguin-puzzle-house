@@ -38,9 +38,10 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
 
   root.innerHTML = `
     <main class="game">
-      <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${title}</h2><span class="timer" aria-label="計時">00:00</span></div>
+      <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${title}</h2></div>
       <div class="board" role="grid" aria-label="數獨盤面"></div>
       <div class="side">
+      <span class="timer" aria-label="計時">00:00</span>
       <div class="pad">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="btn btn-sub pad-num" data-n="${n}">${n}</button>`).join('')}
       </div>
