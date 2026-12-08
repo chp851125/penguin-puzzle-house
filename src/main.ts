@@ -15,12 +15,17 @@ import hEasy from './data/hashi-easy.json';
 import hMedium from './data/hashi-medium.json';
 import hHard from './data/hashi-hard.json';
 import hExpert from './data/hashi-expert.json';
-import { GameId, getHashiSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
+import sbEasy from './data/starbattle-easy.json';
+import sbMedium from './data/starbattle-medium.json';
+import sbHard from './data/starbattle-hard.json';
+import sbExpert from './data/starbattle-expert.json';
+import { GameId, getHashiSaved, getStarSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
 import { mountHashi } from './ui/hashi';
+import { mountStarBattle } from './ui/starbattle';
 import { mountNonogram } from './ui/nonogram';
 import { mountSlitherlink } from './ui/slitherlink';
 import { mountGame } from './ui/game';
-import { DIFFS, DiffKey, HASHI_SIZE, LEVELS, NONO_SIZE, Nav, SLITHER_SIZE, showLevels, showLobby } from './ui/screens';
+import { DIFFS, DiffKey, HASHI_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, STAR_SIZE, showLevels, showLobby } from './ui/screens';
 import { GameKey, showHelp } from './ui/help';
 import { refreshStage } from './ui/stage';
 import { askConfirm, guard } from './ui/confirm';
@@ -33,6 +38,10 @@ const NONO: Record<DiffKey, string[]> = { easy: nEasy, medium: nMedium, hard: nH
 const SLITHER: Record<DiffKey, string[]> = { easy: sEasy, medium: sMedium, hard: sHard, expert: sExpert };
 
 const HASHI: Record<DiffKey, string[]> = { easy: hEasy, medium: hMedium, hard: hHard, expert: hExpert };
+
+const STAR: Record<DiffKey, string[]> = { easy: sbEasy, medium: sbMedium, hard: sbHard, expert: sbExpert };
+
+for (const d of DIFFS) if (STAR[d.key].length < LEVELS) LEVEL_CAP[`starbattle-${d.key}`] = STAR[d.key].length;
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 let dispose: (() => void) | null = null;
@@ -83,6 +92,21 @@ function render(st: St, resume = false): void {
         title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < LEVELS ? () => nav.toGame(g, d, n + 1, false, true) : null,
+      });
+      return;
+    }
+    if (g === 'starbattle') {
+      const size = STAR_SIZE[d];
+      dispose = mountStarBattle(fresh(), {
+        puzzle: STAR[d][n - 1],
+        n: size,
+        k: STAR_COUNT[d],
+        diff: d,
+        level: n,
+        resume: resume ? getStarSaved(size) : null,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        onBack: () => history.back(),
+        onNext: n < STAR[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
       return;
     }
@@ -140,7 +164,7 @@ const nav: Nav = {
   toResume: (g) => {
     const s = getSavedRef(g);
     const dk = s?.d as DiffKey;
-    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
+    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
     if (s && ok && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(g, s.d as DiffKey, s.n, true);
     else nav.toLobby();
   },
