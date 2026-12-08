@@ -21,8 +21,8 @@ export interface NonoSaved {
   hints: number;
 }
 
-export type GameId = 'sudoku' | 'nonogram';
-const GAME_IDS: GameId[] = ['sudoku', 'nonogram'];
+export type GameId = 'sudoku' | 'nonogram' | 'slitherlink';
+const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink'];
 
 interface GameData {
   clears: Record<string, number>; // "難度-關卡" → 最佳秒數
@@ -34,7 +34,7 @@ interface Data {
 }
 
 const emptyGame = (): GameData => ({ clears: {}, saved: null });
-const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame() } });
+const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame(), slitherlink: emptyGame() } });
 
 function validGame(o: unknown): GameData {
   const x = o as GameData | null;
@@ -69,10 +69,11 @@ function validSaved(s: unknown): Saved | null {
   return x;
 }
 
-export function validNonoSaved(s: unknown, size: number): NonoSaved | null {
+/** 數織與數迴共用：cells 陣列（0/1/2）長度必須是 len */
+function validCellsSaved(s: unknown, len: number): NonoSaved | null {
   const x = s as NonoSaved | null;
   if (!x || typeof x.d !== 'string' || typeof x.n !== 'number') return null;
-  if (!Array.isArray(x.cells) || x.cells.length !== size * size || x.cells.some((v) => v !== 0 && v !== 1 && v !== 2)) return null;
+  if (!Array.isArray(x.cells) || x.cells.length !== len || x.cells.some((v) => v !== 0 && v !== 1 && v !== 2)) return null;
   if (typeof x.secs !== 'number' || typeof x.hints !== 'number') return null;
   return x;
 }
@@ -131,7 +132,9 @@ export function recordClear(g: GameId, d: string, n: number, secs: number): void
 }
 
 export const getSaved = (): Saved | null => validSaved(data.games.sudoku.saved);
-export const getNonoSaved = (size: number): NonoSaved | null => validNonoSaved(data.games.nonogram.saved, size);
+export const getNonoSaved = (size: number): NonoSaved | null => validCellsSaved(data.games.nonogram.saved, size * size);
+/** 數迴：n×n 格共有 2n(n+1) 條邊 */
+export const getSlitherSaved = (n: number): NonoSaved | null => validCellsSaved(data.games.slitherlink.saved, 2 * n * (n + 1));
 
 /** 該遊戲未完成盤面的難度與關卡（只看基本欄位，細節由各遊戲驗證） */
 export function getSavedRef(g: GameId): { d: string; n: number } | null {

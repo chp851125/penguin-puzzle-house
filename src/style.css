@@ -464,6 +464,24 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .ng-cell.cross::after { transform: rotate(-45deg); }
 .ng-cell.selected { box-shadow: inset 0 0 0 3px #ffc94d; }
 
+/* 數迴：SVG 盤面，沿用數織的版面與工具列 */
+.sl-box { --W: min(100cqw, max(300px, calc(100dvh - 260px))); width: var(--W); }
+@media (min-width: 900px) { .nono .sl-box { --W: var(--bs); } }
+.sl-svg { display: block; width: 100%; height: auto; user-select: none; touch-action: none; cursor: pointer; }
+.sl-bg { fill: var(--card); stroke: var(--ink); stroke-width: 3; }
+.sl-e { stroke: var(--ink-soft); stroke-opacity: 0.28; stroke-width: 2; stroke-dasharray: 3 5; stroke-linecap: round; }
+.sl-e.on { stroke: var(--penguin); stroke-opacity: 1; stroke-width: 6.5; stroke-dasharray: none; }
+.sl-e.on.locked { stroke: var(--penguin-dark); }
+.sl-sel { stroke: #ffc94d; stroke-width: 11; stroke-linecap: round; stroke-opacity: 0.85; pointer-events: none; }
+.sl-x { pointer-events: none; }
+.sl-x path { stroke: var(--danger); stroke-width: 3; stroke-linecap: round; fill: none; }
+.sl-clue { font-size: 22px; font-weight: 800; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; font-family: inherit; }
+.sl-clue.ok { fill: #b9ab9d; font-weight: 600; }
+.sl-clue.bad { fill: #e0503f; }
+.sl-dot { fill: var(--ink); pointer-events: none; }
+.sl-dot.used { fill: var(--penguin-dark); }
+.sl-dot.bad { fill: #e0503f; r: 5.5; }
+
 /* 遊戲畫面：浮水印更淡；標題與計時加底色，比較明顯 */
 body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 .game .topbar .game-title, .levels-screen .topbar h2 { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 3px 14px; font-weight: 800; color: var(--ink); }

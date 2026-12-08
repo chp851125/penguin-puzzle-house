@@ -11,8 +11,9 @@ export const DIFFS = [
 ] as const;
 export type DiffKey = (typeof DIFFS)[number]['key'];
 export const LEVELS = 50;
-export const PLAYABLE: Record<string, string> = { sudoku: '數獨', nonogram: '數織' };
+export const PLAYABLE: Record<string, string> = { sudoku: '數獨', nonogram: '數織', slitherlink: '數迴' };
 export const NONO_SIZE: Record<DiffKey, number> = { easy: 5, medium: 10, hard: 15, expert: 20 };
+export const SLITHER_SIZE: Record<DiffKey, number> = { easy: 5, medium: 7, hard: 10, expert: 12 };
 
 export interface Nav {
   toLobby(): void;
@@ -34,7 +35,7 @@ function bind(root: HTMLElement, h: Record<string, (el: HTMLElement) => void>): 
 const GAMES = [
   { key: 'sudoku', name: '數獨', ready: true },
   { key: 'nonogram', name: '數織', ready: true },
-  { key: 'slitherlink', name: '數迴', ready: false },
+  { key: 'slitherlink', name: '數迴', ready: true },
   { key: 'slide', name: '滑動拼圖', ready: false },
   { key: 'jigsaw', name: '圖片拼圖', ready: false },
 ];
