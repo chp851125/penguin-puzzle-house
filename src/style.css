@@ -437,16 +437,17 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
   touch-action: none;
 }
 @media (min-width: 900px) {
-  .nono { max-width: 1160px; --bs: min(760px, max(320px, calc(100dvh - 285px))); }
+  .nono { max-width: 1160px; --bs: min(760px, max(320px, calc(100dvh - 262px))); }
   .nono .ng-wrap { justify-content: flex-start; }
   .nono .ng-grid { --W: var(--bs); }
 }
 .ng-grid { position: relative; }
 .ng-corner { height: calc(var(--cs) * var(--cc) * 0.9); }
-.ng-clue { display: flex; align-items: center; justify-content: center; font-size: clamp(8px, calc(var(--cs) * 0.62), 17px); font-weight: 800; color: var(--ink); line-height: 1.05; }
+.ng-clue { display: flex; align-items: center; justify-content: center; font-size: clamp(10px, calc(var(--cs) * 0.72), 20px); font-weight: 800; color: var(--ink); line-height: 1.05; background: #f3ead8; }
+.ng-corner { background: #f3ead8; border-top-left-radius: var(--radius-m); }
+.ng-clue.done, .ng-clue span.done { color: #b9ab9d; font-weight: 600; }
 .ng-col { flex-direction: column; justify-content: flex-end; padding-bottom: 3px; }
 .ng-row { justify-content: flex-end; padding-right: 6px; gap: calc(var(--cs) * 0.3); }
-.ng-clue.done { color: #b9ab9d; font-weight: 600; }
 .ng-cell { aspect-ratio: 1; background: var(--card); border-right: 1px solid var(--ink-soft); border-bottom: 1px solid var(--ink-soft); position: relative; cursor: pointer; }
 .ng-cell.g5c { border-right: var(--line) solid var(--ink); }
 .ng-cell.g5r { border-bottom: var(--line) solid var(--ink); }
@@ -463,3 +464,9 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .ng-cell.cross::before, .ng-cell.cross::after { content: ""; position: absolute; left: 24%; right: 24%; top: calc(50% - 1.5px); height: 3px; border-radius: 2px; background: var(--danger); transform: rotate(45deg); }
 .ng-cell.cross::after { transform: rotate(-45deg); }
 .ng-cell.selected { box-shadow: inset 0 0 0 3px #ffc94d; }
+
+/* 遊戲畫面：浮水印更淡；標題與計時加底色，比較明顯 */
+body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
+.game .topbar .game-title, .game .timer { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 3px 14px; font-weight: 800; color: var(--ink); }
+.game .topbar .game-title { margin: 0; }
+.nono { padding-top: 4px; gap: 6px; }

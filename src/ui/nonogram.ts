@@ -26,7 +26,20 @@ export function clueOf(line: number[]): number[] {
   return r.length ? r : [0];
 }
 
-const same = (a: number[], b: number[]): boolean => a.length === b.length && a.every((v, i) => v === b[i]);
+/** 已完成的數字：從左（上）數起或從右（下）數起，連續吻合的塗色段，對應的提示數字變灰 */
+function markClue(el: HTMLElement, line: number[], clue: number[]): void {
+  const runs = clueOf(line);
+  const spans = el.querySelectorAll('span');
+  const flags = clue.map(() => false);
+  if (clue[0] === 0) flags[0] = runs[0] === 0;
+  else {
+    for (let i = 0; i < runs.length && i < clue.length && runs[i] === clue[i]; i++) flags[i] = true;
+    for (let i = 1; i <= runs.length && i <= clue.length && runs[runs.length - i] === clue[clue.length - i]; i++) flags[clue.length - i] = true;
+  }
+  spans.forEach((sp, i) => sp.classList.toggle('done', flags[i]));
+  el.classList.toggle('done', flags.every(Boolean));
+}
+
 
 export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void {
   const sol = Array.from(opts.solution, Number);
@@ -140,11 +153,11 @@ export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void 
     });
     for (let r = 0; r < n; r++) {
       const line = cells.slice(r * n, r * n + n).map((v) => (v === 1 ? 1 : 0));
-      rowEls[r].classList.toggle('done', same(clueOf(line), rowClues[r]));
+      markClue(rowEls[r], line, rowClues[r]);
     }
     for (let c = 0; c < n; c++) {
       const line = Array.from({ length: n }, (_, r) => (cells[r * n + c] === 1 ? 1 : 0));
-      colEls[c].classList.toggle('done', same(clueOf(line), colClues[c]));
+      markClue(colEls[c], line, colClues[c]);
     }
     fillBtn.classList.toggle('on', mode === 1);
     crossBtn.classList.toggle('on', mode === 2);
