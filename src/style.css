@@ -437,7 +437,7 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
   touch-action: none;
 }
 @media (min-width: 900px) {
-  .nono { max-width: 1040px; }
+  .nono { max-width: 1160px; --bs: min(760px, max(320px, calc(100dvh - 285px))); }
   .nono .ng-wrap { justify-content: flex-start; }
   .nono .ng-grid { --W: var(--bs); }
 }
