@@ -273,7 +273,7 @@ const ALPHA = "0123456789abcdefghijklmnopqrstuvwxyz";
 
 if (process.argv[1]?.endsWith("gen-starbattle.ts")) {
   for (const s of SPECS.filter((x) => !process.env.ONLY || x.name === process.env.ONLY)) {
-    const part = Number(process.env.PART ?? -1), want = part >= 0 ? 4 : 50;
+    const part = Number(process.env.PART ?? -1), want = part >= 0 ? Number(process.env.WANT ?? 4) : 50;
     const rnd = mulberry32(s.seed + (part >= 0 ? part * 1000 : 0));
     const found: { str: string; score: number }[] = [];
     const seen = new Set<string>();
