@@ -26,16 +26,22 @@ export function clueOf(line: number[]): number[] {
   return r.length ? r : [0];
 }
 
-/** 已完成的數字：從左（上）數起或從右（下）數起，連續吻合的塗色段，對應的提示數字變灰 */
-function markClue(el: HTMLElement, line: number[], clue: number[]): void {
-  const runs = clueOf(line);
-  const spans = el.querySelectorAll('span');
-  const flags = clue.map(() => false);
-  if (clue[0] === 0) flags[0] = runs[0] === 0;
-  else {
-    for (let i = 0; i < runs.length && i < clue.length && runs[i] === clue[i]; i++) flags[i] = true;
-    for (let i = 1; i <= runs.length && i <= clue.length && runs[runs.length - i] === clue[clue.length - i]; i++) flags[clue.length - i] = true;
+/** 已完成的數字：玩家塗出的連續段，位置與長度和答案某一段完全一致，該段的提示數字才變灰 */
+function runsOf(line: number[]): string[] {
+  const r: string[] = [];
+  let start = -1;
+  for (let i = 0; i <= line.length; i++) {
+    if (i < line.length && line[i] === 1) { if (start < 0) start = i; }
+    else if (start >= 0) { r.push(`${start}:${i - start}`); start = -1; }
   }
+  return r;
+}
+
+function markClue(el: HTMLElement, line: number[], sol: number[], clue: number[]): void {
+  const have = new Set(runsOf(line));
+  const want = runsOf(sol);
+  const spans = el.querySelectorAll('span');
+  const flags = clue.map((_, i) => (clue[0] === 0 ? !line.includes(1) : have.has(want[i])));
   spans.forEach((sp, i) => sp.classList.toggle('done', flags[i]));
   el.classList.toggle('done', flags.every(Boolean));
 }
@@ -78,9 +84,10 @@ export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void 
 
   root.innerHTML = `
     <main class="game nono">
-      <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${opts.title}</h2><span class="timer" aria-label="計時">00:00</span></div>
+      <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${opts.title}</h2></div>
       <div class="ng-wrap"><div class="ng-grid" role="grid" aria-label="數織盤面" style="--n:${n};--rc:${rc};--cc:${cc}">${grid}</div></div>
       <div class="side">
+      <span class="timer" aria-label="計時">00:00</span>
       <p class="hint-msg" aria-live="polite"></p>
       <div class="tools">
         <button class="btn btn-sub on" data-act="mode-fill" aria-pressed="true">填色</button>
@@ -153,11 +160,11 @@ export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void 
     });
     for (let r = 0; r < n; r++) {
       const line = cells.slice(r * n, r * n + n).map((v) => (v === 1 ? 1 : 0));
-      markClue(rowEls[r], line, rowClues[r]);
+      markClue(rowEls[r], line, rowLine(r), rowClues[r]);
     }
     for (let c = 0; c < n; c++) {
       const line = Array.from({ length: n }, (_, r) => (cells[r * n + c] === 1 ? 1 : 0));
-      markClue(colEls[c], line, colClues[c]);
+      markClue(colEls[c], line, colLine(c), colClues[c]);
     }
     fillBtn.classList.toggle('on', mode === 1);
     crossBtn.classList.toggle('on', mode === 2);
