@@ -349,12 +349,12 @@ body {
 .game-card:active:not(:disabled) { transform: translateY(var(--shadow-y)); box-shadow: 0 0 0 var(--ink); }
 .game-card:focus-visible { outline: 3px solid var(--penguin); outline-offset: 3px; }
 .game-card:disabled { cursor: not-allowed; filter: saturate(0.4); opacity: 0.8; }
-.game-card .ico { display: block; width: clamp(34px, 7vh, 60px); height: clamp(34px, 7vh, 60px); }
+.game-card .ico { display: block; width: clamp(30px, 5.6vh, 54px); height: clamp(30px, 5.6vh, 54px); }
 .game-card .ico svg { width: 100%; height: 100%; display: block; }
 .game-card small { position: absolute; top: 5px; right: 6px; padding: 0 6px; border: 2px solid var(--ink-soft); border-radius: var(--radius-pill); background: var(--card); font-size: 10px; font-weight: 700; color: var(--ink-soft); line-height: 1.5; }
 .lobby { gap: clamp(6px, 1.5vh, 12px); }
 .lobby .logo { margin: clamp(4px, 2.5vh, 28px) 0 clamp(2px, 0.8vh, 8px); font-size: clamp(34px, 8vh, 56px); }
-.lobby .menu { gap: clamp(8px, 1.8vh, 16px); }
+.lobby .menu { gap: clamp(6px, 1.4vh, 14px); }
 @media (min-width: 900px) {
   .lobby .logo { font-size: clamp(40px, 9vh, 72px); }
   .lobby .menu { padding: clamp(10px, 2.4vh, 24px); }
@@ -615,3 +615,22 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
   .ball { display: none; }
 }
 @media (max-width: 420px) { .lobby .logo { font-size: min(clamp(34px, 8vh, 56px), 11vw); } }
+
+/* ===== 大廳分頁 ===== */
+.menu .pager { display: flex; align-items: center; gap: 10px; }
+.menu .pager .nav-btn { width: 36px; height: 36px; min-height: 36px; flex: none; padding: 0; border-radius: 50%; font-size: 22px; line-height: 1; }
+.pager-dots { display: flex; align-items: center; gap: 6px; min-width: 84px; justify-content: center; }
+.pager-dots i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); background: var(--card); }
+.pager-dots i.on { background: var(--penguin); }
+.pager-dots small { margin-left: 4px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+
+/* ===== 數橋 ===== */
+.hs-guide { stroke: var(--ink-soft); stroke-opacity: 0.28; stroke-width: 2; stroke-dasharray: 3 6; stroke-linecap: round; pointer-events: none; }
+.hs-b { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; pointer-events: none; }
+.hs-b.locked { stroke: var(--penguin-dark); }
+.hs-pre { stroke: #ffc94d; stroke-width: 7; stroke-linecap: round; stroke-opacity: 0.85; pointer-events: none; }
+.hs-isl circle { fill: var(--card); stroke: var(--ink); stroke-width: 3; }
+.hs-isl.ok circle { fill: #bfe8c9; }
+.hs-isl.bad circle { fill: #ffc9c2; }
+.hs-isl.sel circle { stroke: #e8a400; stroke-width: 5; }
+.hs-num { font-size: 19px; font-weight: 800; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; font-family: inherit; }
