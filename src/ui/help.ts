@@ -45,7 +45,8 @@ const HELP: { key: GameKey | 'records'; name: string; html: string }[] = [
 let open: HTMLElement | null = null;
 let nav: ((d: number) => void) | null = null;
 
-export const isHelpOpen = (): boolean => open !== null;
+/** 任何彈出視窗（玩法、確認、重來確認…）顯示中，計時都要暫停 */
+export const isModalOpen = (): boolean => document.querySelector('.modal:not([hidden])') !== null;
 
 export function closeHelp(): void {
   open?.remove();
