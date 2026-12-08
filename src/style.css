@@ -471,4 +471,22 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 .nono { padding-top: 4px; gap: 6px; }
 .levels-screen .topbar h2 { margin: 0; font-size: 22px; }
 .game .side .timer { margin: 0 auto; background: var(--butter); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 2px 18px; font-size: 22px; font-weight: 800; }
-@media (min-width: 900px) { .game .side { align-self: center; } }
+
+/* 數織：計時進標題列，工具改成貼著盤面的圖示直條 */
+.nono .topbar { flex-wrap: wrap; }
+.nono .topbar .timer { margin: 0; background: var(--butter); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 3px 14px; font-size: 18px; font-weight: 800; }
+.nono .topbar .hint-msg { margin: 0; min-height: 0; text-align: left; flex: 1 1 100%; }
+.nono .topbar .hint-msg:empty { display: none; }
+.nono .tools { display: flex; flex-wrap: nowrap; gap: 8px; }
+.nono .tools .tb { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 56px; min-height: 56px; padding: 4px 2px; border-radius: 16px; font-size: 12px; line-height: 1.1; flex: 0 0 auto; }
+.nono .tools .tb i { font-style: normal; font-size: 20px; line-height: 1.1; }
+.nono .tools .tb .cnt { position: absolute; top: -6px; right: -6px; min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--danger); border: 2px solid var(--ink); color: #fff; font-size: 12px; line-height: 16px; text-align: center; }
+.nono .tools .btn-danger { grid-column: auto; }
+@media (min-width: 900px) {
+  .nono { display: grid; grid-template-columns: var(--bs) auto; gap: 8px 16px; align-items: start; }
+  .nono .topbar { grid-column: 1 / -1; flex-wrap: nowrap; }
+  .nono .topbar .hint-msg { flex: 1 1 auto; }
+  .nono .side { padding: 0; background: none; border: 0; gap: 0; align-self: start; margin-top: 8px; }
+  .nono .tools { flex-direction: column; display: flex; grid-template-columns: none; }
+  .nono .tools [data-act="restart"] { margin-top: 10px; }
+}
