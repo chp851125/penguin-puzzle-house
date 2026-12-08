@@ -226,9 +226,34 @@ export function mountStarBattle(root: HTMLElement, opts: StarOptions): () => voi
     const c = Math.floor(x / U), r = Math.floor(y / U);
     return c < 0 || r < 0 || c >= n || r >= n ? -1 : r * n + c;
   };
+  // 自動打叉：星的八鄰格，以及星數已滿的行、列、色塊其餘空格。自動叉記在 auto，星變動時重算
+  const auto = new Set<number>();
+  function applyAuto(): void {
+    for (const i of auto) if (cells[i] === 2 && !locked.has(i)) cells[i] = 0;
+    auto.clear();
+    const rowC = new Array(n).fill(0), colC = new Array(n).fill(0), regC = new Array(n).fill(0);
+    const mark = (j: number): void => {
+      if (cells[j] === 0) { cells[j] = 2; auto.add(j); }
+    };
+    for (let i = 0; i < N; i++) {
+      if (cells[i] !== 1) continue;
+      const r = Math.floor(i / n), c = i % n;
+      rowC[r]++; colC[c]++; regC[reg[i]]++;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const rr = r + dr, cc = c + dc;
+        if ((dr || dc) && rr >= 0 && cc >= 0 && rr < n && cc < n) mark(rr * n + cc);
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      if (rowC[Math.floor(i / n)] >= k || colC[i % n] >= k || regC[reg[i]] >= k) mark(i);
+    }
+  }
   const paint = (i: number, val: number): void => {
     if (locked.has(i)) return;
+    const old = cells[i];
     cells[i] = val;
+    auto.delete(i);
+    if (old === 1 || val === 1) applyAuto();
   };
 
   svg.addEventListener('pointerdown', (e) => {
@@ -263,12 +288,15 @@ export function mountStarBattle(root: HTMLElement, opts: StarOptions): () => voi
     const want = sol[selected] === 1 ? 1 : 2;
     hints--;
     cells[selected] = want;
+    auto.delete(selected);
     locked.add(selected);
+    applyAuto();
     msgEl.textContent = want === 1 ? '這格要放星，已填入並鎖定' : '這格不是星，已打叉並鎖定';
   }
 
   function doRestart(): void {
     cells.fill(0);
+    auto.clear();
     locked.clear();
     hints = STAR_HINTS;
     secs = 0;
