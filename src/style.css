@@ -490,3 +490,110 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
   .nono .tools { flex-direction: column; display: flex; grid-template-columns: none; }
   .nono .tools [data-act="restart"] { margin-top: 10px; }
 }
+
+/* ===== 美術強化：彩色標題、卡片立體感、牆面層次、走道深度與企鵝互動 ===== */
+:root { --card-shadow: 0 var(--shadow-y) 0 var(--ink), 0 14px 26px rgba(74, 58, 46, 0.14); }
+
+/* 畫面進場：輕輕浮上來 */
+.screen, .game { animation: enter 0.32s ease-out; }
+@keyframes enter { from { opacity: 0; translate: 0 10px; } }
+
+/* 彩色手繪標題：每個字不同淡色、粗外框、立體厚度，輪流輕輕跳 */
+.logo { display: flex; justify-content: center; gap: 0.03em; letter-spacing: 0; line-height: 1.08; }
+.logo span {
+  display: inline-block; color: var(--c);
+  -webkit-text-stroke: 0.1em var(--ink); paint-order: stroke fill;
+  text-shadow: 0 0.07em 0 var(--ink);
+  transform: rotate(var(--r));
+  animation: logo-bob 3.4s ease-in-out calc(var(--i) * 0.2s) infinite;
+}
+.logo span:nth-child(1) { --c: #8ccff0; --r: -6deg; }
+.logo span:nth-child(2) { --c: #ffd45c; --r: 4deg; }
+.logo span:nth-child(3) { --c: #9fdcb8; --r: -3deg; }
+.logo span:nth-child(4) { --c: #ffab9e; --r: 5deg; }
+.logo span:nth-child(5) { --c: #c3b2ea; --r: -4deg; }
+@keyframes logo-bob { 0%, 100% { transform: rotate(var(--r)) translateY(0); } 50% { transform: rotate(var(--r)) translateY(-0.08em); } }
+
+/* 卡片統一：底部實色厚度＋柔和投影 */
+.menu, .game .side, .modal-card { box-shadow: var(--card-shadow); }
+.board { box-shadow: var(--card-shadow); }
+.menu { background-image: radial-gradient(rgba(197, 138, 69, 0.13) 1.3px, transparent 1.5px); background-size: 16px 16px; }
+
+/* 大廳：第 5 張卡片（單獨一列）置中，大小不變 */
+.games > .game-card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+.game-card:not(:disabled) .ico { transition: transform 0.2s; }
+
+/* 有滑鼠時：可按的東西會浮起來 */
+@media (hover: hover) {
+  .btn:not(:disabled):hover, .game-card:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 calc(var(--shadow-y) + 2px) 0 var(--ink); }
+  .btn:not(:disabled):active, .game-card:not(:disabled):active { transform: translateY(var(--shadow-y)); box-shadow: 0 0 0 var(--ink); }
+  .game-card:not(:disabled):hover .ico { transform: rotate(-8deg) scale(1.08); }
+  .tabs .tab.on:hover { transform: translateY(var(--shadow-y)); box-shadow: 0 0 0 var(--ink); }
+  .help-btn:hover { transform: rotate(-10deg) scale(1.06); }
+}
+
+@media (min-width: 900px) {
+  /* 遊戲頁：盤面與右側面板垂直對齊中線 */
+  .game > .board, .game > .side { align-self: center; }
+
+  /* 牆面：踢腳板上方加一段淡薄荷色護牆板，讓牆有上下層次 */
+  .house-mark::before {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 66px; height: 72px;
+    background: repeating-linear-gradient(90deg, #cdeedb 0 46px, #bfe6cf 46px 48px);
+    border-top: 5px solid var(--ink); box-shadow: inset 0 8px 0 #e3f6ea;
+  }
+  /* 牆上的益智小物像掛著一樣輕輕晃 */
+  .house-mark > div:not(.roof):not(.hwin) { transform-origin: 50% 0; animation: hang 5.5s ease-in-out infinite alternate; }
+  @keyframes hang { from { rotate: -3deg; } to { rotate: 3deg; } }
+
+  /* 地板：冰面漸層＋淡淡的磁磚縫＋上緣反光 */
+  .stage-ground {
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 10px),
+      repeating-linear-gradient(90deg, transparent 0 94px, rgba(95, 150, 190, 0.18) 94px 96px),
+      linear-gradient(#e9f6fc, #cfe8f4);
+  }
+
+  /* 走道企鵝：影子、睡覺、滑行、張望 */
+  .walker-shadow { position: absolute; left: 16%; right: 16%; bottom: -3px; height: 7px; border-radius: 50%; background: rgba(68, 88, 122, 0.2); }
+  .walker-in { position: relative; transition: transform 0.2s; }
+  .walker.sliding svg { transform: translateY(-34%) rotate(80deg); }
+  .walker.sliding .walker-shadow { left: -10%; right: -10%; }
+  .walker.look svg { animation: look 2.2s ease-in-out infinite; }
+  @keyframes look { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 70% { transform: rotate(7deg); } }
+
+  /* 表情泡泡 */
+  .bubble {
+    position: absolute; left: 50%; bottom: calc(100% + 4px); padding: 1px 9px; white-space: nowrap;
+    background: var(--card); border: var(--line-thin) solid var(--ink); border-radius: var(--radius-pill);
+    font-size: 14px; font-weight: 800; line-height: 1.5; color: var(--ink);
+    transform: translateX(-50%) scale(0); transform-origin: 50% 130%;
+    transition: transform 0.22s cubic-bezier(.3, 1.6, .5, 1);
+  }
+  .bubble::after {
+    content: ''; position: absolute; left: 50%; top: 100%; width: 7px; height: 7px; margin: -4px 0 0 -4px;
+    background: var(--card); border: solid var(--ink); border-width: 0 var(--line-thin) var(--line-thin) 0; transform: rotate(45deg);
+  }
+  .bubble.show { transform: translateX(-50%) scale(1); }
+  .bubble.zzz { background: none; border: 0; color: #6f9fc4; letter-spacing: 2px; animation: zfloat 2s ease-in-out infinite; }
+  .bubble.zzz::after { display: none; }
+  @keyframes zfloat { 0%, 100% { translate: 8px 4px; opacity: 0.55; } 50% { translate: 16px -6px; opacity: 1; } }
+
+  /* 腳印、滑行冰屑 */
+  .stage-fx { position: absolute; inset: 0; }
+  .stage-fx i { position: absolute; }
+  .stage-fx .print { width: 7px; height: 4px; margin-left: -3px; border-radius: 50%; background: rgba(95, 150, 190, 0.35); animation: fade-out 2.6s ease-in forwards; }
+  .stage-fx .chip { width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #a8d3ea; animation: chip 0.7s ease-out forwards; }
+  @keyframes fade-out { to { opacity: 0; } }
+  @keyframes chip { to { transform: translateY(-16px) scale(0.3); opacity: 0; } }
+
+  /* 小球 */
+  .ball { position: absolute; left: 0; bottom: 6px; width: 24px; height: 24px; z-index: 45; }
+  .ball svg { width: 100%; height: 100%; display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo span, .screen, .game, .house-mark > div, .bubble.zzz { animation: none !important; }
+  .ball { display: none; }
+}
+@media (max-width: 420px) { .lobby .logo { font-size: min(clamp(34px, 8vh, 56px), 11vw); } }
