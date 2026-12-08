@@ -7,10 +7,15 @@ import nEasy from './data/nonogram-easy.json';
 import nMedium from './data/nonogram-medium.json';
 import nHard from './data/nonogram-hard.json';
 import nExpert from './data/nonogram-expert.json';
-import { GameId, getNonoSaved, getSaved, getSavedRef, isEnabled } from './game/records';
+import sEasy from './data/slitherlink-easy.json';
+import sMedium from './data/slitherlink-medium.json';
+import sHard from './data/slitherlink-hard.json';
+import sExpert from './data/slitherlink-expert.json';
+import { GameId, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
 import { mountNonogram } from './ui/nonogram';
+import { mountSlitherlink } from './ui/slitherlink';
 import { mountGame } from './ui/game';
-import { DIFFS, DiffKey, LEVELS, NONO_SIZE, Nav, showLevels, showLobby } from './ui/screens';
+import { DIFFS, DiffKey, LEVELS, NONO_SIZE, Nav, SLITHER_SIZE, showLevels, showLobby } from './ui/screens';
 import { GameKey, showHelp } from './ui/help';
 import { refreshStage } from './ui/stage';
 import { askConfirm, guard } from './ui/confirm';
@@ -19,6 +24,8 @@ import { installPointerScroll } from './ui/pointer';
 const DATA: Record<DiffKey, { p: string; s: string }[]> = { easy, medium, hard, expert };
 
 const NONO: Record<DiffKey, string[]> = { easy: nEasy, medium: nMedium, hard: nHard, expert: nExpert };
+
+const SLITHER: Record<DiffKey, string[]> = { easy: sEasy, medium: sMedium, hard: sHard, expert: sExpert };
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 let dispose: (() => void) | null = null;
@@ -72,6 +79,19 @@ function render(st: St, resume = false): void {
       });
       return;
     }
+    if (g === 'slitherlink') {
+      const size = SLITHER_SIZE[d];
+      dispose = mountSlitherlink(fresh(), {
+        puzzle: SLITHER[d][n - 1],
+        diff: d,
+        level: n,
+        resume: resume ? getSlitherSaved(size) : null,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        onBack: () => history.back(),
+        onNext: n < LEVELS ? () => nav.toGame(g, d, n + 1, false, true) : null,
+      });
+      return;
+    }
     dispose = mountGame(fresh(), {
       puzzle: DATA[d][n - 1].p,
       solution: DATA[d][n - 1].s,
@@ -98,7 +118,8 @@ const nav: Nav = {
   toLevels: (g, d) => go({ s: 'levels', g, d }),
   toResume: (g) => {
     const s = getSavedRef(g);
-    const ok = g === 'sudoku' ? getSaved() : s && s.d in NONO_SIZE ? getNonoSaved(NONO_SIZE[s.d as DiffKey]) : null;
+    const dk = s?.d as DiffKey;
+    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
     if (s && ok && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(g, s.d as DiffKey, s.n, true);
     else nav.toLobby();
   },
