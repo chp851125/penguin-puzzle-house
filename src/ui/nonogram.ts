@@ -1,5 +1,5 @@
 // 數織遊戲畫面（DOM）：點或拖曳塗色／打叉，上方與左側是數字提示
-import { isHelpOpen } from './help';
+import { isModalOpen } from './help';
 import { NonoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } from '../game/records';
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
@@ -140,7 +140,7 @@ export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void 
   }
 
   const timer = window.setInterval(() => {
-    if (document.hidden || isHelpOpen() || won) return;
+    if (document.hidden || isModalOpen() || won) return;
     secs++;
     timerEl.textContent = fmtTime(secs);
   }, 1000);

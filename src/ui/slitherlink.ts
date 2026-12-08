@@ -1,5 +1,5 @@
 // 數迴遊戲畫面（SVG）：點或拖曳格子之間的邊畫線／打叉，把所有點連成一條不分岔的封閉迴路
-import { isHelpOpen } from './help';
+import { isModalOpen } from './help';
 import { NonoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } from '../game/records';
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
@@ -161,7 +161,7 @@ export function mountSlitherlink(root: HTMLElement, opts: SlitherOptions): () =>
   }
 
   const timer = window.setInterval(() => {
-    if (document.hidden || isHelpOpen() || won) return;
+    if (document.hidden || isModalOpen() || won) return;
     secs++;
     timerEl.textContent = fmtTime(secs);
   }, 1000);

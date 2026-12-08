@@ -1,5 +1,5 @@
 // 遊戲畫面（DOM）
-import { isHelpOpen } from './help';
+import { isModalOpen } from './help';
 import {
   Game, newGame, select, moveSelection, inputNumber, clearCell, toggleNoteMode,
   restart, findConflicts, useHint, MAX_HINTS,
@@ -114,7 +114,7 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     });
   }
 
-  const running = (): boolean => !document.hidden && !isHelpOpen() && !g.won;
+  const running = (): boolean => !document.hidden && !isModalOpen() && !g.won;
   const timer = window.setInterval(() => {
     if (!running()) return;
     secs++;
