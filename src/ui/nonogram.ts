@@ -84,17 +84,15 @@ export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void 
 
   root.innerHTML = `
     <main class="game nono">
-      <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${opts.title}</h2></div>
+      <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${opts.title}</h2><span class="timer" aria-label="計時">00:00</span><p class="hint-msg" aria-live="polite"></p></div>
       <div class="ng-wrap"><div class="ng-grid" role="grid" aria-label="數織盤面" style="--n:${n};--rc:${rc};--cc:${cc}">${grid}</div></div>
       <div class="side">
-      <span class="timer" aria-label="計時">00:00</span>
-      <p class="hint-msg" aria-live="polite"></p>
       <div class="tools">
-        <button class="btn btn-sub on" data-act="mode-fill" aria-pressed="true">填色</button>
-        <button class="btn btn-sub" data-act="mode-cross" aria-pressed="false">打叉</button>
-        <button class="btn btn-sub" data-act="hint">提示</button>
-        <button class="btn btn-danger" data-act="restart">重新開始本關</button>
-        ${opts.onNext ? '<button class="btn btn-sub" data-act="skip">跳到下一關</button>' : ''}
+        <button class="btn btn-sub tb on" data-act="mode-fill" aria-pressed="true"><i>■</i><span>填色</span></button>
+        <button class="btn btn-sub tb" data-act="mode-cross" aria-pressed="false"><i>✕</i><span>打叉</span></button>
+        <button class="btn btn-sub tb" data-act="hint"><i>💡</i><span>提示</span><b class="cnt">${hints}</b></button>
+        <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
+        ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
       </div>
       </div>
       <div class="modal" hidden>
@@ -173,7 +171,7 @@ export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void 
     won = isWon();
     winEl.hidden = !won;
     winTime.textContent = `用時 ${fmtTime(secs)}`;
-    hintBtn.textContent = `提示 ×${hints}`;
+    hintBtn.querySelector('.cnt')!.textContent = String(hints);
     timerEl.textContent = fmtTime(secs);
     if (won && !finished) {
       finished = true;
