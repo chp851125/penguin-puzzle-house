@@ -230,7 +230,6 @@ export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void 
   function doHint(): void {
     if (selected < 0) { msgEl.textContent = '請先點選一格，再按提示'; return; }
     const want = sol[selected] === 1 ? 1 : 2;
-    if (cells[selected] === want) { msgEl.textContent = '這格已經正確（不扣次數）'; return; }
     if (hints <= 0) { msgEl.textContent = '提示次數用完了'; return; }
     hints--;
     cells[selected] = want;
