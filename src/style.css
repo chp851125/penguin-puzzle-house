@@ -502,6 +502,19 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .sl-dot.used { fill: var(--penguin-dark); }
 .sl-dot.bad { fill: #e0503f; r: 5.5; }
 
+/* 星戰：色塊用淡色填色＋粗邊界，星星與叉疊在上面 */
+.sb-lines line { stroke: var(--ink-soft); stroke-opacity: 0.4; stroke-width: 1; }
+.sb-thick line { stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; }
+.sb-frame { fill: none; stroke: var(--ink); stroke-width: 3.5; }
+.sb-sel { fill: none; stroke: #ffc94d; stroke-width: 3.5; pointer-events: none; }
+.sb-mark { pointer-events: none; }
+.sb-star { display: none; fill: #ffd84d; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.sb-mark.is-star .sb-star { display: block; }
+.sb-mark.is-star.locked .sb-star { fill: #f0b429; }
+.sb-mark.is-star.bad .sb-star { fill: #ff7b6b; }
+.sb-x { display: none; stroke: var(--danger); stroke-width: 3; stroke-linecap: round; fill: none; }
+.sb-mark.is-x .sb-x { display: block; }
+
 /* 遊戲畫面：浮水印更淡；標題與計時加底色，比較明顯 */
 body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 .game .topbar .game-title, .levels-screen .topbar h2 { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 3px 14px; font-weight: 800; color: var(--ink); }
