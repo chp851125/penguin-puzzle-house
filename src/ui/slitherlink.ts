@@ -263,7 +263,6 @@ export function mountSlitherlink(root: HTMLElement, opts: SlitherOptions): () =>
   function doHint(): void {
     if (selected < 0) { msgEl.textContent = '請先點選一條邊，再按提示'; return; }
     const want = sol[selected] === 1 ? 1 : 2;
-    if (cells[selected] === want) { msgEl.textContent = '這條邊已經正確（不扣次數）'; return; }
     if (hints <= 0) { msgEl.textContent = '提示次數用完了'; return; }
     hints--;
     cells[selected] = want;
