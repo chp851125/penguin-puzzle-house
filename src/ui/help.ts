@@ -1,9 +1,7 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'slide' | 'jigsaw';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi';
 
-const SOON = '<p>即將推出，敬請期待。</p>';
-
-const HELP: { key: GameKey | 'records'; name: string; html: string }[] = [
+const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
   {
     key: 'records',
     name: '紀錄',
@@ -38,8 +36,20 @@ const HELP: { key: GameKey | 'records'; name: string; html: string }[] = [
       <h3>提示</h3><p>每關有 3 次提示，點選一條邊後按提示，會填入這條邊的正確答案（畫線或打叉）。</p>
       <h3>難度</h3><p>簡單 5×5、中等 7×7、困難 10×10、專家 12×12，每題只有唯一解；簡單與中等不用猜，靠推理就能解開。</p>`,
   },
-  { key: 'slide', name: '滑動拼圖', html: SOON },
-  { key: 'jigsaw', name: '圖片拼圖', html: SOON },
+  {
+    key: 'hashi',
+    name: '數橋',
+    html: `<h3>規則</h3><p>圓圈是島，數字是這座島要連出的橋數。橋只能橫向或直向連到相鄰的島，不能交叉、不能穿過別的島；兩座島之間最多 2 座橋；最後所有島要連成一片。</p>
+      <h3>怎麼玩</h3><p>按住一座島，往旁邊的島拖曳再放開，就會架一座橋；再拖一次變雙橋，第三次拆掉。也可以直接點橋（虛線）的位置來切換。</p>
+      <h3>標示</h3><p>島上橋數剛好湊滿會變綠；超過會變紅。全部連對就過關。</p>
+      <h3>提示</h3><p>每關有 3 次提示，點選一座島後按提示，會填入並鎖定這座島的一條正確橋。</p>
+      <h3>難度</h3><p>簡單 7×7、中等 10×10、困難 15×15、專家 20×20，每題只有唯一解；簡單與中等不用猜，靠推理就能解開。</p>`,
+  },
+  {
+    key: 'soon',
+    name: '即將推出',
+    html: `<p>大廳按左右箭頭可以翻頁，灰色的遊戲正在準備中：星戰、推冰塊、冰面滑行、數和、帳篷、海戰棋、燈謎、數黑、LITS、摩天樓、不等式、華容道、滑動拼圖、圖片拼圖。</p>`,
+  },
 ];
 
 let open: HTMLElement | null = null;
