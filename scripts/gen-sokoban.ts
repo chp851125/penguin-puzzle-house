@@ -3,7 +3,7 @@
 // 題目格式見 src/game/sokoban.ts（# 牆、- 地板、. 目標、$ 冰塊、@ 企鵝）。
 // 做法：隨機房間＋冰塊放在目標上 → 從「完成狀態」反向搜尋（企鵝走路、或倒退著把冰塊拉回來），
 //       搜到的每個狀態的深度就是它的「最少步數」（企鵝每走一格或推一次算一步）；
-//       依最少步數分級：簡單 6～15、中等 20～35、困難 40～60、專家 ≥80；各級挑 50 題，依步數由少到多排序。
+//       依最少步數分級：簡單 28～42、中等 48～68、困難 75～105、專家 ≥115；各級挑 50 題，依步數由少到多排序。
 import { writeFileSync } from "node:fs";
 import { type Level, encodeLevel, parseLevel, solve, step } from "../src/game/sokoban.ts";
 
@@ -23,10 +23,10 @@ const pick = <T,>(a: T[]): T => a[Math.floor(rnd() * a.length)];
 
 interface Band { key: string; min: number; max: number; size: [number, number]; boxes: [number, number]; walls: number; cap: number; per: number }
 const BANDS: Band[] = [
-  { key: "easy", min: 6, max: 15, size: [5, 6], boxes: [1, 2], walls: 0.1, cap: 200000, per: 3 },
-  { key: "medium", min: 20, max: 35, size: [6, 7], boxes: [2, 3], walls: 0.12, cap: 600000, per: 3 },
-  { key: "hard", min: 40, max: 60, size: [7, 8], boxes: [3, 3], walls: 0.14, cap: 1500000, per: 3 },
-  { key: "expert", min: 80, max: 400, size: [8, 9], boxes: [3, 3], walls: 0.12, cap: 3000000, per: 2 },
+  { key: "easy", min: 28, max: 42, size: [6, 7], boxes: [2, 3], walls: 0.12, cap: 800000, per: 3 },
+  { key: "medium", min: 48, max: 68, size: [7, 8], boxes: [3, 3], walls: 0.13, cap: 1500000, per: 3 },
+  { key: "hard", min: 75, max: 105, size: [8, 9], boxes: [3, 3], walls: 0.13, cap: 1500000, per: 2 },
+  { key: "expert", min: 115, max: 400, size: [8, 9], boxes: [3, 3], walls: 0.12, cap: 2000000, per: 2 },
 ];
 const PER = 50;
 
@@ -115,7 +115,7 @@ for (;;) {
     pool[b.key].set(encodeLevel(L), c.d);
   }
   if (tries % 20 === 0) console.log(`${((Date.now() - t0) / 1000).toFixed(0)}s`, BANDS.map((x) => `${x.key}:${pool[x.key].size}`).join(" "));
-  if (Date.now() - t0 > 25 * 60 * 1000) break;
+  if (Date.now() - t0 > Number(process.env.MINUTES ?? 25) * 60 * 1000) break;
 }
 // 抽查：求解器算出的最少步數要等於反向搜尋的深度
 let checked = 0;
@@ -128,7 +128,7 @@ for (const b of BANDS) {
   }
 }
 console.log("抽查相符", checked);
-for (const b of BANDS) {
+for (const b of BANDS.filter((x) => !process.env.BAND || x.key === process.env.BAND)) {
   const all = [...pool[b.key].entries()].sort((x, y) => x[1] - y[1]);
   const n = Math.min(PER, all.length);
   const out = Array.from({ length: n }, (_, i) => all[Math.round((i * (all.length - 1)) / Math.max(1, n - 1))]);
