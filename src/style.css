@@ -696,3 +696,43 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
   .kakuro .tools { flex-direction: row; flex-wrap: wrap; gap: 8px; }
   .kakuro .tools [data-act="restart"] { margin-top: 0; }
 }
+
+/* ===== 推冰塊 ===== */
+.sk-floor { fill: #eaf6fb; }
+.sk-wall { fill: #9db6ca; stroke: var(--ink); stroke-width: 2; }
+.sk-snow { fill: #fffdf7; stroke: none; pointer-events: none; }
+.sk-hole { fill: #5fa8d3; stroke: var(--ink); stroke-width: 2.5; }
+.sk-hole-hl { fill: none; stroke: #bfe4f7; stroke-width: 2.5; stroke-linecap: round; }
+.sk-box, .sk-pg { transition: transform 0.12s ease-out; pointer-events: none; }
+.sk-box-body { fill: #d4efff; stroke: var(--ink); stroke-width: 3; transition: fill 0.15s; }
+.sk-box-shine { fill: none; stroke: #fffdf7; stroke-width: 2.5; stroke-linecap: round; }
+.sk-box.on .sk-box-body { fill: #b8f0cf; }
+.sk-shadow { fill: var(--ink); opacity: 0.12; }
+.sk-pg-body, .sk-pg-foot, .sk-pg-belly, .sk-pg-eye, .sk-pg-beak { stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.sk-pg-body { fill: #4a3a2e; }
+.sk-pg-belly { fill: #fffdf7; stroke: none; }
+.sk-pg-eye { fill: #fffdf7; stroke: none; }
+.sk-pg-pupil { fill: #4a3a2e; }
+.sk-pg-beak, .sk-pg-foot { fill: #ffb347; }
+.sk-pg-blush { fill: #ff9aa8; opacity: 0.8; }
+.sokoban .sl-box { --W: min(100cqw, max(280px, calc(100dvh - 330px))); }
+.sk-ctrl { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.sk-steps { flex: 0 0 auto; background: var(--butter); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 4px 12px; font-size: 14px; font-weight: 800; text-align: center; line-height: 1.2; }
+.sk-steps b { display: block; font-size: 20px; }
+.sk-pad { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sk-pad .btn { min-width: 0; padding: 6px 0; font-size: 22px; }
+@media (min-width: 900px) {
+  .nono.sokoban { grid-template-columns: var(--bs) 176px; }
+  .sokoban .sl-box { --W: var(--bs); }
+  .sokoban .side { margin-top: 8px; }
+  .sk-ctrl { flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .sk-steps { align-self: stretch; }
+  .sk-pad { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); width: 100%; }
+  .sk-pad .btn { font-size: 26px; padding: 10px 0; }
+  .sk-d0 { grid-column: 2; grid-row: 1; }
+  .sk-d3 { grid-column: 1; grid-row: 2; }
+  .sk-d2 { grid-column: 2; grid-row: 2; }
+  .sk-d1 { grid-column: 3; grid-row: 2; }
+  .sokoban .tools { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+  .sokoban .tools [data-act="restart"] { margin-top: 0; }
+}

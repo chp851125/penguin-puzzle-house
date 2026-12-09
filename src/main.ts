@@ -23,9 +23,14 @@ import kEasy from './data/kakuro-easy.json';
 import kMedium from './data/kakuro-medium.json';
 import kHard from './data/kakuro-hard.json';
 import kExpert from './data/kakuro-expert.json';
-import { GameId, getHashiSaved, getKakuroSaved, getStarSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
+import oEasy from './data/sokoban-easy.json';
+import oMedium from './data/sokoban-medium.json';
+import oHard from './data/sokoban-hard.json';
+import oExpert from './data/sokoban-expert.json';
+import { GameId, getSokoSaved, getHashiSaved, getKakuroSaved, getStarSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
 import { mountHashi } from './ui/hashi';
 import { mountKakuro } from './ui/kakuro';
+import { mountSokoban } from './ui/sokoban';
 import { mountStarBattle } from './ui/starbattle';
 import { mountNonogram } from './ui/nonogram';
 import { mountSlitherlink } from './ui/slitherlink';
@@ -48,7 +53,10 @@ const STAR: Record<DiffKey, string[]> = { easy: sbEasy, medium: sbMedium, hard: 
 
 const KAKURO: Record<DiffKey, string[]> = { easy: kEasy, medium: kMedium, hard: kHard, expert: kExpert };
 
+const SOKOBAN: Record<DiffKey, string[]> = { easy: oEasy, medium: oMedium, hard: oHard, expert: oExpert };
+
 for (const d of DIFFS) if (KAKURO[d.key].length < LEVELS) LEVEL_CAP[`kakuro-${d.key}`] = KAKURO[d.key].length;
+for (const d of DIFFS) if (SOKOBAN[d.key].length < LEVELS) LEVEL_CAP[`sokoban-${d.key}`] = SOKOBAN[d.key].length;
 for (const d of DIFFS) if (STAR[d.key].length < LEVELS) LEVEL_CAP[`starbattle-${d.key}`] = STAR[d.key].length;
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -115,6 +123,18 @@ function render(st: St, resume = false): void {
         title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < STAR[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
+      });
+      return;
+    }
+    if (g === 'sokoban') {
+      dispose = mountSokoban(fresh(), {
+        puzzle: SOKOBAN[d][n - 1],
+        diff: d,
+        level: n,
+        resume: resume ? getSokoSaved() : null,
+        title: `${name}・第 ${n} 關`,
+        onBack: () => history.back(),
+        onNext: n < SOKOBAN[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
       return;
     }
@@ -186,7 +206,7 @@ const nav: Nav = {
   toResume: (g) => {
     const s = getSavedRef(g);
     const dk = s?.d as DiffKey;
-    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
+    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : g === 'sokoban' ? getSokoSaved() : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
     if (s && ok && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(g, s.d as DiffKey, s.n, true);
     else nav.toLobby();
   },
