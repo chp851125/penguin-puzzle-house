@@ -1,5 +1,5 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents';
 
 const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
   {
@@ -96,9 +96,19 @@ const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] 
       <h3>鍵盤操作</h3><p>方向鍵或 W／A／S／D 讓磚塊往那個方向滑，Z 或 Backspace 復原。</p>`,
   },
   {
+    key: 'tents',
+    name: '帳篷',
+    html: `<h3>規則</h3><p>每棵樹旁邊（上、下、左、右）都要有一頂專屬的帳篷，一棵樹配一頂帳篷。帳篷與帳篷之間不能相鄰，連斜角也不行。盤面外側的數字，是那一列或那一行的帳篷數。</p>
+      <h3>怎麼玩</h3><p>選「放帳篷」或「標草地」，點格子；再點一次可擦掉。草地只是標記「這格沒有帳篷」，可以按住拖曳連續標記。電腦版按右鍵也是標草地。放上帳篷後，周圍不可能再放的格子會自動標成草地。</p>
+      <h3>標示</h3><p>帳篷相鄰、旁邊沒有樹，或某列、某行帳篷太多時，帳篷會變紅，數字也會變紅；帳篷數剛好湊滿，數字會變淡。全部放對就過關。</p>
+      <h3>提示</h3><p>每關有 3 次提示，點選一格後按提示，會填入並鎖定這格的正確答案（帳篷或草地）。</p>
+      <h3>難度</h3><p>簡單 6×6、中等 8×8、困難 12×12、專家 15×15。每題只有唯一解，全部靠推理就能解開，不用猜；同一難度內越後面的關卡越需要多步推理。</p>
+      <h3>鍵盤操作</h3><p>方向鍵移動、空白鍵放帳篷、X 標草地、Backspace 擦掉。</p>`,
+  },
+  {
     key: 'soon',
     name: '即將推出',
-    html: `<p>大廳灰色的遊戲正在準備中：帳篷、海戰棋、燈謎、數黑、LITS、摩天樓、不等式、華容道、圖片拼圖。</p>`,
+    html: `<p>大廳灰色的遊戲正在準備中：海戰棋、燈謎、數黑、LITS、摩天樓、不等式、華容道、圖片拼圖。</p>`,
   },
 ];
 
