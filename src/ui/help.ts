@@ -1,5 +1,5 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban';
 
 const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
   {
@@ -66,9 +66,19 @@ const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] 
       <h3>鍵盤操作</h3><p>方向鍵移動、數字鍵填入、Backspace 擦掉、N 切換筆記。</p>`,
   },
   {
+    key: 'sokoban',
+    name: '推冰塊',
+    html: `<h3>規則</h3><p>你是企鵝，要把盤面上的冰塊推進藍色的冰洞。冰塊只能推、不能拉，一次只能推一塊，前面有牆或另一塊冰塊就推不動。所有冰塊都進洞就過關。</p>
+      <h3>怎麼玩</h3><p>按下方箭頭按鈕、在盤面上往想去的方向滑動，或輕點企鵝旁邊的格子，企鵝就會走一步。冰塊被推到角落或牆邊可能就卡死，要小心！</p>
+      <h3>復原與重來</h3><p>「復原」可以倒退一步，不限次數；「重來」會回到本關開頭。</p>
+      <h3>提示</h3><p>每關有 3 次提示，會幫你走到下一次推冰塊（走法是最省步數的解）。如果局面已經卡死會告訴你，不會扣次數。</p>
+      <h3>難度</h3><p>依最少步數分級：簡單 6～15 步、中等 20～35 步、困難 40～60 步、專家 80 步以上。每題都保證有解。</p>
+      <h3>鍵盤操作</h3><p>方向鍵或 W／A／S／D 移動，Z 或 Backspace 復原。</p>`,
+  },
+  {
     key: 'soon',
     name: '即將推出',
-    html: `<p>大廳灰色的遊戲正在準備中：推冰塊、冰面滑行、帳篷、海戰棋、燈謎、數黑、LITS、摩天樓、不等式、華容道、滑動拼圖、圖片拼圖。</p>`,
+    html: `<p>大廳灰色的遊戲正在準備中：冰面滑行、帳篷、海戰棋、燈謎、數黑、LITS、摩天樓、不等式、華容道、滑動拼圖、圖片拼圖。</p>`,
   },
 ];
 

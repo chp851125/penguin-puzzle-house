@@ -21,8 +21,17 @@ export interface NonoSaved {
   hints: number;
 }
 
-export type GameId = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro';
-const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle', 'kakuro'];
+/** 推冰塊：記下每一步的方向（0 上 1 右 2 下 3 左），讀檔時重新走一遍 */
+export interface SokoSaved {
+  d: string;
+  n: number;
+  moves: number[];
+  secs: number;
+  hints: number;
+}
+
+export type GameId = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban';
+const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle', 'kakuro', 'sokoban'];
 
 interface GameData {
   clears: Record<string, number>; // "難度-關卡" → 最佳秒數
@@ -34,7 +43,7 @@ interface Data {
 }
 
 const emptyGame = (): GameData => ({ clears: {}, saved: null });
-const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame(), slitherlink: emptyGame(), hashi: emptyGame(), starbattle: emptyGame(), kakuro: emptyGame() } });
+const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame(), slitherlink: emptyGame(), hashi: emptyGame(), starbattle: emptyGame(), kakuro: emptyGame(), sokoban: emptyGame() } });
 
 function validGame(o: unknown): GameData {
   const x = o as GameData | null;
@@ -84,6 +93,14 @@ function validKakuroSaved(s: unknown, len: number): Saved | null {
   if (!x || typeof x.d !== 'string' || typeof x.n !== 'number') return null;
   if (!Array.isArray(x.vals) || x.vals.length !== len || !Array.isArray(x.notes) || x.notes.length !== len) return null;
   if (!Array.isArray(x.locked) || typeof x.secs !== 'number' || typeof x.hints !== 'number') return null;
+  return x;
+}
+
+function validSokoSaved(s: unknown): SokoSaved | null {
+  const x = s as SokoSaved | null;
+  if (!x || typeof x.d !== 'string' || typeof x.n !== 'number') return null;
+  if (!Array.isArray(x.moves) || x.moves.some((v) => !Number.isInteger(v) || v < 0 || v > 3)) return null;
+  if (typeof x.secs !== 'number' || typeof x.hints !== 'number') return null;
   return x;
 }
 
@@ -154,13 +171,16 @@ export const getStarSaved = (n: number): NonoSaved | null => validCellsSaved(dat
 /** 數和：n×n 格（含提示列與行） */
 export const getKakuroSaved = (n: number): Saved | null => validKakuroSaved(data.games.kakuro.saved, n * n);
 
+/** 推冰塊 */
+export const getSokoSaved = (): SokoSaved | null => validSokoSaved(data.games.sokoban.saved);
+
 /** 該遊戲未完成盤面的難度與關卡（只看基本欄位，細節由各遊戲驗證） */
 export function getSavedRef(g: GameId): { d: string; n: number } | null {
   const x = data.games[g].saved as { d?: unknown; n?: unknown } | null;
   return x && typeof x.d === 'string' && typeof x.n === 'number' ? { d: x.d, n: x.n } : null;
 }
 
-export function saveProgress(g: GameId, s: Saved | NonoSaved): void {
+export function saveProgress(g: GameId, s: Saved | NonoSaved | SokoSaved): void {
   data.games[g].saved = s;
   persist();
 }
