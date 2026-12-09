@@ -19,13 +19,18 @@ import sbEasy from './data/starbattle-easy.json';
 import sbMedium from './data/starbattle-medium.json';
 import sbHard from './data/starbattle-hard.json';
 import sbExpert from './data/starbattle-expert.json';
-import { GameId, getHashiSaved, getStarSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
+import kEasy from './data/kakuro-easy.json';
+import kMedium from './data/kakuro-medium.json';
+import kHard from './data/kakuro-hard.json';
+import kExpert from './data/kakuro-expert.json';
+import { GameId, getHashiSaved, getKakuroSaved, getStarSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
 import { mountHashi } from './ui/hashi';
+import { mountKakuro } from './ui/kakuro';
 import { mountStarBattle } from './ui/starbattle';
 import { mountNonogram } from './ui/nonogram';
 import { mountSlitherlink } from './ui/slitherlink';
 import { mountGame } from './ui/game';
-import { DIFFS, DiffKey, HASHI_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, STAR_SIZE, showLevels, showLobby } from './ui/screens';
+import { DIFFS, DiffKey, HASHI_SIZE, KAKURO_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, STAR_SIZE, showLevels, showLobby } from './ui/screens';
 import { GameKey, showHelp } from './ui/help';
 import { refreshStage } from './ui/stage';
 import { askConfirm, guard } from './ui/confirm';
@@ -41,6 +46,9 @@ const HASHI: Record<DiffKey, string[]> = { easy: hEasy, medium: hMedium, hard: h
 
 const STAR: Record<DiffKey, string[]> = { easy: sbEasy, medium: sbMedium, hard: sbHard, expert: sbExpert };
 
+const KAKURO: Record<DiffKey, string[]> = { easy: kEasy, medium: kMedium, hard: kHard, expert: kExpert };
+
+for (const d of DIFFS) if (KAKURO[d.key].length < LEVELS) LEVEL_CAP[`kakuro-${d.key}`] = KAKURO[d.key].length;
 for (const d of DIFFS) if (STAR[d.key].length < LEVELS) LEVEL_CAP[`starbattle-${d.key}`] = STAR[d.key].length;
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -110,6 +118,20 @@ function render(st: St, resume = false): void {
       });
       return;
     }
+    if (g === 'kakuro') {
+      const size = KAKURO_SIZE[d];
+      dispose = mountKakuro(fresh(), {
+        puzzle: KAKURO[d][n - 1],
+        n: size,
+        diff: d,
+        level: n,
+        resume: resume ? getKakuroSaved(size) : null,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        onBack: () => history.back(),
+        onNext: n < KAKURO[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
+      });
+      return;
+    }
     if (g === 'hashi') {
       const size = HASHI_SIZE[d];
       dispose = mountHashi(fresh(), {
@@ -164,7 +186,7 @@ const nav: Nav = {
   toResume: (g) => {
     const s = getSavedRef(g);
     const dk = s?.d as DiffKey;
-    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
+    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
     if (s && ok && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(g, s.d as DiffKey, s.n, true);
     else nav.toLobby();
   },

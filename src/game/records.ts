@@ -21,8 +21,8 @@ export interface NonoSaved {
   hints: number;
 }
 
-export type GameId = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle';
-const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle'];
+export type GameId = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro';
+const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle', 'kakuro'];
 
 interface GameData {
   clears: Record<string, number>; // "難度-關卡" → 最佳秒數
@@ -34,7 +34,7 @@ interface Data {
 }
 
 const emptyGame = (): GameData => ({ clears: {}, saved: null });
-const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame(), slitherlink: emptyGame(), hashi: emptyGame(), starbattle: emptyGame() } });
+const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame(), slitherlink: emptyGame(), hashi: emptyGame(), starbattle: emptyGame(), kakuro: emptyGame() } });
 
 function validGame(o: unknown): GameData {
   const x = o as GameData | null;
@@ -75,6 +75,15 @@ function validCellsSaved(s: unknown, len?: number): NonoSaved | null {
   if (!x || typeof x.d !== 'string' || typeof x.n !== 'number') return null;
   if (!Array.isArray(x.cells) || (len !== undefined && x.cells.length !== len) || x.cells.some((v) => v !== 0 && v !== 1 && v !== 2)) return null;
   if (typeof x.secs !== 'number' || typeof x.hints !== 'number') return null;
+  return x;
+}
+
+/** 數和：沿用數獨的存檔格式，但格數由盤面大小決定 */
+function validKakuroSaved(s: unknown, len: number): Saved | null {
+  const x = s as Saved | null;
+  if (!x || typeof x.d !== 'string' || typeof x.n !== 'number') return null;
+  if (!Array.isArray(x.vals) || x.vals.length !== len || !Array.isArray(x.notes) || x.notes.length !== len) return null;
+  if (!Array.isArray(x.locked) || typeof x.secs !== 'number' || typeof x.hints !== 'number') return null;
   return x;
 }
 
@@ -141,6 +150,9 @@ export const getHashiSaved = (): NonoSaved | null => validCellsSaved(data.games.
 
 /** 星戰：n×n 格，cells 為 0 空／1 星／2 叉 */
 export const getStarSaved = (n: number): NonoSaved | null => validCellsSaved(data.games.starbattle.saved, n * n);
+
+/** 數和：n×n 格（含提示列與行） */
+export const getKakuroSaved = (n: number): Saved | null => validKakuroSaved(data.games.kakuro.saved, n * n);
 
 /** 該遊戲未完成盤面的難度與關卡（只看基本欄位，細節由各遊戲驗證） */
 export function getSavedRef(g: GameId): { d: string; n: number } | null {
