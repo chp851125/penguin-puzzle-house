@@ -1,7 +1,7 @@
 // 冰面滑行題庫產生器：node scripts/gen-iceslide.ts
 // 輸出 src/data/iceslide-{easy,medium,hard,expert}.json（每檔 50 題）。
 // 做法：隨機放冰塊、起點、終點，用爬山法調整（增減冰塊、移動起終點）讓「最少滑動次數」落在各難度範圍，
-//       每題保證有解（BFS 算最短解）；依最少步數分級：簡單 3～5 次、中等 6～9、困難 10～14、專家 ≥16。
+//       每題保證有解（BFS 算最短解）；依最少步數分級：簡單 7～10 次、中等 11～15、困難 16～22、專家 ≥24。
 import { writeFileSync } from "node:fs";
 import { type Level, encodeLevel, solve } from "../src/game/iceslide.ts";
 
@@ -20,10 +20,10 @@ const ri = (a: number, b: number): number => a + Math.floor(rnd() * (b - a + 1))
 
 interface Band { key: string; size: number; min: number; max: number; rocks: number; iters: number }
 const BANDS: Band[] = [
-  { key: "easy", size: 6, min: 3, max: 5, rocks: 0.14, iters: 60 },
-  { key: "medium", size: 8, min: 6, max: 9, rocks: 0.16, iters: 150 },
-  { key: "hard", size: 10, min: 10, max: 14, rocks: 0.18, iters: 300 },
-  { key: "expert", size: 12, min: 16, max: 40, rocks: 0.2, iters: 600 },
+  { key: "easy", size: 8, min: 7, max: 10, rocks: 0.16, iters: 200 },
+  { key: "medium", size: 10, min: 11, max: 15, rocks: 0.18, iters: 400 },
+  { key: "hard", size: 12, min: 16, max: 22, rocks: 0.2, iters: 700 },
+  { key: "expert", size: 14, min: 24, max: 60, rocks: 0.22, iters: 1200 },
 ];
 const PER = 50;
 const WANT = 200;
