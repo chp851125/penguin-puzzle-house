@@ -13,11 +13,12 @@ export type DiffKey = (typeof DIFFS)[number]['key'];
 export const LEVELS = 50;
 /** 題數不足 50 的難度（key：遊戲-難度），由 main.ts 依題庫登記 */
 export const LEVEL_CAP: Record<string, number> = {};
-export const PLAYABLE: Record<string, string> = { sudoku: '數獨', nonogram: '數織', slitherlink: '數迴', hashi: '數橋', starbattle: '星戰' };
+export const PLAYABLE: Record<string, string> = { sudoku: '數獨', nonogram: '數織', slitherlink: '數迴', hashi: '數橋', starbattle: '星戰', kakuro: '數和' };
 export const NONO_SIZE: Record<DiffKey, number> = { easy: 5, medium: 10, hard: 15, expert: 20 };
 export const SLITHER_SIZE: Record<DiffKey, number> = { easy: 5, medium: 7, hard: 10, expert: 12 };
 export const HASHI_SIZE: Record<DiffKey, number> = { easy: 7, medium: 10, hard: 15, expert: 20 };
 export const STAR_SIZE: Record<DiffKey, number> = { easy: 6, medium: 8, hard: 10, expert: 14 };
+export const KAKURO_SIZE: Record<DiffKey, number> = { easy: 6, medium: 8, hard: 10, expert: 12 };
 export const STAR_COUNT: Record<DiffKey, number> = { easy: 1, medium: 1, hard: 2, expert: 3 };
 
 export interface Nav {
@@ -46,7 +47,7 @@ export const GAMES = [
   { key: 'starbattle', name: '星戰', ready: true },
   { key: 'sokoban', name: '推冰塊', ready: false },
   { key: 'iceslide', name: '冰面滑行', ready: false },
-  { key: 'kakuro', name: '數和', ready: false },
+  { key: 'kakuro', name: '數和', ready: true },
   { key: 'tents', name: '帳篷', ready: false },
   { key: 'battleships', name: '海戰棋', ready: false },
   { key: 'akari', name: '燈謎', ready: false },

@@ -670,3 +670,29 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 
 /* 標題列：標題與計時不縮、不換行，只讓提示訊息吃剩下空間（避免訊息出現時標題換行撐高版面） */
 .nono .topbar .game-title, .nono .topbar .timer, .nono .topbar .back { flex: 0 0 auto; white-space: nowrap; }
+
+/* ===== 數和 ===== */
+.kk-b { fill: var(--ink); }
+.kk-w { fill: #fffdf7; }
+.kk-w.kk-hl { fill: #fff0b8; }
+.kk-diag { stroke: #fffdf7; stroke-opacity: 0.55; stroke-width: 1.5; pointer-events: none; }
+.kk-clue { fill: #fffdf7; font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-family: inherit; }
+.kk-clue.done { fill: #8fe0b0; }
+.kk-val { font-size: 25px; font-weight: 800; fill: #3f6fb0; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-family: inherit; }
+.kk-val.locked { fill: var(--ink); }
+.kk-val.bad { fill: var(--danger); }
+.kk-note { font-size: 9.5px; font-weight: 700; fill: var(--ink-soft); text-anchor: middle; dominant-baseline: central; pointer-events: none; font-family: inherit; }
+.kakuro .kk-pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin-bottom: 8px; }
+.kakuro .kk-pad .btn { min-width: 0; padding: 6px 0; font-size: 20px; }
+.kakuro .kk-pad.note-on .btn, .kakuro .kk-pad .btn.note { color: var(--ink-soft); }
+.kakuro .tools .tb.on { background: var(--butter); }
+.kakuro .sl-box { --W: min(100cqw, max(280px, calc(100dvh - 330px))); }
+@media (min-width: 900px) {
+  .nono.kakuro { grid-template-columns: var(--bs) 176px; }
+  .kakuro .sl-box { --W: var(--bs); }
+  .kakuro .side { margin-top: 8px; }
+  .kakuro .kk-pad { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .kakuro .kk-pad .btn { font-size: 26px; padding: 10px 0; }
+  .kakuro .tools { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+  .kakuro .tools [data-act="restart"] { margin-top: 0; }
+}
