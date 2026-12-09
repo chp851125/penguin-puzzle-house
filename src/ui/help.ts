@@ -1,5 +1,5 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide';
 
 const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
   {
@@ -76,9 +76,19 @@ const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] 
       <h3>鍵盤操作</h3><p>方向鍵或 W／A／S／D 移動，Z 或 Backspace 復原。</p>`,
   },
   {
+    key: 'iceslide',
+    name: '冰面滑行',
+    html: `<h3>規則</h3><p>你是企鵝，站在滑溜溜的冰面上。選一個方向，企鵝就會一直滑，直到撞到冰塊或盤面邊緣才停下來；中途不能轉彎、也不能停。目標是滑進藍色的冰洞，滑到冰洞就會停住並過關。</p>
+      <h3>怎麼玩</h3><p>按下方箭頭按鈕、在盤面上往想去的方向拖曳，或輕點盤面（企鵝會往那個方向滑）。想一想要在哪裡停下來，再從那裡換個方向。</p>
+      <h3>復原與重來</h3><p>「復原」可以倒退一次，不限次數；「重來」會回到本關開頭。</p>
+      <h3>提示</h3><p>每關有 3 次提示，會替你滑出最短路線的下一步，也會告訴你還要滑幾次。</p>
+      <h3>難度</h3><p>依最少滑動次數與盤面大小分級：簡單 6×6、中等 8×8、困難 10×10、專家 12×12，每題都保證有解。</p>
+      <h3>鍵盤操作</h3><p>方向鍵或 W／A／S／D 滑動，Z 或 Backspace 復原。</p>`,
+  },
+  {
     key: 'soon',
     name: '即將推出',
-    html: `<p>大廳灰色的遊戲正在準備中：冰面滑行、帳篷、海戰棋、燈謎、數黑、LITS、摩天樓、不等式、華容道、滑動拼圖、圖片拼圖。</p>`,
+    html: `<p>大廳灰色的遊戲正在準備中：帳篷、海戰棋、燈謎、數黑、LITS、摩天樓、不等式、華容道、滑動拼圖、圖片拼圖。</p>`,
   },
 ];
 
