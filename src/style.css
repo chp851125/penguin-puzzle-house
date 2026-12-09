@@ -715,6 +715,12 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 .sk-pg-pupil { fill: #4a3a2e; }
 .sk-pg-beak, .sk-pg-foot { fill: #ffb347; }
 .sk-pg-blush { fill: #ff9aa8; opacity: 0.8; }
+.sd-floor { fill: #d3e4ee; stroke: var(--ink); stroke-width: 2; stroke-opacity: 0.25; }
+.sd-tile { transition: transform 0.14s ease-out; pointer-events: none; }
+.sd-body { stroke: var(--ink); stroke-width: 3; }
+.sd-shine { fill: none; stroke: #fffdf7; stroke-width: 3; stroke-linecap: round; opacity: 0.8; }
+.sd-num { font-size: 30px; font-weight: 800; fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-family: inherit; }
+.sd-tile.ok .sd-num { fill: #2f8a55; }
 .sokoban .sl-box { --W: min(100cqw, max(280px, calc(100dvh - 330px))); }
 .sk-ctrl { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .sk-steps { flex: 0 0 auto; background: var(--butter); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 4px 12px; font-size: 14px; font-weight: 800; text-align: center; line-height: 1.2; }

@@ -1,5 +1,5 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide';
 
 const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
   {
@@ -86,9 +86,19 @@ const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] 
       <h3>鍵盤操作</h3><p>方向鍵或 W／A／S／D 滑動，Z 或 Backspace 復原。</p>`,
   },
   {
+    key: 'slide',
+    name: '滑動拼圖',
+    html: `<h3>規則</h3><p>盤面上有帶數字的磚塊和一個空格。把磚塊滑來滑去，讓數字由左到右、由上到下排成 1、2、3…，最後空格留在右下角就過關。</p>
+      <h3>怎麼玩</h3><p>點空格旁同一列或同一行的磚塊，它就會滑進空格；如果點的是比較遠的磚塊，中間的磚塊會一起滑過去。排對位置的數字會變綠色。</p>
+      <h3>復原與重來</h3><p>「復原」可以倒退一步，不限次數；「重來」會回到本關開頭。</p>
+      <h3>提示</h3><p>每關有 3 次提示，會替你走出下一步，並告訴你移動哪一塊。</p>
+      <h3>難度</h3><p>依盤面大小分級：簡單 3×3、中等 4×4、困難 5×5、專家 6×6；同一難度內，關卡越後面打亂得越厲害。每題都保證有解。</p>
+      <h3>鍵盤操作</h3><p>方向鍵或 W／A／S／D 讓磚塊往那個方向滑，Z 或 Backspace 復原。</p>`,
+  },
+  {
     key: 'soon',
     name: '即將推出',
-    html: `<p>大廳灰色的遊戲正在準備中：帳篷、海戰棋、燈謎、數黑、LITS、摩天樓、不等式、華容道、滑動拼圖、圖片拼圖。</p>`,
+    html: `<p>大廳灰色的遊戲正在準備中：帳篷、海戰棋、燈謎、數黑、LITS、摩天樓、不等式、華容道、圖片拼圖。</p>`,
   },
 ];
 

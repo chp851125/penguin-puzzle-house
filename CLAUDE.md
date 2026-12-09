@@ -50,12 +50,12 @@ Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面�
 - [x] 7 手機版面與收尾
 
 ## 下一步（使用者說「繼續」時，從第一個未勾選的開始；開工前先問使用者要先做哪個遊戲）
-- [ ] 8 新遊戲：滑動拼圖（數字或圖片切片，可滑動排列，企鵝圖案；難度與關卡依遊戲設計）
+- [x] 8 新遊戲：滑動拼圖（已完成：數字磚＋彩虹漸層色；難度＝尺寸 3×3／4×4／5×5／6×6，各 50 關；題庫 scripts/gen-slide.ts，3×3 依最少步數、其餘依曼哈頓距離由易到難；解法與提示在 src/game/slide.ts，分組 BFS，不一定最短）
 - [ ] 9 新遊戲：圖片拼圖（拖曳拼片，企鵝主題圖片）
 - [x] 10 新遊戲：數織（難度＝尺寸：簡單 5×5、中等 10×10、困難 15×15、專家 20×20，各 50 關；題庫由 scripts/gen-nonogram.ts 產生，只收逐行推理可解＝唯一解的題目）
 - [x] 11 新遊戲：數迴（難度＝尺寸：簡單 5×5、中等 7×7、困難 10×10、專家 12×12，各 50 關；題庫由 scripts/gen-slitherlink.ts 產生，每題唯一解，簡單與中等不用猜；SVG 盤面，點或拖曳邊畫線/打叉）
 - 每個新遊戲的做法：大廳灰色按鈕啟用 → 難度 → 關卡 → 遊戲；help.ts 補玩法；紀錄放同一個 localStorage key（各遊戲自己的欄位，預設關閉，「清除紀錄」要涵蓋全部遊戲）；沿用企鵝畫風（docs/style-guide.md）
-- records.ts 已改為 v2：`games.{sudoku,nonogram,slitherlink,hashi,starbattle,kakuro,sokoban,iceslide}` 各自 clears（"難度-關卡"）與 saved，舊 v1 資料自動搬進 sudoku；新增遊戲要在 GameId 與 empty() 補上
+- records.ts 已改為 v2：`games.{sudoku,nonogram,slitherlink,hashi,starbattle,kakuro,sokoban,iceslide,slide}` 各自 clears（"難度-關卡"）與 saved，舊 v1 資料自動搬進 sudoku；新增遊戲要在 GameId 與 empty() 補上
 
 ## 候選新遊戲（使用者要求：關卡制、可分難度、有挑戰性；不要踩地雷；不要廣告手遊風，如交通堵塞、倒水排序、拔針、河內塔）
 使用者說「做第 N 個」或指定遊戲名時，照「每個新遊戲的做法」進行，開工前先跟使用者確認難度設計（尺寸、關卡數，預設四難度各 50 關、題庫預先產生、每題唯一解）。完成後在上方補一條 `[x]` 並更新 records.ts 說明。
