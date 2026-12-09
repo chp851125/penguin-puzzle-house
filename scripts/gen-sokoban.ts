@@ -3,7 +3,7 @@
 // 題目格式見 src/game/sokoban.ts（# 牆、- 地板、. 目標、$ 冰塊、@ 企鵝）。
 // 做法：隨機房間＋冰塊放在目標上 → 從「完成狀態」反向搜尋（企鵝走路、或倒退著把冰塊拉回來），
 //       搜到的每個狀態的深度就是它的「最少步數」（企鵝每走一格或推一次算一步）；
-//       依最少步數分級：簡單 28～42、中等 48～68、困難 75～105、專家 ≥115；各級挑 50 題，依步數由少到多排序。
+//       依最少步數分級：簡單 28～42、中等 48～68、困難 75～105、專家 ≥105（專家只收 30 關）；各級挑 50 題，依步數由少到多排序。
 import { writeFileSync } from "node:fs";
 import { type Level, encodeLevel, parseLevel, solve, step } from "../src/game/sokoban.ts";
 
@@ -26,9 +26,9 @@ const BANDS: Band[] = [
   { key: "easy", min: 28, max: 42, size: [6, 7], boxes: [2, 3], walls: 0.12, cap: 800000, per: 3 },
   { key: "medium", min: 48, max: 68, size: [7, 8], boxes: [3, 3], walls: 0.13, cap: 1500000, per: 3 },
   { key: "hard", min: 75, max: 105, size: [8, 9], boxes: [3, 3], walls: 0.13, cap: 1500000, per: 2 },
-  { key: "expert", min: 115, max: 400, size: [8, 9], boxes: [3, 3], walls: 0.12, cap: 2000000, per: 2 },
+  { key: "expert", min: 105, max: 400, size: [8, 9], boxes: [3, 3], walls: 0.12, cap: 2000000, per: 2 },
 ];
-const PER = 50;
+const PER = Number(process.env.PER ?? 50);
 
 function makeLayout(b: Band): { L: Level; k: number } | null {
   const w = ri(...b.size), h = ri(...b.size);
