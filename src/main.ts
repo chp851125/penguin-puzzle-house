@@ -27,7 +27,12 @@ import oEasy from './data/sokoban-easy.json';
 import oMedium from './data/sokoban-medium.json';
 import oHard from './data/sokoban-hard.json';
 import oExpert from './data/sokoban-expert.json';
-import { GameId, getSokoSaved, getHashiSaved, getKakuroSaved, getStarSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
+import iEasy from './data/iceslide-easy.json';
+import iMedium from './data/iceslide-medium.json';
+import iHard from './data/iceslide-hard.json';
+import iExpert from './data/iceslide-expert.json';
+import { mountIceSlide } from './ui/iceslide';
+import { GameId, getIceSaved, getSokoSaved, getHashiSaved, getKakuroSaved, getStarSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
 import { mountHashi } from './ui/hashi';
 import { mountKakuro } from './ui/kakuro';
 import { mountSokoban } from './ui/sokoban';
@@ -53,9 +58,12 @@ const STAR: Record<DiffKey, string[]> = { easy: sbEasy, medium: sbMedium, hard: 
 
 const KAKURO: Record<DiffKey, string[]> = { easy: kEasy, medium: kMedium, hard: kHard, expert: kExpert };
 
+const ICESLIDE: Record<DiffKey, string[]> = { easy: iEasy, medium: iMedium, hard: iHard, expert: iExpert };
+
 const SOKOBAN: Record<DiffKey, string[]> = { easy: oEasy, medium: oMedium, hard: oHard, expert: oExpert };
 
 for (const d of DIFFS) if (KAKURO[d.key].length < LEVELS) LEVEL_CAP[`kakuro-${d.key}`] = KAKURO[d.key].length;
+for (const d of DIFFS) if (ICESLIDE[d.key].length < LEVELS) LEVEL_CAP[`iceslide-${d.key}`] = ICESLIDE[d.key].length;
 for (const d of DIFFS) if (SOKOBAN[d.key].length < LEVELS) LEVEL_CAP[`sokoban-${d.key}`] = SOKOBAN[d.key].length;
 for (const d of DIFFS) if (STAR[d.key].length < LEVELS) LEVEL_CAP[`starbattle-${d.key}`] = STAR[d.key].length;
 
@@ -123,6 +131,18 @@ function render(st: St, resume = false): void {
         title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < STAR[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
+      });
+      return;
+    }
+    if (g === 'iceslide') {
+      dispose = mountIceSlide(fresh(), {
+        puzzle: ICESLIDE[d][n - 1],
+        diff: d,
+        level: n,
+        resume: resume ? getIceSaved() : null,
+        title: `${name}・第 ${n} 關`,
+        onBack: () => history.back(),
+        onNext: n < ICESLIDE[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
       return;
     }
@@ -206,7 +226,7 @@ const nav: Nav = {
   toResume: (g) => {
     const s = getSavedRef(g);
     const dk = s?.d as DiffKey;
-    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : g === 'sokoban' ? getSokoSaved() : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
+    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : g === 'sokoban' ? getSokoSaved() : g === 'iceslide' ? getIceSaved() : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
     if (s && ok && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(g, s.d as DiffKey, s.n, true);
     else nav.toLobby();
   },
