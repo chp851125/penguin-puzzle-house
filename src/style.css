@@ -515,6 +515,18 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .sb-x { display: none; stroke: var(--danger); stroke-width: 3; stroke-linecap: round; fill: none; }
 .sb-mark.is-x .sb-x { display: block; }
 
+/* 帳篷：樹、帳篷、草地 */
+.tn-tree { pointer-events: none; }
+.tn-trunk { fill: #b98a5e; stroke: var(--ink); stroke-width: 1.6; }
+.tn-leaf { fill: #8fd19a; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.tn-tent { display: none; fill: #ffb86b; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.tn-door { display: none; stroke: var(--ink); stroke-width: 1.8; fill: none; }
+.tn-grass { display: none; fill: #7fbf86; }
+.tn-mark.is-tent .tn-tent, .tn-mark.is-tent .tn-door, .tn-mark.is-grass .tn-grass { display: block; }
+.tn-mark.is-tent.locked .tn-tent { fill: #f0b429; }
+.tn-mark.is-tent.bad .tn-tent { fill: #ff7b6b; }
+.tn-clue { font-size: 18px; }
+
 /* 遊戲畫面：浮水印更淡；標題與計時加底色，比較明顯 */
 body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 .game .topbar .game-title, .levels-screen .topbar h2 { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 3px 14px; font-weight: 800; color: var(--ink); }

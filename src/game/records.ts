@@ -30,8 +30,8 @@ export interface SokoSaved {
   hints: number;
 }
 
-export type GameId = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide';
-const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle', 'kakuro', 'sokoban', 'iceslide', 'slide'];
+export type GameId = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents';
+const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle', 'kakuro', 'sokoban', 'iceslide', 'slide', 'tents'];
 
 interface GameData {
   clears: Record<string, number>; // "難度-關卡" → 最佳秒數
@@ -43,7 +43,7 @@ interface Data {
 }
 
 const emptyGame = (): GameData => ({ clears: {}, saved: null });
-const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame(), slitherlink: emptyGame(), hashi: emptyGame(), starbattle: emptyGame(), kakuro: emptyGame(), sokoban: emptyGame(), iceslide: emptyGame(), slide: emptyGame() } });
+const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame(), slitherlink: emptyGame(), hashi: emptyGame(), starbattle: emptyGame(), kakuro: emptyGame(), sokoban: emptyGame(), iceslide: emptyGame(), slide: emptyGame(), tents: emptyGame() } });
 
 function validGame(o: unknown): GameData {
   const x = o as GameData | null;
@@ -167,6 +167,9 @@ export const getHashiSaved = (): NonoSaved | null => validCellsSaved(data.games.
 
 /** 星戰：n×n 格，cells 為 0 空／1 星／2 叉 */
 export const getStarSaved = (n: number): NonoSaved | null => validCellsSaved(data.games.starbattle.saved, n * n);
+
+/** 帳篷：n×n 格，cells 為 0 空／1 帳篷／2 草地 */
+export const getTentSaved = (n: number): NonoSaved | null => validCellsSaved(data.games.tents.saved, n * n);
 
 /** 數和：n×n 格（含提示列與行） */
 export const getKakuroSaved = (n: number): Saved | null => validKakuroSaved(data.games.kakuro.saved, n * n);
