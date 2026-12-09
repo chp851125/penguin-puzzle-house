@@ -527,6 +527,19 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .tn-mark.is-tent.bad .tn-tent { fill: #ff7b6b; }
 .tn-clue { font-size: 18px; }
 
+/* 海戰棋：冰山與水 */
+.bs-ship { display: none; fill: #cfeaf5; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.bs-wave { display: none; fill: none; stroke: #6fa8d6; stroke-width: 2.4; stroke-linecap: round; }
+.bs-mark.is-ship .bs-ship, .bs-mark.is-water .bs-wave { display: block; }
+.bs-mark.is-ship.given .bs-ship { fill: #9fd0e8; }
+.bs-mark.is-ship.locked:not(.given) .bs-ship { fill: #b9e0ee; }
+.bs-mark.is-ship.bad .bs-ship { fill: #ff9d8f; }
+.bs-mark.given .bs-wave { stroke: #3f86bf; }
+.bs-fleet { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 8px; max-width: 176px; }
+.bs-f b { font-weight: 800; letter-spacing: -1px; color: #5f9fbf; }
+.bs-f.ok { opacity: 0.45; }
+.bs-f.bad b, .bs-f.bad { color: var(--danger); }
+
 /* 遊戲畫面：浮水印更淡；標題與計時加底色，比較明顯 */
 body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 .game .topbar .game-title, .levels-screen .topbar h2 { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 3px 14px; font-weight: 800; color: var(--ink); }

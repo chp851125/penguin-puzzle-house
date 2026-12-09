@@ -1,5 +1,5 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships';
 
 const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
   {
@@ -106,9 +106,19 @@ const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] 
       <h3>鍵盤操作</h3><p>方向鍵移動、空白鍵放帳篷、X 標草地、Backspace 擦掉。</p>`,
   },
   {
+    key: 'battleships',
+    name: '海戰棋',
+    html: `<h3>規則</h3><p>海面上藏著一群冰山，每座冰山是 1 條直線（橫的或直的）。冰山與冰山之間不能碰在一起，連斜角也不行。盤面外側的數字，是那一列或那一行的冰山格數；上方的清單列出每種長度的冰山各有幾座。</p>
+      <h3>怎麼玩</h3><p>選「放冰山」或「標水」，點格子；再點一次可擦掉。水只是標記「這格沒有冰山」，可以按住拖曳連續標記。電腦版按右鍵也是標水。放上冰山後，斜角的格子會自動標成水；數量已湊滿的行列，其餘格子也會自動標成水。題目一開始附的冰山與水是固定的，不能更改。</p>
+      <h3>標示</h3><p>冰山斜角相連、彎曲、太長、同一種數量太多，或某列、某行冰山太多時會變紅；數量剛好湊滿，數字會變淡。全部放對就過關。</p>
+      <h3>提示</h3><p>每關有 3 次提示，點選一格後按提示，會填入並鎖定這格的正確答案（冰山或水）。</p>
+      <h3>難度</h3><p>簡單 6×6、中等 8×8、困難 10×10、專家 12×12。每題只有唯一解；越難，題目附的提示越少、需要推理的步數越多。</p>
+      <h3>鍵盤操作</h3><p>方向鍵移動、空白鍵放冰山、X 標水、Backspace 擦掉。</p>`,
+  },
+  {
     key: 'soon',
     name: '即將推出',
-    html: `<p>大廳灰色的遊戲正在準備中：海戰棋、燈謎、數黑、LITS、摩天樓、不等式、華容道、圖片拼圖。</p>`,
+    html: `<p>大廳灰色的遊戲正在準備中：燈謎、數黑、LITS、摩天樓、不等式、華容道、圖片拼圖。</p>`,
   },
 ];
 
