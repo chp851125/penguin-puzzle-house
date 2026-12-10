@@ -777,3 +777,11 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 .fu-sign.bad { stroke: var(--danger); stroke-width: 4; }
 .futoshiki .kk-pad { grid-template-columns: repeat(var(--n), 1fr); }
 @media (min-width: 900px) { .futoshiki .kk-pad { grid-template-columns: repeat(3, 1fr); } }
+
+/* 窄螢幕：遊戲頁上方列放不下時，標題折成兩行，不讓計時器超出畫面 */
+@media (max-width: 480px) {
+  .nono .topbar { gap: 6px; }
+  .nono .topbar .back { padding: 6px 10px; }
+  .nono .topbar .game-title { flex: 0 1 auto; min-width: 0; white-space: normal; word-break: keep-all; text-wrap: balance; text-align: center; font-size: 15px; line-height: 1.25; padding: 3px 10px; }
+  .nono .topbar .timer { font-size: 16px; padding: 3px 10px; }
+}

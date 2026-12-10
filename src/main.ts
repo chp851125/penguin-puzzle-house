@@ -141,7 +141,7 @@ function render(st: St, resume = false): void {
         diff: d,
         level: n,
         resume: resume ? getNonoSaved(size) : null,
-        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < LEVELS ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
@@ -156,7 +156,7 @@ function render(st: St, resume = false): void {
         diff: d,
         level: n,
         resume: resume ? getStarSaved(size) : null,
-        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < STAR[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
@@ -170,7 +170,7 @@ function render(st: St, resume = false): void {
         diff: d,
         level: n,
         resume: resume ? getBattleSaved(size) : null,
-        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < BATTLE[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
@@ -184,7 +184,7 @@ function render(st: St, resume = false): void {
         diff: d,
         level: n,
         resume: resume ? getFutoSaved(size) : null,
-        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < FUTO[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
@@ -198,7 +198,7 @@ function render(st: St, resume = false): void {
         diff: d,
         level: n,
         resume: resume ? getTentSaved(size) : null,
-        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < TENTS[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
@@ -211,7 +211,7 @@ function render(st: St, resume = false): void {
         diff: d,
         level: n,
         resume: resume ? getSlideSaved() : null,
-        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < LEVELS ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
@@ -223,7 +223,7 @@ function render(st: St, resume = false): void {
         diff: d,
         level: n,
         resume: resume ? getIceSaved() : null,
-        title: `${name}・第 ${n} 關`,
+        title: `${name}・第 ${n} 關`,
         onBack: () => history.back(),
         onNext: n < ICESLIDE[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
@@ -235,7 +235,7 @@ function render(st: St, resume = false): void {
         diff: d,
         level: n,
         resume: resume ? getSokoSaved() : null,
-        title: `${name}・第 ${n} 關`,
+        title: `${name}・第 ${n} 關`,
         onBack: () => history.back(),
         onNext: n < SOKOBAN[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
@@ -249,7 +249,7 @@ function render(st: St, resume = false): void {
         diff: d,
         level: n,
         resume: resume ? getKakuroSaved(size) : null,
-        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < KAKURO[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
@@ -263,7 +263,7 @@ function render(st: St, resume = false): void {
         diff: d,
         level: n,
         resume: resume ? getHashiSaved() : null,
-        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < LEVELS ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
@@ -276,7 +276,7 @@ function render(st: St, resume = false): void {
         diff: d,
         level: n,
         resume: resume ? getSlitherSaved(size) : null,
-        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < LEVELS ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
@@ -288,7 +288,7 @@ function render(st: St, resume = false): void {
       diff: d,
       level: n,
       resume: resume ? getSaved() : null,
-      title: `${name}・第 ${n} 關`,
+      title: `${name}・第 ${n} 關`,
       onBack: () => history.back(),
       onNext: n < LEVELS ? () => nav.toGame(g, d, n + 1, false, true) : null,
     });
