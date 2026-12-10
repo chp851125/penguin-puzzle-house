@@ -31,7 +31,7 @@ export interface SokoSaved {
 }
 
 export type GameId = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski' | 'kenken' | 'jigsaw' | 'nurikabe' | 'lits';
-const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle', 'kakuro', 'sokoban', 'iceslide', 'slide', 'tents', 'battleships', 'futoshiki', 'skyscrapers', 'akari', 'klotski', 'kenken', 'jigsaw', 'nurikabe', 'lits'];
+export const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle', 'kakuro', 'sokoban', 'iceslide', 'slide', 'tents', 'battleships', 'futoshiki', 'skyscrapers', 'akari', 'klotski', 'kenken', 'jigsaw', 'nurikabe', 'lits'];
 
 interface GameData {
   clears: Record<string, number>; // "難度-關卡" → 最佳秒數
@@ -151,11 +151,20 @@ export function getBest(g: GameId, d: string, n: number): number | undefined {
   return typeof t === 'number' ? t : undefined;
 }
 
+let clearHooks: { before: () => void; after: () => void } | null = null;
+/** 過關記錄前後各通知一次（成就用：比對前後差異） */
+export const onClear = (before: () => void, after: () => void): void => { clearHooks = { before, after }; };
+
 export function recordClear(g: GameId, d: string, n: number, secs: number): void {
+  clearHooks?.before();
   const old = getBest(g, d, n);
   if (old === undefined || secs < old) data.games[g].clears[k(d, n)] = secs;
   persist();
+  clearHooks?.after();
 }
+
+/** 某遊戲全部的通關紀錄（"難度-關卡" → 最佳秒數），唯讀使用 */
+export const getClears = (g: GameId): Readonly<Record<string, number>> => data.games[g].clears;
 
 export const getSaved = (): Saved | null => validSaved(data.games.sudoku.saved);
 export const getNonoSaved = (size: number): NonoSaved | null => validCellsSaved(data.games.nonogram.saved, size * size);
@@ -203,8 +212,8 @@ export const getIceSaved = (): SokoSaved | null => validSokoSaved(data.games.ice
 /** 滑動拼圖：存空格每一步的方向，格式同推冰塊 */
 export const getSlideSaved = (): SokoSaved | null => validSokoSaved(data.games.slide.saved);
 
-/** 圖片拼圖：每片存「100 ＋ 所屬的塊（已固定在框裡的記 36）」 */
-export const getJigsawSaved = (): SokoSaved | null => validSokoSaved(data.games.jigsaw.saved, 136);
+/** 圖片拼圖：每片存「1000 ＋ 所屬的塊（已固定在框裡的記 999）」 */
+export const getJigsawSaved = (): SokoSaved | null => validSokoSaved(data.games.jigsaw.saved, 1999);
 
 /** 華容道：每一步存「方塊格號 × 4 ＋ 方向」，4×5 盤面最大 79 */
 export const getKlotskiSaved = (): SokoSaved | null => validSokoSaved(data.games.klotski.saved, 79);

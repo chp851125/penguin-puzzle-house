@@ -1,7 +1,7 @@
 // 圖片拼圖題庫產生器：node scripts/gen-jigsaw.ts
 // 輸出 src/data/jigsaw-{easy,medium,hard,expert}.json（每檔 50 題，字串＝「圖片種子|盤面」）。
-// 盤面是 36 進位的拼片編號排列，遊戲裡當作拼片散放在框外的順序。
-// 難度＝片數：簡單 3×3、中等 4×4、困難 5×5、專家 6×6。
+// 盤面是拼片編號排列（每片 2 位 36 進位），遊戲裡當作拼片散放在框外的順序；所有拼片一開始都在框外。
+// 難度＝片數：簡單 5×5（25 片）、中等 6×6（36 片）、困難 8×8（64 片）、專家 10×10（100 片）。
 import { writeFileSync } from "node:fs";
 
 function mulberry32(seed: number): () => number {
@@ -16,7 +16,7 @@ function mulberry32(seed: number): () => number {
 }
 
 const LEVELS = 50;
-const SIZES = { easy: 3, medium: 4, hard: 5, expert: 6 };
+const SIZES = { easy: 5, medium: 6, hard: 8, expert: 10 };
 
 function shuffle(a: number[], rnd: () => number): number[] {
   for (let i = a.length - 1; i > 0; i--) {
@@ -31,14 +31,8 @@ Object.entries(SIZES).forEach(([name, n], di) => {
   const N = n * n;
   const out: string[] = [];
   for (let lv = 0; lv < LEVELS; lv++) {
-    const fixed = Math.round(n * (1 - lv / (LEVELS - 1)));
-    const loose = shuffle(Array.from({ length: N }, (_, i) => i), rnd).slice(fixed).sort((a, b) => a - b);
-    let mix: number[];
-    do mix = shuffle(loose.slice(), rnd);
-    while (mix.some((p, i) => p === loose[i])); // 打亂的片一定都不在原位
-    const board = Array.from({ length: N }, (_, i) => i);
-    loose.forEach((pos, i) => { board[pos] = mix[i]; });
-    out.push(`${(di + 1) * 1000 + lv}|${board.map((p) => p.toString(36)).join("")}`);
+    const board = shuffle(Array.from({ length: N }, (_, i) => i), rnd);
+    out.push(`${(di + 1) * 1000 + lv}|${board.map((p) => p.toString(36).padStart(2, "0")).join("")}`);
   }
   writeFileSync(new URL(`../src/data/jigsaw-${name}.json`, import.meta.url), JSON.stringify(out) + "\n");
   console.log(name, out.length);

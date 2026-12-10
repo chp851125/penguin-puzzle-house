@@ -7,8 +7,10 @@ export type Kind =
   | 'chef' | 'scarf' | 'reader' | 'sleepy' | 'flag' | 'cocoa'
   | 'beanie' | 'bow' | 'crown' | 'shades' | 'phones' | 'party'
   | 'flower' | 'straw' | 'wizard' | 'catears' | 'bowtie' | 'sprout'
+  | 'grad' | 'bulb' | 'clip' | 'detective' | 'cube' | 'hardhat'
   | 'plain' | 'sheriff' | 'friend';
-type Eyes = 'open' | 'closed' | 'happy' | 'wow' | 'wink' | 'sad' | 'angry' | 'cry' | 'love' | 'dizzy';
+type Eyes = 'open' | 'closed' | 'happy' | 'wow' | 'wink' | 'sad' | 'angry' | 'cry' | 'love' | 'dizzy'
+  | 'star' | 'smug' | 'giggle' | 'think' | 'shy';
 interface Col { name: string; b: string; d: string }
 
 // 身體顏色（b 身體、d 翅膀）
@@ -31,8 +33,12 @@ export const HERO_COLORS = [0, 9];
 // 動作（含表情）：一般企鵝與警長共用；salute／magnifier／whistle 只有警長有；side＝側面站姿
 export type Pose =
   | 'stand' | 'wave' | 'cheer' | 'wow' | 'wink' | 'sad' | 'angry' | 'cry' | 'love' | 'dizzy' | 'sleep' | 'jump' | 'dance'
+  | 'think' | 'idea' | 'proud' | 'giggle' | 'shy' | 'star' | 'cube' | 'book' | 'puzzle' | 'pencil'
   | 'salute' | 'magnifier' | 'whistle' | 'side';
-export const GENERIC_POSES: Pose[] = ['wave', 'cheer', 'wow', 'wink', 'sad', 'angry', 'cry', 'love', 'dizzy', 'sleep', 'jump', 'dance'];
+export const GENERIC_POSES: Pose[] = ['wave', 'cheer', 'wow', 'wink', 'sad', 'angry', 'cry', 'love', 'dizzy', 'sleep', 'jump', 'dance',
+  'think', 'idea', 'proud', 'giggle', 'shy', 'star', 'cube', 'book', 'puzzle', 'pencil'];
+/** 益智動作（拿魔術方塊、書、拼圖、鉛筆、想點子），出現機率加重 */
+export const PUZZLE_POSES: Pose[] = ['think', 'idea', 'cube', 'book', 'puzzle', 'pencil'];
 export const SHERIFF_POSES: Pose[] = [...GENERIC_POSES, 'salute', 'magnifier', 'whistle'];
 
 // 手臂（翅膀）。「上舉」的手畫在身體前面，才不會被身體擋住
@@ -55,8 +61,35 @@ const RAGE = `<path d="M64 3q5 0 5 5M76 3q-5 0-5 5M64 15q5 0 5-5M76 15q-5 0-5-5"
 const ZZZ = `<path d="M64 12h8l-8 8h8M75 -1h6l-6 6h6" fill="none" ${THIN}/>`;
 const NOTE = `<path d="M75 20V4l8-3v15" fill="none" ${THIN}/><ellipse cx="71.5" cy="21" rx="4" ry="3" fill="#4a3a2e" stroke="none"/><ellipse cx="79.5" cy="17" rx="4" ry="3" fill="#4a3a2e" stroke="none"/>`;
 const AIR = `<path d="M24 90v7M40 92v7M56 90v7" fill="none" ${THIN}/>`;
+const QUESTION = `<path d="M70 2q0-7 7-7t7 7q0 5-7 7v4M77 18v.5" fill="none" stroke="#4a3a2e" stroke-width="3" stroke-linecap="round"/><path d="M84 18q0-4 4-4t4 4q0 3-4 4v2M88 28v.5" fill="none" ${THIN}/>`;
+const IDEA = `<g transform="translate(68 -2)"><path d="M-13-6l-5-3M13-6l5-3M0-20v-6M-10-15l-4-4M10-15l4-4" fill="none" stroke="#f2b33c" stroke-width="2.5"/>
+  <path d="M0-14c8 0 11 6 11 10c0 5-4 7-5 11h-12c-1-4-5-6-5-11c0-4 3-10 11-10Z" fill="#ffe27a" stroke-width="2.5"/>
+  <rect x="-5.5" y="7" width="11" height="5" rx="2" fill="#cfeaf5" stroke-width="2"/><path d="M-3-3l3 3l3-3" fill="none" stroke-width="1.8"/></g>`;
+const SPARKLE = `<path d="M76 6l2 5l5 2l-5 2l-2 5l-2-5l-5-2l5-2Z" fill="#ffe9a8" ${THIN}/><path d="M4 26l1.5 3.5l3.5 1.5l-3.5 1.5l-1.5 3.5l-1.5-3.5l-3.5-1.5l3.5-1.5Z" fill="#ffe9a8" stroke-width="1.6"/>`;
+const SHY_LINES = `<path d="M17 44l3-4M21 45l3-4M55 45l3-4M59 44l3-4" fill="none" stroke="#e8787f" stroke-width="1.6"/><path d="M74 16C68 12 68 6 72 6c2 0 2 1 2 2c0-1 1-2 3-2c4 0 4 6-3 10Z" fill="#ff9aa8" stroke-width="1.6"/>`;
+const HEHE = `<path d="M70 14q4-6 8 0M74 4q4-6 8 0" fill="none" ${THIN}/>`;
+// 思考：右手（翅膀）托著下巴
+const FR_CHIN = 'M69 45q8 11-2 17q-8 4-18-1q-3-5 2-7q9 2 18-9Z';
 
-interface PoseDef { l: string; r: string; lf?: boolean; rf?: boolean; eye?: Eyes; extra: string; air?: boolean }
+// 手上拿的益智小物（短翅膀＋小手扶著，畫在身體前面）
+const stubLc = (c: string, hx: number, hy: number) =>
+  `<path d="M10 50q-5 8 0 15q4 3 9 0q-1-7-3-14Z" fill="${c}"/><ellipse cx="${hx}" cy="${hy}" rx="5" ry="4.2" fill="${c}"/>`;
+const stubRc = (c: string, hx: number, hy: number) =>
+  `<path d="M70 50q5 8 0 15q-4 3-9 0q1-7 3-14Z" fill="${c}"/><ellipse cx="${hx}" cy="${hy}" rx="5" ry="4.2" fill="${c}"/>`;
+/** 魔術方塊（等角，三面九宮格） */
+export const RUBIK = `<path d="M26 61l14-7l14 7l-14 7Z" fill="#ffd45c"/><path d="M26 61l14 7v16l-14-7Z" fill="#f08a7a"/><path d="M40 68l14-7v16l-14 7Z" fill="#8ccff0"/>
+  <path d="M30.7 63.3l14-7M35.3 65.7l14-7M30.7 58.7l14 7M35.3 56.3l14 7M30.7 63.3v16M35.3 65.7v16M26 66.3l14 7M26 71.7l14 7M44.7 65.7v16M49.3 63.3v16M40 73.3l14-7M40 78.7l14-7" fill="none" stroke-width="1.4"/>`;
+const PROPS: Partial<Record<Pose, (c: string) => string>> = {
+  cube: (c) => `<g transform="translate(0 -2)">${RUBIK}</g>${stubLc(c, 26, 70)}${stubRc(c, 54, 68)}`,
+  book: (c) => `<path d="M18 64l22 4 22-4v18l-22 4-22-4Z" fill="#cfeedd"/><path d="M40 68v18" fill="none" ${THIN}/>
+    <path d="M26 71l10 2M26 76l10 2M44 73l10-2M44 78l10-2" fill="none" stroke-width="1.5"/>${stubLc(c, 19, 70)}${stubRc(c, 61, 70)}`,
+  puzzle: (c) => `<path d="M27 60h8c-3-7 13-7 10 0h8v8c7-3 7 13 0 10v8H27v-8c-7 3-7-13 0-10Z" fill="#ffc2c7"/>${stubLc(c, 26, 72)}${stubRc(c, 54, 72)}`,
+  pencil: (c) => `<g transform="rotate(32 62 62)"><rect x="57" y="40" width="11" height="32" rx="2" fill="#ffd45c"/><path d="M60.7 40v32M64.3 40v32" fill="none" stroke-width="1.2"/>
+    <path d="M57 72l5.5 11l5.5-11Z" fill="#ffd9c2"/><path d="M61 80l1.5 3l1.5-3Z" fill="#4a3a2e"/><rect x="57" y="33" width="11" height="8" rx="2.5" fill="#ffc2c7"/></g>
+    <path d="M16 66l20-3l3 18l-20 3Z" fill="#fffdf7"/><path d="M20 70l12-2M21 75l12-2" fill="none" stroke-width="1.4"/>${stubLc(c, 20, 72)}${stubRc(c, 58, 62)}`,
+};
+
+interface PoseDef { l: string; r: string; lf?: boolean; rf?: boolean; eye?: Eyes; extra: string; air?: boolean; prop?: boolean }
 const POSES: Partial<Record<Pose, PoseDef>> = {
   stand: { l: FL_DOWN, r: FR_DOWN, extra: '' },
   wave: { l: FL_DOWN, r: FR_UP, rf: true, extra: WAVE_LINES },
@@ -71,6 +104,16 @@ const POSES: Partial<Record<Pose, PoseDef>> = {
   sleep: { l: FL_DOWN, r: FR_DOWN, eye: 'closed', extra: ZZZ },
   jump: { l: FL_UP, r: FR_UP, lf: true, rf: true, eye: 'happy', extra: AIR, air: true },
   dance: { l: FL_UP, r: FR_DOWN, lf: true, eye: 'happy', extra: NOTE },
+  think: { l: FL_DOWN, r: FR_CHIN, rf: true, eye: 'think', extra: QUESTION },
+  idea: { l: FL_DOWN, r: FR_UP, rf: true, eye: 'star', extra: IDEA },
+  proud: { l: FL_OUT, r: FR_OUT, eye: 'smug', extra: SPARKLE },
+  giggle: { l: FL_DOWN, r: FR_DOWN, eye: 'giggle', extra: HEHE },
+  shy: { l: FL_DOWN, r: FR_DOWN, eye: 'shy', extra: SHY_LINES },
+  star: { l: FL_UP, r: FR_UP, lf: true, rf: true, eye: 'star', extra: STARS },
+  cube: { l: '', r: '', eye: 'happy', extra: SPARKLE, prop: true },
+  book: { l: '', r: '', eye: 'open', extra: '', prop: true },
+  puzzle: { l: '', r: '', eye: 'star', extra: SPARKLE, prop: true },
+  pencil: { l: '', r: '', eye: 'think', extra: '', prop: true },
 };
 
 const feetSvg = (fill: string, a: number, b: number, up: boolean): string =>
@@ -84,8 +127,13 @@ const body = (c: Col) => `<path d="${BODY_PATH}" fill="${c.b}"/>
 
 /** 一對眼睛。h＝閉眼弧線的半寬 */
 const eyeSet = (kind: Eyes, lx: number, rx: number, y: number, h: number): string => {
-  const dot = (x: number, r: number) =>
-    `<circle cx="${x}" cy="${y}" r="${r}" fill="#4a3a2e" stroke="none"/><circle cx="${x + 1.2}" cy="${y - 1.2}" r="${(r * 0.32).toFixed(1)}" fill="#fff" stroke="none"/>`;
+  // 圓圓的大眼睛＋兩個高光（大的在右上、小的在左下），看起來亮晶晶
+  const dot = (x: number, r: number, dy = 0) =>
+    `<circle cx="${x}" cy="${y + dy}" r="${r}" fill="#4a3a2e" stroke="none"/><circle cx="${(x + r * 0.36).toFixed(1)}" cy="${(y + dy - r * 0.38).toFixed(1)}" r="${(r * 0.4).toFixed(1)}" fill="#fff" stroke="none"/><circle cx="${(x - r * 0.38).toFixed(1)}" cy="${(y + dy + r * 0.36).toFixed(1)}" r="${(r * 0.17).toFixed(1)}" fill="#fff" stroke="none"/>`;
+  const star = (x: number) => `<path d="M${x} ${y - 6}l1.9 4l4.3.6l-3.1 3l.8 4.3l-3.9-2.1l-3.9 2.1l.8-4.3l-3.1-3l4.3-.6Z" fill="#ffd45c" stroke="#4a3a2e" stroke-width="1.6"/>`;
+  const smug = (x: number) => `<path d="M${x - 4.4} ${y - 0.5}a4.4 4.4 0 0 0 8.8 0Z" fill="#4a3a2e" stroke="none"/><path d="M${x - 5.4} ${y - 0.8}h10.8" fill="none" ${THIN}/>`;
+  const gig = (x: number, d: number) => `<path d="M${x - 3 * d} ${y - 3.6}l${6 * d} 3.6l${-6 * d} 3.6" fill="none" ${THIN}/>`;
+  const blink = (h: string) => `<g class="pg-eye">${h}</g>`;
   const closed = (x: number) => `<path d="M${x - h} ${y}q${h} ${h * 0.75} ${2 * h} 0" fill="none" ${THIN}/>`;
   const happy = (x: number) => `<path d="M${x - h} ${y + 2}q${h} ${-h * 1.5} ${2 * h} 0" fill="none" ${THIN}/>`;
   const heart = (x: number) => `<path d="M${x} ${y + 5}C${x - 10} ${y - 1} ${x - 4} ${y - 8} ${x} ${y - 3}C${x + 4} ${y - 8} ${x + 10} ${y - 1} ${x} ${y + 5}Z" fill="#ff6f91" stroke="none"/>`;
@@ -97,16 +145,21 @@ const eyeSet = (kind: Eyes, lx: number, rx: number, y: number, h: number): strin
   if (kind === 'closed') return closed(lx) + closed(rx);
   if (kind === 'happy') return happy(lx) + happy(rx);
   if (kind === 'wow') return dot(lx, 4.6) + dot(rx, 4.6);
-  if (kind === 'wink') return dot(lx, 3.4) + closed(rx);
+  if (kind === 'wink') return dot(lx, 4) + closed(rx);
   if (kind === 'sad') return dot(lx, 3.4) + dot(rx, 3.4) + brows(true);
   if (kind === 'angry') return dot(lx, 3.2) + dot(rx, 3.2) + brows(false);
   if (kind === 'cry') return tears + dot(lx, 3.4) + dot(rx, 3.4) + brows(true);
   if (kind === 'love') return heart(lx) + heart(rx);
   if (kind === 'dizzy') return cross(lx) + cross(rx);
-  return dot(lx, 3.4) + dot(rx, 3.4);
+  if (kind === 'star') return star(lx) + star(rx);
+  if (kind === 'smug') return smug(lx) + smug(rx);
+  if (kind === 'giggle') return gig(lx, 1) + gig(rx, -1);
+  if (kind === 'shy') return happy(lx) + happy(rx);
+  if (kind === 'think') return blink(dot(lx + 1.2, 4, -1.6) + dot(rx + 1.2, 4, -1.6));
+  return blink(dot(lx, 4.3) + dot(rx, 4.3));
 };
 
-const OPEN_MOUTH: Eyes[] = ['happy', 'wow', 'cry', 'love'];
+const OPEN_MOUTH: Eyes[] = ['happy', 'wow', 'cry', 'love', 'star', 'giggle'];
 const BLUSH = '#ffc2c7';
 
 const face = (kind: Eyes, blush: boolean) => {
@@ -115,7 +168,7 @@ const face = (kind: Eyes, blush: boolean) => {
     ? `<path d="M35 ${y + 6}q5-3 10 0q-1 9-5 9t-5-9Z" fill="#ffb84d" stroke-width="2"/><ellipse cx="40" cy="${y + 12}" rx="2.4" ry="2" fill="#e8787f" stroke="none"/>`
     : `<path d="M35 ${y + 6}q5-3 10 0q-5 8-10 0Z" fill="#ffb84d" stroke-width="2"/>`;
   return `${eyeSet(kind, 30, 50, y, 4)}
-    ${blush ? `<ellipse cx="22" cy="${y + 8}" rx="5" ry="3.4" fill="${BLUSH}" stroke="none"/><ellipse cx="58" cy="${y + 8}" rx="5" ry="3.4" fill="${BLUSH}" stroke="none"/>` : ''}
+    ${blush || kind === 'shy' ? `<ellipse cx="22" cy="${y + 8}" rx="5.4" ry="3.6" fill="${BLUSH}" stroke="none"/><ellipse cx="58" cy="${y + 8}" rx="5.4" ry="3.6" fill="${BLUSH}" stroke="none"/>` : ''}
     ${beak}`;
 };
 
@@ -125,10 +178,10 @@ const arm = (d: string, fill: string) => (d ? `<path d="${d}" fill="${fill}"/>` 
 const penguin = (c: Col, p: Parts, pose: Pose, blush: boolean): string => {
   const a = (p.lock ? POSES.stand : POSES[pose] ?? POSES.stand)!;
   const eye = p.lock ? p.eye ?? 'open' : a.eye ?? p.eye ?? 'open';
-  const noArms = !!p.hold;
+  const noArms = !!p.hold || !!a.prop;
   const back = noArms ? '' : (a.lf ? '' : arm(a.l, c.d)) + (a.rf ? '' : arm(a.r, c.d));
   const front = noArms ? '' : (a.lf ? arm(a.l, c.d) : '') + (a.rf ? arm(a.r, c.d) : '');
-  const extra = p.hold || p.lock ? '' : a.extra;
+  const extra = p.hold || p.lock ? '' : a.extra + (a.prop ? PROPS[pose]!(c.d) : '');
   const up = !p.hold && !p.lock && !!a.air;
   return `<svg viewBox="-8 -12 96 108" overflow="visible" aria-hidden="true"><g ${LINE}>${feetSvg('#ffb84d', 29, 51, up)}${back}${body(c)}${face(eye, blush)}${front}${p.front}${p.hold ?? ''}${extra}</g></svg>`;
 };
@@ -137,11 +190,11 @@ const penguin = (c: Col, p: Parts, pose: Pose, blush: boolean): string => {
 interface SideOpts { b: string; d: string; belly: string; beak: string; feet: string; front: string; blush: boolean; extra?: string }
 const sideSvg = (o: SideOpts): string => `<svg viewBox="-8 -12 96 108" overflow="visible" aria-hidden="true"><g ${LINE}>
   <path d="M14 62q-14 2-12 14q11 1 19-8Z" fill="${o.d}"/>
-  <ellipse cx="33" cy="83" rx="10" ry="5" fill="${o.feet}"/><ellipse cx="53" cy="83" rx="10" ry="5" fill="${o.feet}"/>
+  <ellipse class="ft ft1" cx="33" cy="83" rx="10" ry="5" fill="${o.feet}"/><ellipse class="ft ft2" cx="53" cy="83" rx="10" ry="5" fill="${o.feet}"/>
   <path d="${BODY_PATH}" fill="${o.b}"/>
   <ellipse cx="53" cy="60" rx="17" ry="20" fill="${o.belly}" stroke-width="2"/>
-  <path d="M30 47q-11 11-4 27q13-2 14-18Z" fill="${o.d}"/>
-  <circle cx="55" cy="34" r="3.6" fill="#4a3a2e" stroke="none"/><circle cx="56.3" cy="32.8" r="1.2" fill="#fff" stroke="none"/>
+  <path class="flp" d="M30 47q-11 11-4 27q13-2 14-18Z" fill="${o.d}"/>
+  <g class="pg-eye"><circle cx="55" cy="34" r="4.4" fill="#4a3a2e" stroke="none"/><circle cx="56.7" cy="32.3" r="1.7" fill="#fff" stroke="none"/><circle cx="53.4" cy="35.7" r=".8" fill="#fff" stroke="none"/></g>
   ${o.blush ? `<ellipse cx="49" cy="44" rx="4.5" ry="3.2" fill="${BLUSH}" stroke="none"/>` : ''}
   <path d="M62 37q15 0 17 8q-9 5-17 3Z" fill="${o.beak}" stroke-width="2.5"/>
   ${o.extra ?? ''}${o.front}</g></svg>`;
@@ -320,6 +373,64 @@ const BUILDERS: Record<SupportKind, { name: string; side?: boolean; make: (c: Co
        <circle cx="40" cy="63" r="4" fill="#fffdf7" stroke-width="2"/>`,
     }),
   },
+  grad: {
+    name: '學士帽企鵝',
+    side: true,
+    make: () => ({
+      front: `<path d="M25 14v9q15 6 30 0v-9" fill="#6d7fa3"/>
+       <path d="M40 0L73 10L40 20L7 10Z" fill="#7d8fb3"/>
+       <circle cx="40" cy="10" r="2.6" fill="#ffd45c" stroke-width="1.5"/>
+       <path d="M40 10L66 14v13" fill="none" stroke="#4a3a2e" stroke-width="4.5"/><path d="M40 10L66 14v13" fill="none" stroke="#ffd45c" stroke-width="2"/>
+       <path d="M62 27h8l-1 8h-6Z" fill="#ffd45c" stroke-width="2"/>`,
+    }),
+  },
+  bulb: {
+    name: '靈感企鵝',
+    side: true,
+    make: () => ({
+      eye: 'star',
+      front: `<path d="M40 14l-4-3l8-3l-8-3l8-3l-4-2" fill="none" stroke-width="2.5"/>
+       <path d="M40-22c8 0 11 6 11 10c0 5-4 7-5 11h-12c-1-4-5-6-5-11c0-4 3-10 11-10Z" fill="#ffe27a" stroke-width="2.5"/>
+       <rect x="34.5" y="-1" width="11" height="5" rx="2" fill="#cfeaf5" stroke-width="2"/>
+       <path d="M27-14l-5-3M53-14l5-3M40-28v-5" fill="none" stroke="#f2b33c" stroke-width="2.5"/>`,
+    }),
+  },
+  clip: {
+    name: '拼圖髮夾企鵝',
+    side: true,
+    make: (_c, i) => ({
+      eye: 'happy',
+      front: `<g transform="translate(55 13) rotate(18)"><path d="M-10-8h5c-2-5 8-5 6 0h5v5c5-2 5 8 0 6v5h-16Z" fill="${accent(i)}"/></g>`,
+    }),
+  },
+  detective: {
+    name: '偵探企鵝',
+    make: (c) => ({
+      front: `<path d="M18 22Q18 -1 40 -1Q62 -1 62 22Z" fill="#e9cfa3"/>
+       <path d="M26 2v19M34 -1v22M46 -1v22M54 2v19M18 9h44M19 16h42" fill="none" stroke="#c58a45" stroke-width="1.6"/>
+       <path d="M12 23q28-8 56 0q-4 4-28 3q-24 1-28-3Z" fill="#e0bf8a"/>
+       <path d="M40 -1q-3-6 3-8" fill="none" stroke-width="2.5"/>`,
+      hold: `<path d="${FL_DOWN}" fill="${c.d}"/><path d="M72 61l-6 6" fill="none" stroke-width="4"/><circle cx="76" cy="54" r="9" fill="#cfeaf5" fill-opacity=".75"/><path d="M71 50q2-3 6-2" fill="none" stroke="#fff" stroke-width="2"/>
+       <path d="M69 48q9 7 0 17q-5 1-7-3q3-6 0-12Z" fill="${c.d}"/>`,
+    }),
+  },
+  cube: {
+    name: '魔術方塊企鵝',
+    make: (c) => ({
+      eye: 'happy',
+      front: '',
+      hold: `<g transform="translate(0 -2)">${RUBIK}</g>${stubL(c, 26, 70)}${stubR(c, 54, 68)}`,
+    }),
+  },
+  hardhat: {
+    name: '工地帽企鵝',
+    side: true,
+    make: () => ({
+      front: `<path d="M18 22Q18 0 40 0Q62 0 62 22Z" fill="#ffd45c"/>
+       <path d="M40 0v22M30 3v19M50 3v19" fill="none" stroke-width="2"/>
+       <path d="M12 23q28-7 56 0v4q-28-6-56 0Z" fill="#f4b84a"/>`,
+    }),
+  },
   sprout: {
     name: '發芽企鵝',
     side: true,
@@ -333,7 +444,9 @@ const BUILDERS: Record<SupportKind, { name: string; side?: boolean; make: (c: Co
 export const SUPPORT_KINDS = (Object.keys(BUILDERS) as SupportKind[]).filter((k) => k !== 'plain');
 
 // 警長臉型的配件款（帽類與臉部以外的配件）
-export const FRIEND_KINDS: SupportKind[] = ['chef', 'scarf', 'beanie', 'bow', 'crown', 'shades', 'phones', 'party', 'flower', 'straw', 'wizard', 'catears', 'bowtie', 'sprout'];
+export const FRIEND_KINDS: SupportKind[] = ['chef', 'scarf', 'beanie', 'bow', 'crown', 'shades', 'phones', 'party', 'flower', 'straw', 'wizard', 'catears', 'bowtie', 'sprout', 'grad', 'bulb', 'clip', 'detective', 'hardhat'];
+/** 益智主題的配件（學士帽、燈泡、拼圖髮夾、偵探帽、魔術方塊、讀書），挑企鵝時優先 */
+export const PUZZLE_KINDS: SupportKind[] = ['grad', 'bulb', 'clip', 'detective', 'cube', 'reader'];
 
 const SHERIFF_HAT = `<path d="M26 20C26 4 36 0 43 1c8 1 14 8 14 19Z" fill="#c58a45"/>
     <path d="M13 22q5-8 14-6h26q9-2 14 6q-14 7-27 5q-14 2-27-5Z" fill="#c58a45"/>
@@ -364,6 +477,7 @@ export function sheriffSvg(c: string, pose: Pose = 'stand', o: SheriffOpts = {})
     before = `<path d="M46 52h10q4 0 4 4t-4 4h-10Z" fill="#c9ced6" stroke-width="2.5"/><circle cx="52" cy="56" r="1.5" fill="#4a3a2e" stroke="none"/>`;
     after = `<path d="M69 48q4 6-4 10l-6 1q-1-3 2-5q3-1 4-6Z" fill="${c}"/>`;
   }
+  if (d.prop) after += PROPS[pose]!(c);
   const up = !!d.air;
   const back = (d.lf ? '' : arm(d.l, c)) + (rFront || !fr ? '' : arm(fr, c));
   const frontArms = (d.lf ? arm(d.l, c) : '') + (rFront ? arm(fr, c) : '');
@@ -374,7 +488,7 @@ export function sheriffSvg(c: string, pose: Pose = 'stand', o: SheriffOpts = {})
     <ellipse cx="40" cy="64" rx="19" ry="17" fill="#f4f9fc" stroke-width="2"/>
     <ellipse cx="27" cy="44" rx="12" ry="13" fill="#f4f9fc" stroke="none"/><ellipse cx="53" cy="44" rx="12" ry="13" fill="#f4f9fc" stroke="none"/>
     ${eyeSet(eye, 27, 53, 40, 5)}
-    ${blush ? `<ellipse cx="21" cy="50" rx="4.5" ry="3" fill="${BLUSH}" stroke="none"/><ellipse cx="59" cy="50" rx="4.5" ry="3" fill="${BLUSH}" stroke="none"/>` : ''}
+    ${blush || eye === 'shy' ? `<ellipse cx="21" cy="50" rx="5" ry="3.3" fill="${BLUSH}" stroke="none"/><ellipse cx="59" cy="50" rx="5" ry="3.3" fill="${BLUSH}" stroke="none"/>` : ''}
     <ellipse cx="40" cy="49" rx="7.5" ry="${OPEN_MOUTH.includes(eye) ? 6.5 : 5.5}" fill="#f6ee8a" stroke-width="2"/>
     ${star ? SHERIFF_STAR : ''}
     ${hat ? SHERIFF_HAT : ''}
@@ -424,6 +538,7 @@ export const canSide = (id: PenguinId): boolean => {
 };
 /** 依角色挑一個隨機動作（含表情） */
 export const randomPoseFor = (id: PenguinId): Pose => {
+  if (Math.random() < 0.35) return PUZZLE_POSES[Math.floor(Math.random() * PUZZLE_POSES.length)];
   const list = isSheriff(id) ? SHERIFF_POSES : GENERIC_POSES;
   return list[Math.floor(Math.random() * list.length)];
 };

@@ -48,11 +48,11 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
       </div>
       <p class="hint-msg" aria-live="polite"></p>
       <div class="tools">
-        <button class="btn btn-sub" data-act="note" aria-pressed="false">筆記：關</button>
-        <button class="btn btn-sub" data-act="erase">清除</button>
-        <button class="btn btn-sub" data-act="hint">提示</button>
-        <button class="btn btn-danger" data-act="restart">重新開始本關</button>
-        ${opts.onNext ? '<button class="btn btn-sub" data-act="skip">跳到下一關</button>' : ''}
+        <button class="btn btn-sub tb" data-act="note" aria-pressed="false"><i>✎</i><span>筆記</span></button>
+        <button class="btn btn-sub tb" data-act="erase"><i>⌫</i><span>清除</span></button>
+        <button class="btn btn-sub tb" data-act="hint"><i>💡</i><span>提示</span><b class="cnt">3</b></button>
+        <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
+        ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
       </div>
       </div>
       <div class="modal" hidden>
@@ -151,12 +151,12 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
         el.textContent = '';
       }
     });
-    noteBtn.textContent = `筆記：${g.noteMode ? '開' : '關'}`;
+    noteBtn.querySelector('span')!.textContent = g.noteMode ? '筆記開' : '筆記';
     noteBtn.setAttribute('aria-pressed', String(g.noteMode));
     noteBtn.classList.toggle('on', g.noteMode);
     winEl.hidden = !g.won;
     winTime.textContent = `用時 ${fmtTime(secs)}`;
-    hintBtn.textContent = `提示 ×${g.hints}`;
+    hintBtn.querySelector('.cnt')!.textContent = String(g.hints);
     timerEl.textContent = fmtTime(secs);
     if (g.won && !finished) {
       finished = true;

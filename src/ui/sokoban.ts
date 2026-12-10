@@ -4,6 +4,7 @@ import { SokoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } 
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { parseLevel, solve, step } from '../game/sokoban';
+import { Pose, poseSvg } from '../art/penguins';
 
 export const SOKOBAN_HINTS = 3;
 
@@ -28,6 +29,14 @@ function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
 }
 
 const ARROWS = ['↑', '→', '↓', '←'];
+/** 推冰塊的主角：戴工地帽的藍色企鵝 */
+const HERO = 'friend-hardhat:0';
+/** 棋盤上的企鵝：用主角畫法縮小放進一格；flip＝朝左；rot＝趴著滑（側面旋轉） */
+const pgSvg = (id: string, pose: Pose, flip: boolean, rot = 0): string => {
+  const inner = poseSvg(id, pose).replace('<svg ', '<svg x="1" y="-8" width="46" height="52" ');
+  return `<ellipse cx="24" cy="44" rx="15" ry="3.5" class="sk-shadow"/><g transform="${flip ? 'translate(48 0) scale(-1 1) ' : ''}${rot ? `translate(0 10) rotate(${rot} 24 30)` : ''}">${inner}</g>`;
+};
+
 
 export function mountSokoban(root: HTMLElement, opts: SokobanOptions): () => void {
   const L = parseLevel(opts.puzzle);
@@ -43,7 +52,7 @@ export function mountSokoban(root: HTMLElement, opts: SokobanOptions): () => voi
   let finished = false;
 
   root.innerHTML = `
-    <main class="game nono sokoban">
+    <main class="game nono sokoban soko">
       <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${opts.title}</h2><span class="timer" aria-label="計時">00:00</span><p class="hint-msg" aria-live="polite"></p></div>
       <div class="ng-wrap"><div class="sl-box"></div></div>
       <div class="side">
@@ -99,13 +108,17 @@ export function mountSokoban(root: HTMLElement, opts: SokobanOptions): () => voi
     const x = px(i), y = py(i);
     if (L.wall[i]) {
       if (!near(i)) continue;
-      svg.append(svgEl('rect', { x: x + 1, y: y + 1, width: U - 2, height: U - 2, rx: 9, class: 'sk-wall' }));
-      svg.append(svgEl('path', { d: `M${x + 6} ${y + 16}q4-10 12-8q5-6 12 0q8-2 12 8q-6 3-12 1q-6 3-12 0q-6 2-12-1Z`, class: 'sk-snow' }));
+      // 冰磚牆：上半、下半錯開的磚縫＋頂上一層雪
+      svg.append(svgEl('rect', { x: x + 1, y: y + 1, width: U - 2, height: U - 2, rx: 8, class: 'sk-wall' }));
+      svg.append(svgEl('path', { d: `M${x + 2} ${y + 24}h${U - 4}M${x + 24} ${y + 4}v20M${x + 12} ${y + 24}v20M${x + 36} ${y + 24}v20`, class: 'sk-brick' }));
+      svg.append(svgEl('path', { d: `M${x + 4} ${y + 11}q4-9 11-7q5-6 11 0q8-2 12 3q6 1 6 5q-6 4-12 1q-6 3-12 0q-6 3-12 0q-4 2-4-2Z`, class: 'sk-snow' }));
     } else {
-      svg.append(svgEl('rect', { x, y, width: U, height: U, class: 'sk-floor' }));
+      // 木頭地板（深淺交錯）；目標＝粉紅虛線框＋雪花
+      svg.append(svgEl('rect', { x, y, width: U, height: U, class: `sk-floor${((i % w) + Math.floor(i / w)) % 2 ? ' alt' : ''}` }));
+      svg.append(svgEl('path', { d: `M${x + 3} ${y + 16}h${U - 6}M${x + 3} ${y + 32}h${U - 6}`, class: 'sk-plank' }));
       if (L.target[i]) {
-        svg.append(svgEl('ellipse', { cx: x + U / 2, cy: y + U / 2 + 1, rx: 16, ry: 14, class: 'sk-hole' }));
-        svg.append(svgEl('path', { d: `M${x + 14} ${y + 24}q6-5 12 0`, class: 'sk-hole-hl' }));
+        svg.append(svgEl('rect', { x: x + 6, y: y + 6, width: U - 12, height: U - 12, rx: 9, class: 'sk-target' }));
+        svg.append(svgEl('path', { d: `M${x + 24} ${y + 15}v18M${x + 16} ${y + 19.5}l16 9M${x + 16} ${y + 28.5}l16-9`, class: 'sk-flake' }));
       }
     }
   }
@@ -117,14 +130,18 @@ export function mountSokoban(root: HTMLElement, opts: SokobanOptions): () => voi
   const boxEls = boxes.map(() => {
     const g = svgEl('g', { class: 'sk-box' });
     g.append(svgEl('rect', { x: 5, y: 5, width: U - 10, height: U - 10, rx: 9, class: 'sk-box-body' }));
-    g.append(svgEl('path', { d: 'M12 15l8-5M12 24l16-10', class: 'sk-box-shine' }));
+    g.append(svgEl('path', { d: 'M11 14l7-4M11 21l11-7', class: 'sk-box-shine' }));
+    // 冰塊的小臉：平常睜眼，進到目標上變笑眼
+    const face = svgEl('g', { class: 'sk-face' });
+    face.innerHTML = `<g class="sk-f-open"><circle cx="19" cy="27" r="2.4"/><circle cx="29" cy="27" r="2.4"/></g><path class="sk-f-happy" d="M16 28q3-4 6 0M26 28q3-4 6 0"/><path class="sk-f-mouth" d="M22 32q2 2 4 0"/><ellipse class="sk-f-blush" cx="15" cy="31" rx="2.6" ry="1.6"/><ellipse class="sk-f-blush" cx="33" cy="31" rx="2.6" ry="1.6"/>`;
+    g.append(face);
     svg.append(g);
     return g;
   });
 
   // 企鵝（正面）
   const pg = svgEl('g', { class: 'sk-pg' });
-  pg.innerHTML = `<ellipse cx="24" cy="44" rx="15" ry="3" class="sk-shadow"/><ellipse cx="12" cy="30" rx="4" ry="9" transform="rotate(14 12 30)" class="sk-pg-body"/><ellipse cx="36" cy="30" rx="4" ry="9" transform="rotate(-14 36 30)" class="sk-pg-body"/><ellipse cx="17" cy="42" rx="5" ry="2.6" class="sk-pg-foot"/><ellipse cx="31" cy="42" rx="5" ry="2.6" class="sk-pg-foot"/><ellipse cx="24" cy="25" rx="13" ry="16" class="sk-pg-body"/><ellipse cx="24" cy="29" rx="8.5" ry="11" class="sk-pg-belly"/><circle cx="19.5" cy="17" r="3.4" class="sk-pg-eye"/><circle cx="28.5" cy="17" r="3.4" class="sk-pg-eye"/><circle cx="20" cy="17.4" r="1.5" class="sk-pg-pupil"/><circle cx="28" cy="17.4" r="1.5" class="sk-pg-pupil"/><path d="M21 21.5h6l-3 4Z" class="sk-pg-beak"/><ellipse cx="16" cy="22" rx="2.2" ry="1.4" class="sk-pg-blush"/><ellipse cx="32" cy="22" rx="2.2" ry="1.4" class="sk-pg-blush"/>`;
+  let face = -1; // 目前企鵝畫的樣子（避免每次重畫）
   svg.append(pg);
   root.querySelector('.sl-box')!.append(svg);
 
@@ -193,6 +210,14 @@ export function mountSokoban(root: HTMLElement, opts: SokobanOptions): () => voi
       boxEls[i].classList.toggle('on', L.target[b]);
     });
     pg.style.transform = `translate(${px(player)}px, ${py(player)}px)`;
+    // 企鵝朝向：左右走用側面（推冰塊時身體前傾），上下走用正面；過關時歡呼
+    const last = moves[moves.length - 1];
+    const push = pushed.length > 0 && pushed[pushed.length - 1] >= 0;
+    const want = isWon() ? 9 : last === 1 || last === 3 ? last * 2 + (push ? 1 : 0) : 0;
+    if (want !== face) {
+      face = want;
+      pg.innerHTML = want === 9 ? pgSvg(HERO, 'cheer', false) : want ? pgSvg(HERO, 'side', last === 3, push ? 10 : 0) : pgSvg(HERO, 'stand', false);
+    }
     stepsEl.textContent = String(moves.length);
     hintBtn.querySelector('.cnt')!.textContent = String(hints);
     timerEl.textContent = fmtTime(secs);
