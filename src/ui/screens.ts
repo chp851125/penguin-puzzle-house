@@ -1,5 +1,4 @@
 // 大廳、玩法介紹、難度、選關
-import { GAME_COLORS, GAME_ICONS } from '../art/icons';
 import { decorHtml } from './decor';
 import { heroHtml } from './stage';
 import { achSummary, medal, showAchievements } from './achievements';
@@ -41,6 +40,9 @@ export interface Nav {
   toResume(g: GameId): void;
 }
 
+/** 手繪美術圖（public/art） */
+const ART = `${import.meta.env.BASE_URL}art/`;
+
 const back = (act: string) => `<button class="btn btn-sub back" data-act="${act}">← 返回</button>`;
 
 function bind(root: HTMLElement, h: Record<string, (el: HTMLElement) => void>): void {
@@ -73,11 +75,24 @@ export const GAMES = [
   { key: 'lits', name: 'LITS', ready: true },
 ];
 
+/** 開始畫面：手繪益智屋（public/art/title.webp），招牌上疊標題、門前放「開始遊戲」 */
+export function showTitle(root: HTMLElement, onStart: () => void): void {
+  root.innerHTML = `<main class="title-screen">
+    <div class="title-art">
+      <img src="${ART}title.webp" alt="" draggable="false">
+      <h1 class="logo title-logo">${[...'企鵝益智屋'].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</h1>
+      <button class="btn title-start" data-act="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5Z"/></svg>開始遊戲</button>
+    </div>
+  </main>`;
+  bind(root, { start: () => onStart() });
+  root.querySelector<HTMLElement>('.title-start')!.focus({ preventScroll: true });
+}
+
 export function showLobby(root: HTMLElement, nav: Nav): void {
   root.innerHTML = `<main class="screen lobby">
     <h1 class="logo" aria-label="企鵝益智屋">${heroHtml(0)}${[...'企鵝益智屋'].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('')}${heroHtml(1)}</h1>
     <div class="menu">
-      <div class="games">${GAMES.map((g) => `<button class="game-card" style="--gc:${GAME_COLORS[g.key]}" data-act="game" data-g="${g.key}"${g.ready ? '' : ' disabled'}><span class="ico">${GAME_ICONS[g.key]}</span>${g.name}${g.ready ? '' : `<small>即將推出</small>`}</button>`).join('')}</div>
+      <div class="games">${GAMES.map((g) => `<button class="game-card" data-act="game" data-g="${g.key}"${g.ready ? '' : ' disabled'}><img class="ico" src="${ART}icons/${g.key}.webp" alt="" draggable="false"><b class="gname">${g.name}</b>${g.ready ? '' : `<small>即將推出</small>`}</button>`).join('')}</div>
     </div>
     <div class="lobby-tools">
       <button class="btn btn-sub btn-small ach-btn" data-act="ach" aria-label="成就（已獲得 ${achSummary()}）"><span class="ach-ico">${medal('gold', '<path d="M32 33l3.6 7.4l8.1 1l-5.9 5.6l1.5 8l-7.3-4l-7.3 4l1.5-8l-5.9-5.6l8.1-1Z" fill="#fffdf7"/>')}</span><span class="ach-label">成就</span> <b>${achSummary()}</b></button>

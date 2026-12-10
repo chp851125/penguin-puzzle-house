@@ -1,9 +1,9 @@
 // 電腦版舞台：底部走道（企鵝走來走去：走路時側面、表演時正面；會慢慢換人）
-// 主角：藍、黑兩隻牛仔警長站在益智屋裡（走道後排、窗前），畫面兩側有空位才出現；大廳標題旁也有（見 heroHtml）
+// 主角：藍、黑兩隻牛仔警長（手繪圖 public/art/hero-0/1.webp），站在內容兩側的空位，畫面兩側有空位才出現；大廳標題旁也有（見 heroHtml）
 // 走道行為：走／跑（留腳印）、表演、睡覺（zzz）、肚子滑行、東張西望、迎面相遇互相打招呼、冒表情泡泡、踢球；前後不同深度、有影子
 // 轉身：先轉成正面（小跳一下）再轉到另一側，不做平面翻轉
 import { PENGUINS, PenguinId, Pose, canSide, poseSvg, randomPoseFor, sheriffColor, sheriffSvg } from '../art/penguins';
-import { HOUSE_ITEMS, SCENES, SCENE_IDS, SceneId } from '../art/scenes';
+import { SCENES, SCENE_IDS, SceneId } from '../art/scenes';
 import { pickDifferent, pickOne, pickPenguins, randomScale } from './decor';
 
 const W = 76;
@@ -61,7 +61,6 @@ interface Walker {
 interface Ball { el: HTMLElement; x: number; vx: number; rot: number }
 
 let stage: HTMLElement | null = null;
-let house: HTMLElement | null = null;
 let walkers: Walker[] = [];
 let ball: Ball | null = null;
 let fx: HTMLElement | null = null;
@@ -70,7 +69,6 @@ const wide = window.matchMedia('(min-width: 900px)');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const rand = (a: number, b: number): number => a + Math.random() * (b - a);
-const shuffle = <T>(a: T[]): T[] => [...a].sort(() => Math.random() - 0.5);
 
 /** 走路的樣子：能側面就多半側面（朝行進方向），否則正面站姿 */
 const walkPose = (id: PenguinId): Pose => (canSide(id) && Math.random() < 0.8 ? 'side' : 'stand');
@@ -108,21 +106,20 @@ function updateTurn(w: Walker, t: number): boolean {
 
 // ===== 主角：藍、黑警長 =====
 const HERO_COLORS = [0, 9];
-const HERO_POSES: Pose[] = ['wave', 'think', 'idea', 'cube', 'book', 'puzzle', 'pencil', 'magnifier', 'cheer', 'star', 'proud', 'giggle', 'salute', 'whistle', 'dance', 'love', 'wink'];
 const HERO_SAY = ['歡迎來到益智屋！', '今天想玩什麼？', '一起動動腦！', '這題難不倒我！', '嗯…讓我想想', '叮！有靈感了！', '來挑戰一關吧！', '加油加油！', '我最愛數獨了♪', '拼圖好好玩！'];
-const heroPoses: Pose[] = [HERO_POSES[0], HERO_POSES[1]];
-/** 主角的 SVG（i：0 藍、1 黑） */
+/** 主角的 SVG（i：0 藍、1 黑；成就徽章、暫停選單用） */
 export const heroSvg = (i: number, pose: Pose): string => sheriffSvg(sheriffColor(HERO_COLORS[i]), pose, { blush: true });
+/** 主角的手繪圖 */
+const heroImg = (i: number): string => `<img src="${import.meta.env.BASE_URL}art/hero-${i}.webp" alt="" draggable="false">`;
 /** 大廳標題旁的兩位主角（畫面兩側站不下大主角時顯示） */
 export const heroHtml = (i: number): string =>
-  `<i class="logo-hero logo-hero-${i}" role="img" aria-label="${i ? '黑色' : '藍色'}警長企鵝" data-hero="${i}">${heroSvg(i, heroPoses[i])}</i>`;
+  `<i class="logo-hero logo-hero-${i}" role="img" aria-label="${i ? '黑色' : '藍色'}警長企鵝" data-hero="${i}">${heroImg(i)}</i>`;
 let heroEls: HTMLElement[] = [];
 
-function heroPose(i: number, pose?: Pose): void {
-  heroPoses[i] = pose ?? pickDifferent(HERO_POSES, heroPoses[i]);
+/** 主角跳一下 */
+function heroHop(i: number): void {
   document.querySelectorAll<HTMLElement>(`[data-hero="${i}"]`).forEach((el) => {
     const box = el.classList.contains('hero') ? el.querySelector<HTMLElement>('.hero-in')! : el;
-    box.innerHTML = heroSvg(i, heroPoses[i]);
     box.classList.remove('fresh');
     void box.offsetWidth;
     box.classList.add('fresh');
@@ -137,12 +134,12 @@ function heroSay(i: number, text: string): void {
   window.setTimeout(() => b.classList.remove('show'), 2400);
 }
 
-// 點主角：換個動作、說句話
+// 點主角：跳一下、說句話
 document.addEventListener('click', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-hero]');
   if (!el) return;
   const i = Number(el.dataset.hero);
-  heroPose(i);
+  heroHop(i);
   heroSay(i, pick(HERO_SAY));
 });
 
@@ -163,19 +160,17 @@ function layoutHeroes(): void {
   const gap = Math.min(lo, innerWidth - hi);
   let w = Math.min(190, gap - 28);
   let under = false;
-  // 兩側站不下：內容下方到地板之間夠高，就站在畫面左右兩端（窗戶放不下就不畫窗戶）
+  // 兩側站不下：內容下方到地板之間夠高，就站在畫面左右兩端
   if (w < 104) {
-    w = Math.min(170, (innerHeight - 30 - bottom - 12) / 1.125);
+    w = Math.min(170, (innerHeight - 30 - bottom - 12) / 1.33);
     under = true;
   }
   const ok = wide.matches && w >= 104;
-  const win = !under || innerHeight - 30 - w * 1.55 > bottom + 8;
   document.body.classList.toggle('has-heroes', ok);
   heroEls.forEach((el, i) => {
     el.hidden = !ok;
     if (!ok) return;
     el.style.setProperty('--hw', `${Math.round(w)}px`);
-    el.classList.toggle('no-win', !win);
     const x = under ? (i === 0 ? innerWidth * 0.03 : innerWidth * 0.97 - w) : i === 0 ? (lo - w) / 2 : hi + (innerWidth - hi - w) / 2;
     el.style.left = `${Math.round(x)}px`;
   });
@@ -187,26 +182,9 @@ export function refreshStage(): void {
     stage = document.createElement('div');
     stage.className = 'stage';
     document.body.prepend(stage);
-    house = document.createElement('div');
-    house.className = 'house-mark';
-    house.setAttribute('aria-hidden', 'true');
-    document.body.prepend(house);
     requestAnimationFrame(tick);
     setInterval(rotate, 8000);
   }
-  // 主角：藍色在左、黑色在右，動作每次隨機（兩隻不同）
-  const poses = shuffle(HERO_POSES);
-  heroPoses[0] = poses[0];
-  heroPoses[1] = poses[1];
-
-  // 益智屋：整個畫面是一棟大房子（屋頂＋牆），牆上掛著益智小物；企鵝住在裡面（在它們上層）
-  // 益智小物只放在上方一排（左右兩邊是主角與窗戶，不疊到）
-  const slots = [[3, 12], [15, 14], [27, 11], [39, 14], [51, 11], [63, 14], [75, 11], [87, 14],
-    [37, 56], [48, 60], [58, 55], [41, 70], [53, 72]];
-  const picks = shuffle(HOUSE_ITEMS);
-  house!.innerHTML = `<div class="roof"><i class="chimney"></i></div>${slots.map(([x, y], i) =>
-    `<div style="left:${x + rand(-2, 2)}%;top:${y + rand(-3, 3)}%;width:${Math.round(rand(52, 68))}px;transform:rotate(${Math.round(rand(-10, 10))}deg);animation-delay:-${rand(0, 7).toFixed(1)}s">${picks[i % picks.length]}</div>`).join('')}`;
-
   lastLeft = pickDifferent(SCENE_IDS, lastLeft);
   const right = pickDifferent(SCENE_IDS.filter((s) => s !== lastLeft), null);
   // 大廳由主角站在兩側；其他畫面主角也會在走道上散步（兩隻都在）
@@ -220,7 +198,7 @@ export function refreshStage(): void {
   stage.innerHTML = `<div class="stage-scene left">${SCENES[lastLeft].svg}</div>
     <div class="stage-scene right">${SCENES[right].svg}</div>
     <div class="stage-ground"></div>
-    ${[0, 1].map((i) => `<div class="hero hero-${i}" data-hero="${i}" hidden title="${i ? '黑色' : '藍色'}警長企鵝"><div class="hero-win"></div><div class="hero-shadow"></div><div class="hero-in">${heroSvg(i, heroPoses[i])}</div><div class="bubble"></div></div>`).join('')}
+    ${[0, 1].map((i) => `<div class="hero hero-${i}" data-hero="${i}" hidden title="${i ? '黑色' : '藍色'}警長企鵝"><div class="hero-shadow"></div><div class="hero-in">${heroImg(i)}</div><div class="bubble"></div></div>`).join('')}
     <div class="stage-icons">${groundIcons()}</div>
     <div class="stage-fx"></div>
     <div class="ball">${BALL_SVG}</div>
@@ -262,11 +240,11 @@ export function refreshStage(): void {
   window.setTimeout(layoutHeroes, 400);
 }
 
-/** 停在同一頁也會變化：主角換動作（偶爾說句話） */
+/** 停在同一頁也會變化：主角跳一下（偶爾說句話） */
 function rotate(): void {
   if (document.hidden || reduce.matches || !stage) return;
   const i = Math.floor(Math.random() * 2);
-  heroPose(i);
+  heroHop(i);
   if (Math.random() < 0.35) heroSay(i, pick(HERO_SAY));
 }
 

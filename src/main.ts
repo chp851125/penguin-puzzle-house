@@ -95,7 +95,7 @@ import { mountStarBattle } from './ui/starbattle';
 import { mountNonogram } from './ui/nonogram';
 import { mountSlitherlink } from './ui/slitherlink';
 import { mountGame } from './ui/game';
-import { PLAYABLE, DIFFS, DiffKey, JIGSAW_SIZE, HASHI_SIZE, KAKURO_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, SLIDE_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, TENT_SIZE, BATTLE_SIZE, FUTO_SIZE, KENKEN_SIZE, SKY_SIZE, AKARI_SIZE, NURIKABE_SIZE, LITS_SIZE, STAR_SIZE, showLevels, showLobby } from './ui/screens';
+import { PLAYABLE, DIFFS, DiffKey, JIGSAW_SIZE, HASHI_SIZE, KAKURO_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, SLIDE_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, TENT_SIZE, BATTLE_SIZE, FUTO_SIZE, KENKEN_SIZE, SKY_SIZE, AKARI_SIZE, NURIKABE_SIZE, LITS_SIZE, STAR_SIZE, showLevels, showLobby, showTitle } from './ui/screens';
 import { GameKey, showHelp } from './ui/help';
 import { refreshStage } from './ui/stage';
 import { askConfirm, guard } from './ui/confirm';
@@ -516,6 +516,7 @@ window.addEventListener('popstate', async (e) => {
     else history.pushState({ s: 'lobby' } satisfies St, '');
     return;
   }
+  helpBtn.hidden = false;
   const skip = skipGuard;
   skipGuard = false;
   if (current.s === 'game' && !skip && guard.unfinished()) {
@@ -535,7 +536,11 @@ window.addEventListener('beforeunload', (e) => {
 installPointerScroll();
 installAchievements();
 
-// 底部放一筆「離開確認」用的歷史，再放大廳
+// 底部放一筆「離開確認」用的歷史，再放大廳；一打開先顯示開始畫面（不佔歷史，按「開始遊戲」進大廳）
 history.replaceState({ s: 'exit' } satisfies St, '');
 history.pushState({ s: 'lobby' } satisfies St, '');
-render({ s: 'lobby' });
+helpBtn.hidden = true;
+showTitle(fresh(), () => {
+  helpBtn.hidden = false;
+  render({ s: 'lobby' });
+});
