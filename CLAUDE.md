@@ -55,7 +55,7 @@ Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面�
 - [x] 10 新遊戲：數織（難度＝尺寸：簡單 5×5、中等 10×10、困難 15×15、專家 20×20，各 50 關；題庫由 scripts/gen-nonogram.ts 產生，只收逐行推理可解＝唯一解的題目）
 - [x] 11 新遊戲：數迴（難度＝尺寸：簡單 5×5、中等 7×7、困難 10×10、專家 12×12，各 50 關；題庫由 scripts/gen-slitherlink.ts 產生，每題唯一解，簡單與中等不用猜；SVG 盤面，點或拖曳邊畫線/打叉）
 - 每個新遊戲的做法：大廳灰色按鈕啟用 → 難度 → 關卡 → 遊戲；help.ts 補玩法；紀錄放同一個 localStorage key（各遊戲自己的欄位，預設關閉，「清除紀錄」要涵蓋全部遊戲）；沿用企鵝畫風（docs/style-guide.md）
-- records.ts 已改為 v2：`games.{sudoku,nonogram,slitherlink,hashi,starbattle,kakuro,sokoban,iceslide,slide,tents,battleships,futoshiki,skyscrapers,akari}` 各自 clears（"難度-關卡"）與 saved，舊 v1 資料自動搬進 sudoku；新增遊戲要在 GameId 與 empty() 補上
+- records.ts 已改為 v2：`games.{sudoku,nonogram,slitherlink,hashi,starbattle,kakuro,sokoban,iceslide,slide,tents,battleships,futoshiki,skyscrapers,akari,klotski}` 各自 clears（"難度-關卡"）與 saved，舊 v1 資料自動搬進 sudoku；新增遊戲要在 GameId 與 empty() 補上
 
 ## 候選新遊戲（使用者要求：關卡制、可分難度、有挑戰性；不要踩地雷；不要廣告手遊風，如交通堵塞、倒水排序、拔針、河內塔）
 使用者說「做第 N 個」或指定遊戲名時，照「每個新遊戲的做法」進行，開工前先跟使用者確認難度設計（尺寸、關卡數，預設四難度各 50 關、題庫預先產生、每題唯一解）。完成後在上方補一條 `[x]` 並更新 records.ts 說明。
@@ -72,6 +72,6 @@ Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面�
 - [ ] 20b KenKen：拉丁方陣系列，難度＝尺寸 4×4～9×9
 - [x] 21 推冰塊（已完成；題庫 scripts/gen-sokoban.ts 反向搜尋，求解器在 src/game/sokoban.ts，提示＝走到下一次推冰塊）：推冰塊到目標點，關卡由簡到難，用求解器算最少步數分級（簡單 ≤15 步到專家 ≥80 步）；需有復原與重來
 - [x] 22 冰面滑行（已完成；題庫 scripts/gen-iceslide.ts，邏輯在 src/game/iceslide.ts，難度＝尺寸 8/10/12/14 與最少滑動次數（7～10、11～15、16～22、≥24），提示＝最短解下一步，不含魚收集）：企鵝滑到撞牆或冰塊才停，找路到終點（可含魚收集）；用 BFS 算最少步數分級，每關唯一最短解不一定，但需可解
-- [ ] 23 華容道（Klotski）：經典滑塊，關卡用最少步數分級；注意只做傳統佈局變體，不做交通堵塞風
+- [x] 23 華容道（Klotski，已完成；題庫 scripts/gen-klotski.ts，邏輯在 src/game/klotski.ts，格式＝20 字元盤面；傳統棋子組合，難度＝最少步數（一塊移一格算一步）8～20／21～45／46～75／≥76 各 50 關；提示＝最短解下一步；畫面 src/ui/klotski.ts）
 - 推薦先做順序：（13、14、15、21、22 已完成）依需求挑選
 - 既有已知：桌面版視窗高度約 650px 以下時，遊戲頁會多出約 25px 捲動（極端矮視窗，未處理）

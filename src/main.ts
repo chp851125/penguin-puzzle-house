@@ -55,14 +55,19 @@ import akEasy from './data/akari-easy.json';
 import akMedium from './data/akari-medium.json';
 import akHard from './data/akari-hard.json';
 import akExpert from './data/akari-expert.json';
+import klEasy from './data/klotski-easy.json';
+import klMedium from './data/klotski-medium.json';
+import klHard from './data/klotski-hard.json';
+import klExpert from './data/klotski-expert.json';
 import { mountAkari } from './ui/akari';
+import { mountKlotski } from './ui/klotski';
 import { mountFutoshiki } from './ui/futoshiki';
 import { mountSkyscrapers } from './ui/skyscrapers';
 import { mountBattleships } from './ui/battleships';
 import { mountTents } from './ui/tents';
 import { mountSlide } from './ui/slide';
 import { mountIceSlide } from './ui/iceslide';
-import { GameId, getIceSaved, getSlideSaved, getSokoSaved, getHashiSaved, getKakuroSaved, getStarSaved, getTentSaved, getBattleSaved, getFutoSaved, getSkySaved, getAkariSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
+import { GameId, getIceSaved, getSlideSaved, getSokoSaved, getHashiSaved, getKakuroSaved, getStarSaved, getTentSaved, getBattleSaved, getFutoSaved, getSkySaved, getAkariSaved, getKlotskiSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
 import { mountHashi } from './ui/hashi';
 import { mountKakuro } from './ui/kakuro';
 import { mountSokoban } from './ui/sokoban';
@@ -94,6 +99,7 @@ const SLIDE: Record<DiffKey, string[]> = { easy: slEasy, medium: slMedium, hard:
 
 const BATTLE: Record<DiffKey, string[]> = { easy: bsEasy, medium: bsMedium, hard: bsHard, expert: bsExpert };
 
+const KLOTSKI: Record<DiffKey, string[]> = { easy: klEasy, medium: klMedium, hard: klHard, expert: klExpert };
 const FUTO: Record<DiffKey, string[]> = { easy: fuEasy, medium: fuMedium, hard: fuHard, expert: fuExpert };
 
 const SKY: Record<DiffKey, string[]> = { easy: skEasy, medium: skMedium, hard: skHard, expert: skExpert };
@@ -187,6 +193,18 @@ function render(st: St, resume = false): void {
         title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < BATTLE[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
+      });
+      return;
+    }
+    if (g === 'klotski') {
+      dispose = mountKlotski(fresh(), {
+        puzzle: KLOTSKI[d][n - 1],
+        diff: d,
+        level: n,
+        resume: resume ? getKlotskiSaved() : null,
+        title: `${name}・第 ${n} 關`,
+        onBack: () => history.back(),
+        onNext: n < KLOTSKI[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
       return;
     }
@@ -351,7 +369,7 @@ const nav: Nav = {
   toResume: (g) => {
     const s = getSavedRef(g);
     const dk = s?.d as DiffKey;
-    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : g === 'sokoban' ? getSokoSaved() : g === 'iceslide' ? getIceSaved() : g === 'slide' ? getSlideSaved() : g === 'futoshiki' ? (dk in FUTO_SIZE ? getFutoSaved(FUTO_SIZE[dk]) : null) : g === 'skyscrapers' ? (dk in SKY_SIZE ? getSkySaved(SKY_SIZE[dk]) : null) : g === 'battleships' ? (dk in BATTLE_SIZE ? getBattleSaved(BATTLE_SIZE[dk]) : null) : g === 'akari' ? (dk in AKARI_SIZE ? getAkariSaved(AKARI_SIZE[dk]) : null) : g === 'tents' ? (dk in TENT_SIZE ? getTentSaved(TENT_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
+    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : g === 'sokoban' ? getSokoSaved() : g === 'iceslide' ? getIceSaved() : g === 'slide' ? getSlideSaved() : g === 'klotski' ? getKlotskiSaved() : g === 'futoshiki' ? (dk in FUTO_SIZE ? getFutoSaved(FUTO_SIZE[dk]) : null) : g === 'skyscrapers' ? (dk in SKY_SIZE ? getSkySaved(SKY_SIZE[dk]) : null) : g === 'battleships' ? (dk in BATTLE_SIZE ? getBattleSaved(BATTLE_SIZE[dk]) : null) : g === 'akari' ? (dk in AKARI_SIZE ? getAkariSaved(AKARI_SIZE[dk]) : null) : g === 'tents' ? (dk in TENT_SIZE ? getTentSaved(TENT_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
     if (s && ok && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(g, s.d as DiffKey, s.n, true);
     else nav.toLobby();
   },
