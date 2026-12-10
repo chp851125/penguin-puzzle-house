@@ -182,9 +182,9 @@ function build(n: number, fleet: number[], extra: number, rnd: Rnd): Cand | null
 }
 
 const CONFIGS = [
-  { key: "easy", n: 6, fleet: [3, 2, 2, 1, 1, 1], extra: 5, pool: 600 },
-  { key: "medium", n: 8, fleet: [4, 3, 3, 2, 2, 1, 1, 1], extra: 4, pool: 600 },
-  { key: "hard", n: 10, fleet: [4, 3, 3, 2, 2, 2, 1, 1, 1, 1], extra: 2, pool: 500 },
+  { key: "easy", n: 6, fleet: [3, 2, 2, 1, 1, 1], extra: 1, pool: 600 },
+  { key: "medium", n: 8, fleet: [4, 3, 3, 2, 2, 1, 1, 1], extra: 1, pool: 600 },
+  { key: "hard", n: 10, fleet: [4, 3, 3, 2, 2, 2, 1, 1, 1, 1], extra: 0, pool: 500 },
   { key: "expert", n: 12, fleet: [5, 4, 4, 3, 3, 2, 2, 2, 1, 1, 1, 1], extra: 0, pool: 400 },
 ] as const;
 
@@ -206,10 +206,12 @@ for (const cfg of CONFIGS) {
   const hints = all.map((c) => c.hint.filter((h) => h !== ".").length);
   console.log(cfg.key, `${cfg.n}x${cfg.n}`, "pool", all.length, "tries", tries, "secs", ((Date.now() - t0) / 1000).toFixed(1), "hints", Math.min(...hints), "-", Math.max(...hints));
   if (all.length < 50) console.log("  題數不足 50，仍輸出", all.length);
-  const m = Math.min(50, all.length);
+  // 簡單、中等丟掉最送分的三分之一，再平均取 50 題
+  const base = cfg.key === "easy" || cfg.key === "medium" ? all.slice(Math.floor(all.length / 3)) : all;
+  const m = Math.min(50, base.length);
   const out: string[] = [];
   for (let i = 0; i < m; i++) {
-    const c = all[Math.round((i * (all.length - 1)) / Math.max(1, m - 1))];
+    const c = base[Math.round((i * (base.length - 1)) / Math.max(1, m - 1))];
     out.push(c.sol.map((b) => (b ? 1 : 0)).join("") + "|" + c.hint.join(""));
   }
   writeFileSync(new URL(`../src/data/battleships-${cfg.key}.json`, import.meta.url), JSON.stringify(out));

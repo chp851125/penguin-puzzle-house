@@ -230,34 +230,9 @@ export function mountTents(root: HTMLElement, opts: TentOptions): () => void {
     const c = Math.floor(x / U), r = Math.floor(y / U);
     return c < 0 || r < 0 || c >= n || r >= n ? -1 : r * n + c;
   };
-  // 自動標草地：帳篷的八鄰格、旁邊沒有樹的格子、帳篷數已滿的行列其餘空格。自動標記記在 auto，帳篷變動時重算
-  const auto = new Set<number>();
-  function applyAuto(): void {
-    for (const i of auto) if (cells[i] === 2 && !locked.has(i)) cells[i] = 0;
-    auto.clear();
-    const rowC = new Array(n).fill(0), colC = new Array(n).fill(0);
-    const mark = (j: number): void => {
-      if (cells[j] === 0 && !tree[j]) { cells[j] = 2; auto.add(j); }
-    };
-    for (let i = 0; i < N; i++) {
-      if (cells[i] !== 1) continue;
-      const r = Math.floor(i / n), c = i % n;
-      rowC[r]++; colC[c]++;
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-        const rr = r + dr, cc = c + dc;
-        if ((dr || dc) && rr >= 0 && cc >= 0 && rr < n && cc < n) mark(rr * n + cc);
-      }
-    }
-    for (let i = 0; i < N; i++) {
-      if (!nearTree(i) || rowC[Math.floor(i / n)] >= rowT[Math.floor(i / n)] || colC[i % n] >= colT[i % n]) mark(i);
-    }
-  }
   const paint = (i: number, val: number): void => {
     if (tree[i] || locked.has(i)) return;
-    const old = cells[i];
     cells[i] = val;
-    auto.delete(i);
-    if (old === 1 || val === 1) applyAuto();
   };
 
   svg.addEventListener('pointerdown', (e) => {
@@ -292,15 +267,12 @@ export function mountTents(root: HTMLElement, opts: TentOptions): () => void {
     const want = sol[selected] ? 1 : 2;
     hints--;
     cells[selected] = want;
-    auto.delete(selected);
     locked.add(selected);
-    applyAuto();
     msgEl.textContent = want === 1 ? '這格要放帳篷，已填入並鎖定' : '這格沒有帳篷，已標草地並鎖定';
   }
 
   function doRestart(): void {
     cells.fill(0);
-    auto.clear();
     locked.clear();
     hints = TENT_HINTS;
     secs = 0;

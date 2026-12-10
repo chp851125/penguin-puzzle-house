@@ -7,9 +7,9 @@ import { writeFileSync } from 'node:fs';
 
 const COUNT = 50;
 const LEVELS = [
-  { key: 'easy', n: 4, pairs: false, extra: 2 },
-  { key: 'medium', n: 5, pairs: false, extra: 1 },
-  { key: 'hard', n: 7, pairs: true, extra: 2 },
+  { key: 'easy', n: 4, pairs: false, extra: 0 },
+  { key: 'medium', n: 5, pairs: false, extra: 0 },
+  { key: 'hard', n: 7, pairs: true, extra: 0 },
   { key: 'expert', n: 9, pairs: true, extra: 0 },
 ];
 
@@ -108,7 +108,8 @@ for (const lv of LEVELS) {
   const { n } = lv;
   const list: { text: string; score: number }[] = [];
   const seen = new Set<string>();
-  while (list.length < COUNT) {
+  const want = lv.key === 'easy' || lv.key === 'medium' ? COUNT * 3 : COUNT; // 簡單、中等多產生一些，丟掉最送分的
+  while (list.length < want) {
     const sol = latin(n);
     const edges: [number, number][] = [];
     for (let r = 0; r < n; r++) for (let c = 0; c + 1 < n; c++) edges.push([r * n + c, r * n + c + 1]);
@@ -137,6 +138,7 @@ for (const lv of LEVELS) {
     list.push({ text, score });
   }
   list.sort((a, b) => a.score - b.score);
+  list.splice(0, list.length - COUNT);
   writeFileSync(new URL(`../src/data/futoshiki-${lv.key}.json`, import.meta.url), JSON.stringify(list.map((p) => p.text)));
   console.log(lv.key, list.length, `分數 ${list[0].score}～${list[list.length - 1].score}`);
 }

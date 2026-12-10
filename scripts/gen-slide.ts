@@ -1,7 +1,7 @@
 // 滑動拼圖題庫產生器：node scripts/gen-slide.ts
 // 輸出 src/data/slide-{easy,medium,hard,expert}.json（每檔 50 題，字串＝每格一個字元，0 是空格）。
 // 難度＝盤面大小：簡單 3×3、中等 4×4、困難 5×5、專家 6×6；同一難度內由易到難排序。
-// 簡單：從完成盤面 BFS 算出「最少步數」，第 1 關約 4 步，第 50 關約 30 步（3×3 最難是 31 步）。
+// 簡單：從完成盤面 BFS 算出「最少步數」，第 1 關約 12 步，第 50 關 31 步（3×3 最難是 31 步）。
 // 其他：從完成盤面隨機走（不回頭）到指定的曼哈頓距離，距離隨關卡遞增；一定可解，並用解法驗證。
 import { writeFileSync } from "node:fs";
 import { encodeSlide, isSolved, manhattan, solveSlide, step } from "../src/game/slide.ts";
@@ -48,7 +48,7 @@ function easySet(): string[] {
   const out: string[] = [];
   const used = new Set<string>();
   for (let k = 0; k < LEVELS; k++) {
-    const depth = Math.round(4 + (k * 26) / (LEVELS - 1));
+    const depth = Math.round(12 + (k * 19) / (LEVELS - 1));
     const pool = byDepth[depth];
     let s = pool[Math.floor(rnd() * pool.length)];
     while (used.has(s)) s = pool[Math.floor(rnd() * pool.length)];
@@ -91,9 +91,9 @@ function walkSet(n: number, lo: number, hi: number, seed: number): string[] {
 
 const sets: Record<string, string[]> = {
   easy: easySet(),
-  medium: walkSet(4, 8, 44, 4444),
-  hard: walkSet(5, 16, 86, 5555),
-  expert: walkSet(6, 28, 110, 6666),
+  medium: walkSet(4, 18, 46, 4444),
+  hard: walkSet(5, 34, 90, 5555),
+  expert: walkSet(6, 50, 120, 6666),
 };
 
 for (const [name, list] of Object.entries(sets)) {

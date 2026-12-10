@@ -178,7 +178,7 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
   const waterBtn = root.querySelector<HTMLElement>('[data-act="mode-water"]')!;
   const fleetEl = root.querySelector<HTMLElement>('.bs-fleet')!;
 
-  const touched = (): boolean => cells.some((v, i) => v !== 0 && !given.has(i) && !auto.has(i));
+  const touched = (): boolean => cells.some((v, i) => v !== 0 && !given.has(i));
 
   function persist(): void {
     if (finished || won) return;
@@ -293,34 +293,9 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
     const c = Math.floor(x / U), r = Math.floor(y / U);
     return c < 0 || r < 0 || c >= n || r >= n ? -1 : r * n + c;
   };
-  // 自動標水：冰山的斜角四格一定是水；冰山格數已滿的行列，其餘空格是水。自動標記記在 auto，冰山變動時重算
-  const auto = new Set<number>();
-  function applyAuto(): void {
-    for (const i of auto) if (cells[i] === 2 && !locked.has(i)) cells[i] = 0;
-    auto.clear();
-    const rowC = new Array(n).fill(0), colC = new Array(n).fill(0);
-    const mark = (j: number): void => {
-      if (cells[j] === 0) { cells[j] = 2; auto.add(j); }
-    };
-    for (let i = 0; i < N; i++) {
-      if (cells[i] !== 1) continue;
-      const r = Math.floor(i / n), c = i % n;
-      rowC[r]++; colC[c]++;
-      for (const dr of [-1, 1]) for (const dc of [-1, 1]) {
-        const rr = r + dr, cc = c + dc;
-        if (rr >= 0 && cc >= 0 && rr < n && cc < n) mark(rr * n + cc);
-      }
-    }
-    for (let i = 0; i < N; i++) {
-      if (rowC[Math.floor(i / n)] >= rowT[Math.floor(i / n)] || colC[i % n] >= colT[i % n]) mark(i);
-    }
-  }
   const paint = (i: number, val: number): void => {
     if (locked.has(i)) return;
-    const old = cells[i];
     cells[i] = val;
-    auto.delete(i);
-    if (old === 1 || val === 1) applyAuto();
   };
 
   svg.addEventListener('pointerdown', (e) => {
@@ -356,15 +331,12 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
     const want = sol[selected] ? 1 : 2;
     hints--;
     cells[selected] = want;
-    auto.delete(selected);
     locked.add(selected);
-    applyAuto();
     msgEl.textContent = want === 1 ? '這格是冰山，已填入並鎖定' : '這格是水，已標記並鎖定';
   }
 
   function doRestart(): void {
     cells.fill(0);
-    auto.clear();
     locked.clear();
     for (const i of given) { cells[i] = hintS[i] ? 1 : 2; locked.add(i); }
     hints = BS_HINTS;
@@ -423,7 +395,6 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
   };
   document.addEventListener('keydown', onKey);
 
-  applyAuto();
   render();
   return () => {
     persist();

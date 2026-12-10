@@ -7,10 +7,10 @@ import { H, SHAPES, W, isSolved, neighbors } from '../src/game/klotski.ts';
 
 const COUNT = 50;
 const LEVELS = [
-  { key: 'easy', min: 8, max: 20 },
-  { key: 'medium', min: 21, max: 45 },
-  { key: 'hard', min: 46, max: 75 },
-  { key: 'expert', min: 76, max: 999 },
+  { key: 'easy', min: 20, max: 40 },
+  { key: 'medium', min: 41, max: 70 },
+  { key: 'hard', min: 71, max: 100 },
+  { key: 'expert', min: 101, max: 999 },
 ];
 
 let seed = 20261210;

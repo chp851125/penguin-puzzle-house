@@ -84,25 +84,32 @@ function solveLine(clue: number[], known: number[]): boolean {
 
 /** 只用逐行推理是否能解完（解完 = 唯一解） */
 export function lineSolvable(g: number[][]): boolean {
+  return linePasses(g) > 0;
+}
+
+/** 逐行推理要掃幾輪才解完（解不完回傳 -1）；輪數越多越需要來回推理 */
+export function linePasses(g: number[][]): number {
   const n = g.length;
   const rows = g.map(clueOf);
   const cols = Array.from({ length: n }, (_, c) => clueOf(g.map((r) => r[c])));
   const st = Array.from({ length: n }, () => new Array(n).fill(-1));
   let changed = true;
+  let passes = 0;
   while (changed) {
     changed = false;
+    passes++;
     for (let r = 0; r < n; r++) {
       const line = st[r].slice();
-      if (!solveLine(rows[r], line)) return false;
+      if (!solveLine(rows[r], line)) return -1;
       for (let c = 0; c < n; c++) if (line[c] !== st[r][c]) { st[r][c] = line[c]; changed = true; }
     }
     for (let c = 0; c < n; c++) {
       const line = st.map((r) => r[c]);
-      if (!solveLine(cols[c], line)) return false;
+      if (!solveLine(cols[c], line)) return -1;
       for (let r = 0; r < n; r++) if (line[r] !== st[r][c]) { st[r][c] = line[r]; changed = true; }
     }
   }
-  return st.every((r, i) => r.every((v, j) => v === g[i][j]));
+  return st.every((r, i) => r.every((v, j) => v === g[i][j])) ? passes : -1;
 }
 
 // 隨機圖案：先撒雜訊，再用鄰居多數決平滑成一塊一塊，看起來像小圖
@@ -133,10 +140,12 @@ const SPECS = [
 if (process.argv[1]?.endsWith("gen-nonogram.ts")) {
   for (const s of SPECS) {
     const rnd = mulberry32(s.seed);
-    const out: string[] = [];
+    const found: { str: string; passes: number }[] = [];
     const seen = new Set<string>();
     let tries = 0;
-    while (out.length < 50) {
+    // 簡單、中等多產生一些，丟掉一眼就能塗完的；全部依推理輪數由易到難排序
+    const want = s.name === "easy" || s.name === "medium" ? 150 : 50;
+    while (found.length < want) {
       tries++;
       const d = s.dens[0] + rnd() * (s.dens[1] - s.dens[0]);
       const g = randomPicture(s.n, rnd, d, s.smooth);
@@ -144,10 +153,14 @@ if (process.argv[1]?.endsWith("gen-nonogram.ts")) {
       const total = str.split("1").length - 1;
       if (total < s.n * s.n * 0.3 || total > s.n * s.n * 0.8 || seen.has(str)) continue;
       if (g.some((r) => r.every((v) => v === 0)) || g.some((_, c) => g.every((r) => r[c] === 0))) continue;
-      if (!lineSolvable(g)) continue;
+      const passes = linePasses(g);
+      if (passes < 0) continue;
       seen.add(str);
-      out.push(str);
+      found.push({ str, passes });
     }
+    found.sort((a, b) => a.passes - b.passes);
+    const out = found.slice(found.length - 50).map((f) => f.str);
+    console.log(s.name, "passes", found[found.length - 50].passes, "~", found[found.length - 1].passes);
     writeFileSync(`src/data/nonogram-${s.name}.json`, "[\n" + out.map((q) => JSON.stringify(q)).join(",\n") + "\n]\n");
     console.log(s.name, s.n, "tries", tries);
   }

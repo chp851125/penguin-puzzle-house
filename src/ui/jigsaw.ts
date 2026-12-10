@@ -3,7 +3,7 @@ import { isModalOpen } from './help';
 import { SokoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } from '../game/records';
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
-import { JigsawState, PIC, Pt, members, neighbors, pieceShapes, settle } from '../game/jigsaw';
+import { JigsawState, PIC, Pt, jigsawPicUrl, members, neighbors, pieceShapes, preloadJigsawPic, settle } from '../game/jigsaw';
 
 export const JIGSAW_HINTS = 3;
 
@@ -29,11 +29,7 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
   const n = Math.round(Math.sqrt(N));
   const S = PIC / n;
   const shapes = pieceShapes(n, Number(seed));
-  // 手繪圖（public/art/jigsaw/0～199.webp）：每個難度、每一關各用一張，不重複
-  const picIdx = (k: number): string => `${import.meta.env.BASE_URL}art/jigsaw/${k}.webp`;
-  const di = ['easy', 'medium', 'hard', 'expert'].indexOf(opts.diff);
-  const picK = Math.max(0, di) * 50 + opts.level - 1;
-  const pic = picIdx(picK);
+  const pic = jigsawPicUrl(opts.diff, opts.level);
   const st: JigsawState = { n, off: [], group: [], locked: [] };
   let hints = JIGSAW_HINTS;
   let secs = 0;
@@ -52,6 +48,7 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
           .map((p, i) => `<clipPath id="jg-clip${i}"><path d="${p.outline}" transform="${grow(i)}"/></clipPath>`).join('')}</defs></svg>
         <svg class="jg-board loading" role="group" aria-label="拼圖盤面">
           <rect class="jg-frame" width="${PIC}" height="${PIC}" rx="6"/>
+          <text class="jg-wait" x="${PIC / 2}" y="${PIC / 2}" text-anchor="middle" dominant-baseline="middle">圖片載入中…</text>
           <g class="jg-pieces">${shapes.map((p, i) => `<g class="jg-piece" data-i="${i}"><g clip-path="url(#jg-clip${i})"><use href="#jg-pic"/></g><path class="jg-hit" d="${p.outline}"/>${p.sides
             .map((d) => `<path class="jg-edge" d="${d}"/>`).join('')}</g>`).join('')}</g>
         </svg>
@@ -102,13 +99,17 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
   }
 
   const boardEl = root.querySelector<SVGSVGElement>('.jg-board')!;
-  // 圖載好才顯示拼片（不會先看到空白拼片），之後順便預載下一關的圖
-  const picImg = new Image();
-  picImg.onload = picImg.onerror = () => {
+  // 圖載好才顯示拼片（不會先看到空白拼片），載入中框裡顯示提示；之後順便預載下一關的圖
+  const picImg = preloadJigsawPic(opts.diff, opts.level);
+  const shown = (): void => {
     boardEl.classList.remove('loading');
-    if (opts.level < 50) new Image().src = picIdx(picK + 1);
+    if (opts.level < 50) preloadJigsawPic(opts.diff, opts.level + 1);
   };
-  picImg.src = pic;
+  if (picImg.complete) shown();
+  else {
+    picImg.addEventListener('load', shown, { once: true });
+    picImg.addEventListener('error', shown, { once: true });
+  }
   const layer = root.querySelector<SVGGElement>('.jg-pieces')!;
   const frame = root.querySelector<SVGRectElement>('.jg-frame')!;
   const pieces = [...root.querySelectorAll<SVGGElement>('.jg-piece')];

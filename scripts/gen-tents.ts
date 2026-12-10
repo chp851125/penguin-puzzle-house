@@ -208,9 +208,11 @@ for (const cfg of CONFIGS) {
   const all = [...pool.values()].sort((a, b) => a.score - b.score);
   console.log(cfg.key, `${cfg.n}x${cfg.n}`, "pool", all.length, "secs", ((Date.now() - t0) / 1000).toFixed(1), "score range", all[0]?.score, all[all.length - 1]?.score);
   if (all.length < 50) { console.log("  題數不足 50，仍輸出", all.length); }
+  // 簡單、中等丟掉最送分的三分之一，再平均取 50 題
+  const base = cfg.key === "easy" || cfg.key === "medium" ? all.slice(Math.floor(all.length / 3)) : all;
   const pick: Cand[] = [];
-  const m = Math.min(50, all.length);
-  for (let i = 0; i < m; i++) pick.push(all[Math.round((i * (all.length - 1)) / Math.max(1, m - 1))]);
+  const m = Math.min(50, base.length);
+  for (let i = 0; i < m; i++) pick.push(base[Math.round((i * (base.length - 1)) / Math.max(1, m - 1))]);
   const out = pick.map((c) => c.tree.map((b) => (b ? 1 : 0)).join("") + "|" + c.tent.map((b) => (b ? 1 : 0)).join(""));
   writeFileSync(new URL(`../src/data/tents-${cfg.key}.json`, import.meta.url), JSON.stringify(out));
 }
