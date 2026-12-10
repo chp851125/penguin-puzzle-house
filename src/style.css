@@ -805,6 +805,13 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 .nk-clue { font-size: 23px; font-weight: 800; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; font-family: inherit; }
 .nk-clue.ok { fill: #2e9e57; }
 .nk-clue.bad { fill: var(--danger); }
+/* LITS：版面同帳篷，區塊用粗框 */
+.lt-cell { fill: #fffdf7; stroke: var(--ink-soft); stroke-width: 1; }
+.lt-cell.on { fill: #a98bd6; }
+.lt-cell.on.locked { fill: #5f8fc4; }
+.lt-cell.on.bad { fill: #ff7b6b; }
+.lt-wall { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; pointer-events: none; }
+.lt-letter { font-size: 22px; font-weight: 800; fill: #fffdf7; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-family: inherit; }
 /* 摩天樓：版面同不等式 */
 .sk-cell { fill: #fffdf7; stroke: var(--ink); stroke-width: 2; }
 .sk-cell.given { fill: #d7e5f7; }
