@@ -101,7 +101,18 @@ export function warmUp(): void {
   const wide = matchMedia('(min-aspect-ratio: 4/5)').matches;
   const list = [wide ? 'lobby.webp' : 'lobby-mobile.webp', 'hero-0.webp', 'hero-1.webp', ...GAMES.map((g) => `icons/${g.key}.webp`), 'paper.webp'];
   for (const f of list) { const im = new Image(); im.src = ART + f; }
-  window.setTimeout(preloadHeroArt, 1500);
+  // 第二批：成就、選關、遊戲內會用到的圖（趁玩家還在大廳時載好，打開時就不會一格一格出現）
+  const later = [
+    ...['bronze', 'silver', 'gold', 'blue', 'black'].map((m) => `medals/${m}.webp`),
+    ...['steps', 'books', 'fire', 'cup', 'map', 'bolt', 'clock', 'magnifier', 'crown'].map((t) => `trophies/${t}.webp`),
+    ...['sign', 'tile', 'tile-done'].map((u) => `ui/${u}.webp`),
+    ...['hint', 'restart', 'undo', 'pencil', 'eraser', 'skip', 'help', 'fill', 'cross', 'dot', 'grass', 'line', 'star', 'tent', 'iceberg', 'wave'].map((t) => `tools/${t}.webp`),
+    'win.webp',
+  ];
+  window.setTimeout(() => {
+    for (const f of later) { const im = new Image(); im.src = ART + f; }
+    preloadHeroArt();
+  }, 600);
 }
 
 export function showLobby(root: HTMLElement, nav: Nav): void {

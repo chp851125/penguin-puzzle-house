@@ -151,16 +151,16 @@ export function getBest(g: GameId, d: string, n: number): number | undefined {
   return typeof t === 'number' ? t : undefined;
 }
 
-let clearHooks: { before: () => void; after: () => void } | null = null;
+const clearHooks: { before: () => void; after: () => void }[] = [];
 /** 過關記錄前後各通知一次（成就用：比對前後差異） */
-export const onClear = (before: () => void, after: () => void): void => { clearHooks = { before, after }; };
+export const onClear = (before: () => void, after: () => void): void => { clearHooks.push({ before, after }); };
 
 export function recordClear(g: GameId, d: string, n: number, secs: number): void {
-  clearHooks?.before();
+  for (const h of clearHooks) h.before();
   const old = getBest(g, d, n);
   if (old === undefined || secs < old) data.games[g].clears[k(d, n)] = secs;
   persist();
-  clearHooks?.after();
+  for (const h of clearHooks) h.after();
 }
 
 /** 某遊戲全部的通關紀錄（"難度-關卡" → 最佳秒數），唯讀使用 */

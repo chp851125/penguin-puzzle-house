@@ -158,4 +158,24 @@ for f in ('title.webp', 'lobby.webp', 'lobby-mobile.webp', 'win.webp'):
     Image.open(f'{src}/{f}').convert('RGB').save(f'{out}/{f}', quality=78, method=6)
 paper = Image.open(f'{src}/paper.webp').convert('RGB').resize((512, 512), Image.LANCZOS)
 paper.save(f'{out}/paper.webp', quality=70, method=6)
+# 圖片拼圖：50 張 2×2 圖表 → 200 張 600×600（jigsaw/<難度序*50+關卡-1>.webp；第 n 張圖表的 4 格分給 4 個難度的第 n 關）
+os.makedirs(f'{out}/jigsaw', exist_ok=True)
+def trim_white(a):
+    """去掉四周白邊（格子間的白縫）"""
+    ink = a.min(2) < 232
+    rows = np.nonzero(ink.mean(1) > 0.5)[0]; cols = np.nonzero(ink.mean(0) > 0.5)[0]
+    return a[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1]
+for n in range(1, 51):
+    path = f'{src}/jigsaw-{n}.webp'
+    if not os.path.exists(path): continue
+    a = np.asarray(Image.open(path).convert('RGB'))
+    H, W = a.shape[:2]
+    for q in range(4):
+        r, c = divmod(q, 2)
+        cell = trim_white(a[r * H // 2:(r + 1) * H // 2, c * W // 2:(c + 1) * W // 2])
+        h, w = cell.shape[:2]
+        m = min(h, w); y0, x0 = (h - m) // 2, (w - m) // 2
+        inset = max(2, m // 60)  # 切掉殘留的邊線
+        sq = cell[y0 + inset:y0 + m - inset, x0 + inset:x0 + m - inset]
+        Image.fromarray(sq).resize((600, 600), Image.LANCZOS).save(f'{out}/jigsaw/{q * 50 + n - 1}.webp', quality=76, method=6)
 print('ok')
