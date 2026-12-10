@@ -1,7 +1,6 @@
 // 大廳、玩法介紹、難度、選關
 import { decorHtml } from './decor';
-import { heroHtml } from './stage';
-import { achSummary, medal, showAchievements } from './achievements';
+import { heroHtml, preloadHeroArt } from './stage';
 import { GameId, clearAll, fmtTime, getBest, getSavedRef, isEnabled, setEnabled } from '../game/records';
 
 export const DIFFS = [
@@ -78,14 +77,31 @@ export const GAMES = [
 /** 開始畫面：手繪益智屋（public/art/title.webp），招牌上疊標題、門前放「開始遊戲」 */
 export function showTitle(root: HTMLElement, onStart: () => void): void {
   root.innerHTML = `<main class="title-screen">
-    <div class="title-art">
-      <img src="${ART}title.webp" alt="" draggable="false">
+    <div class="title-art loading">
+      <img src="${ART}title.webp" alt="" draggable="false" fetchpriority="high">
       <h1 class="logo title-logo">${[...'企鵝益智屋'].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</h1>
       <button class="btn title-start" data-act="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5Z"/></svg>開始遊戲</button>
     </div>
   </main>`;
   bind(root, { start: () => onStart() });
   root.querySelector<HTMLElement>('.title-start')!.focus({ preventScroll: true });
+  // 圖載好才整張一起出現（不會先看到標題浮在空白上）；之後趁空檔把大廳要用的圖先載好
+  const art = root.querySelector<HTMLElement>('.title-art')!;
+  const img = art.querySelector('img')!;
+  const shown = (): void => { art.classList.remove('loading'); warmUp(); };
+  if (img.complete && img.naturalWidth) shown();
+  else { img.addEventListener('load', shown, { once: true }); img.addEventListener('error', shown, { once: true }); }
+}
+
+/** 預先載入大廳與遊戲內的手繪圖，進大廳時圖示不會一格一格冒出來 */
+let warmed = false;
+export function warmUp(): void {
+  if (warmed) return;
+  warmed = true;
+  const wide = matchMedia('(min-aspect-ratio: 4/5)').matches;
+  const list = [wide ? 'lobby.webp' : 'lobby-mobile.webp', 'hero-0.webp', 'hero-1.webp', ...GAMES.map((g) => `icons/${g.key}.webp`), 'paper.webp'];
+  for (const f of list) { const im = new Image(); im.src = ART + f; }
+  window.setTimeout(preloadHeroArt, 1500);
 }
 
 export function showLobby(root: HTMLElement, nav: Nav): void {
@@ -95,8 +111,7 @@ export function showLobby(root: HTMLElement, nav: Nav): void {
       <div class="games">${GAMES.map((g) => `<button class="game-card" data-act="game" data-g="${g.key}"${g.ready ? '' : ' disabled'}><img class="ico" src="${ART}icons/${g.key}.webp" alt="" draggable="false"><b class="gname">${g.name}</b>${g.ready ? '' : `<small>即將推出</small>`}</button>`).join('')}</div>
     </div>
     <div class="lobby-tools">
-      <button class="btn btn-sub btn-small ach-btn" data-act="ach" aria-label="成就（已獲得 ${achSummary()}）"><span class="ach-ico">${medal('gold', '<path d="M32 33l3.6 7.4l8.1 1l-5.9 5.6l1.5 8l-7.3-4l-7.3 4l1.5-8l-5.9-5.6l8.1-1Z" fill="#fffdf7"/>')}</span><span class="ach-label">成就</span> <b>${achSummary()}</b></button>
-      <label class="switch"><input type="checkbox" role="switch" data-act="toggle"${isEnabled() ? ' checked' : ''}><span class="track"><span class="knob"></span></span><span class="switch-text">紀錄 <b>${isEnabled() ? '開' : '關'}</b></span></label>
+      <label class="switch"><input type="checkbox" role="switch" data-act="toggle"${isEnabled() ? ' checked' : ''}><span class="track"><span class="knob"></span></span><span class="switch-text">紀錄<b class="${isEnabled() ? 'on' : 'off'}">${isEnabled() ? '開' : '關'}</b></span></label>
       <button class="btn btn-danger btn-small" data-act="clear">清除紀錄</button>
     </div>
     ${decorHtml(3)}
@@ -133,7 +148,6 @@ export function showLobby(root: HTMLElement, nav: Nav): void {
   });
   bind(root, {
     game: (el) => { const g = el.dataset.g as GameId; if (g in PLAYABLE) nav.toLevels(g); },
-    ach: () => showAchievements(),
     clear: () => ask('確定要清除所有紀錄嗎？通關、最佳時間與未完成盤面都會刪除，並關閉紀錄。', () => {
       clearAll();
       showLobby(root, nav);
@@ -154,12 +168,14 @@ let curDiff: DiffKey = 'easy';
 export function showLevels(root: HTMLElement, nav: Nav, game: GameId, d: DiffKey = curDiff): void {
   curDiff = d;
   root.innerHTML = `<main class="screen levels-screen">
-    <div class="topbar">${back('back')}<h2>${PLAYABLE[game]}・選擇關卡</h2></div>
+    <div class="topbar">${back('back')}<h2 class="lv-sign"><img src="${ART}icons/${game}.webp" alt="" draggable="false"><span>${PLAYABLE[game]}</span></h2></div>
     ${resumeBtn(game)}
+    <div class="lv-panel">
     <div class="tabs" role="tablist">
       ${DIFFS.map((x) => `<button class="btn btn-sub tab d-${x.key}" role="tab" data-act="tab" data-d="${x.key}">${x.name}</button>`).join('')}
     </div>
-    <div class="levels"></div>
+    <div class="levels" aria-label="選擇關卡"></div>
+    </div>
     ${decorHtml(1)}
   </main>`;
   const grid = root.querySelector<HTMLElement>('.levels')!;
@@ -172,7 +188,7 @@ export function showLevels(root: HTMLElement, nav: Nav, game: GameId, d: DiffKey
     let h = '';
     for (let i = 1; i <= (LEVEL_CAP[`${game}-${curDiff}`] ?? LEVELS); i++) {
       const best = getBest(game, curDiff, i);
-      h += `<button class="btn btn-sub lv d-${curDiff}${best !== undefined ? ' cleared' : ''}" data-act="lv" data-n="${i}">${i}${best !== undefined ? `<small>✓ ${fmtTime(best)}</small>` : ''}</button>`;
+      h += `<button class="lv d-${curDiff}${best !== undefined ? ' cleared' : ''}" data-act="lv" data-n="${i}" aria-label="第 ${i} 關${best !== undefined ? `，已過關 ${fmtTime(best)}` : ''}"><b>${i}</b>${best !== undefined ? `<small>${fmtTime(best)}</small>` : ''}</button>`;
     }
     grid.innerHTML = h;
   };

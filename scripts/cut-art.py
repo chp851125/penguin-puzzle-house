@@ -1,6 +1,6 @@
 # 手繪美術切圖：art-src（Gemini 產的原圖）→ public/art（圖示切片、主角去背、背景）
 # 用法：python scripts/cut-art.py art-src public/art（需要 pillow、numpy）
-import sys, shutil, os
+import sys, os
 from collections import deque
 import numpy as np
 from PIL import Image
@@ -101,6 +101,61 @@ for i, box in enumerate(((0, 0, split, pg.height), (split, 0, pg.width, pg.heigh
     p.save(f'{out}/hero-{i}.webp', quality=90)
     print('hero', i, p.size)
 
-for f in ('title.webp', 'lobby.webp', 'lobby-mobile.webp'):
-    shutil.copy(f'{src}/{f}', f'{out}/{f}')
+def drop_specks(im, min_px=40):
+    """去掉很小的雜點（保留問號、燈泡光芒這類小筆畫）"""
+    a = np.asarray(im.getchannel('A')) > 20
+    h, w = a.shape
+    lab = np.zeros((h, w), bool)
+    kill = np.zeros((h, w), bool)
+    for y0, x0 in zip(*np.nonzero(a)):
+        if lab[y0, x0]: continue
+        lab[y0, x0] = True
+        q = deque([(y0, x0)]); pts = []
+        while q:
+            y, x = q.popleft(); pts.append((y, x))
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ny, nx = y + dy, x + dx
+                if 0 <= ny < h and 0 <= nx < w and a[ny, nx] and not lab[ny, nx]:
+                    lab[ny, nx] = True; q.append((ny, nx))
+        ys, xs = zip(*pts)
+        edge = min(ys) == 0 or min(xs) == 0 or max(ys) == h - 1 or max(xs) == w - 1
+        if len(pts) < min_px or (edge and len(pts) < h * w * 0.03):  # 鄰格跑進來的碎片
+            kill[list(ys), list(xs)] = True
+    arr = np.asarray(im).copy()
+    arr[kill, 3] = 0
+    return Image.fromarray(arr, 'RGBA')
+
+def grid(sheet, names, folder, size, cols=3, rows=3, thr=236):
+    """把一張 cols×rows 的圖表切成單張去背小圖"""
+    im = Image.open(f'{src}/{sheet}')
+    W, H = im.size
+    os.makedirs(f'{out}/{folder}', exist_ok=True)
+    for i, k in enumerate(names):
+        r, c = divmod(i, cols)
+        cell = im.crop((c * W // cols, r * H // rows, (c + 1) * W // cols, (r + 1) * H // rows))
+        cut = drop_specks(cutout(cell, thr))
+        cut = cut.crop(bbox(cut))
+        cut.thumbnail((size, size), Image.LANCZOS)
+        cut.save(f'{out}/{folder}/{k}.webp', quality=86)
+
+# 主角動作與表情（藍＝0、黑＝1；p 動作、f 表情）
+POSES = ['wave', 'think', 'idea', 'cheer', 'wow', 'sleep', 'look', 'read', 'write']
+FACES = ['star', 'cry', 'angry', 'love', 'wink', 'dizzy', 'salute', 'whistle', 'dance']
+for i, who in enumerate(('blue', 'black')):
+    grid(f'{who}-poses.webp', [f'{i}-{k}' for k in POSES], 'hero', 360)
+    grid(f'{who}-faces.webp', [f'{i}-{k}' for k in FACES], 'hero', 360)
+# 遊戲內工具列圖示
+grid('tools-a.webp', ['hint', 'restart', 'undo', 'pencil', 'eraser', 'skip', 'menu', 'help', 'pause'], 'tools', 144)
+grid('tools-b.webp', ['fill', 'cross', 'dot', 'grass', 'line', 'star', 'tent', 'iceberg', 'wave'], 'tools', 144)
+# 徽章與成就圖示
+grid('medals.webp', ['bronze', 'silver', 'gold', 'blue', 'black', 'locked'], 'medals', 200, 3, 2)
+grid('trophies.webp', ['steps', 'books', 'fire', 'cup', 'map', 'bolt', 'clock', 'magnifier', 'crown'], 'trophies', 144)
+# 介面元件
+grid('ui-parts.webp', ['sign', 'btn-yellow', 'btn-blue', 'btn-pink', 'panel', 'tile', 'tile-done', 'flag', 'ribbon'], 'ui', 400)
+
+# 大圖：重新壓縮，加快載入
+for f in ('title.webp', 'lobby.webp', 'lobby-mobile.webp', 'win.webp'):
+    Image.open(f'{src}/{f}').convert('RGB').save(f'{out}/{f}', quality=78, method=6)
+paper = Image.open(f'{src}/paper.webp').convert('RGB').resize((512, 512), Image.LANCZOS)
+paper.save(f'{out}/paper.webp', quality=70, method=6)
 print('ok')

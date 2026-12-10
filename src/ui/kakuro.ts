@@ -116,7 +116,7 @@ export function mountKakuro(root: HTMLElement, opts: KakuroOptions): () => void 
       </div>
       <div class="modal win-modal" hidden role="dialog" aria-modal="true">
         <div class="modal-card win-card">
-          <h3>🎉 過關了！</h3>
+          <h3>過關了！</h3>
           <p class="win-time"></p>
           <div class="modal-btns win-btns">
             <button class="btn btn-sub" data-act="levels">回選關</button>
