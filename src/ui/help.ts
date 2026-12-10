@@ -1,5 +1,5 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari';
 
 const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
   {
@@ -137,9 +137,19 @@ const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] 
       <h3>鍵盤操作</h3><p>方向鍵移動、數字鍵填入、Backspace 擦掉、N 切換筆記。</p>`,
   },
   {
+    key: 'akari',
+    name: '燈謎',
+    html: `<h3>規則</h3><p>在白格裡放燈，讓每一個白格都被照亮。燈光往上下左右直線照射，碰到牆才停；兩盞燈不可以互相照到。牆上的數字代表它上下左右剛好有幾盞燈，沒有數字的牆不限。</p>
+      <h3>怎麼玩</h3><p>點一下放燈，再點一下拿掉。確定不放燈的格子可以用「打點」做記號（可拖曳連續標記，電腦也可按右鍵）。</p>
+      <h3>標示</h3><p>照亮的格子會變黃；互相照到、或讓數字超過的燈會變紅；牆旁的燈數剛好時，數字變綠。全部照亮且符合規則就過關。</p>
+      <h3>提示</h3><p>每關有 3 次提示，點選一格後按提示，會填入並鎖定這格的正確答案。</p>
+      <h3>難度</h3><p>簡單 7×7、中等 10×10、困難 14×14、專家 20×20。每題只有唯一解，而且都不用猜，靠推理就能解開。</p>
+      <h3>鍵盤操作</h3><p>方向鍵移動、空白鍵放燈、X 打點、Backspace 清除。</p>`,
+  },
+  {
     key: 'soon',
     name: '即將推出',
-    html: `<p>大廳灰色的遊戲正在準備中：燈謎、數黑、LITS、華容道、圖片拼圖。</p>`,
+    html: `<p>大廳灰色的遊戲正在準備中：數黑、LITS、華容道、圖片拼圖。</p>`,
   },
 ];
 
