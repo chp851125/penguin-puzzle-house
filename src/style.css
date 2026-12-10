@@ -785,3 +785,10 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
   .nono .topbar .game-title { flex: 0 1 auto; min-width: 0; white-space: normal; word-break: keep-all; text-wrap: balance; text-align: center; font-size: 15px; line-height: 1.25; padding: 3px 10px; }
   .nono .topbar .timer { font-size: 16px; padding: 3px 10px; }
 }
+
+/* 手機版：提示訊息在上方列下面獨立一行（固定留位，盤面不跳動） */
+@media (max-width: 899px) {
+  .nono .topbar { flex-wrap: wrap; row-gap: 2px; }
+  .nono .topbar .hint-msg { flex: 0 0 100%; min-height: 1.2em; text-align: center; word-break: normal; }
+}
+@media (max-width: 480px) { .nono .topbar .game-title { flex: 1 1 0; } }
