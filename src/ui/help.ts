@@ -1,5 +1,5 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers';
 
 const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
   {
@@ -126,9 +126,20 @@ const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] 
       <h3>鍵盤操作</h3><p>方向鍵移動、數字鍵填入、Backspace 擦掉、N 切換筆記。</p>`,
   },
   {
+    key: 'skyscrapers',
+    name: '摩天樓',
+    html: `<h3>規則</h3><p>每一格蓋一棟大樓，填的數字就是樓高：4×4 的盤面填 1～4、7×7 填 1～7，依此類推。每一列、每一行的高度都不可重複。盤面外圍的數字，是從那一側往裡看「看得到幾棟樓」；高樓會擋住後面比較矮的樓。</p>
+      <h3>舉例</h3><p>一列由左到右是 2、1、4、3：從左邊看得到 2 和 4，所以是 2；從右邊看得到 3 和 4，也是 2。</p>
+      <h3>怎麼玩</h3><p>點選格子，再按數字填入；再按同一個數字可擦掉。開啟「筆記」可以在格子裡記下可能的數字。題目一開始給的數字是固定的。</p>
+      <h3>標示</h3><p>同列或同行數字重複，或整排填滿後看到的棟數不對時，相關的格子與數字會變紅；棟數符合，外圍數字會變淡。全部填對就過關。</p>
+      <h3>提示</h3><p>每關有 3 次提示，點選一格後按提示，會填入並鎖定這格的正確數字。</p>
+      <h3>難度</h3><p>簡單 4×4、中等 5×5、困難 6×6、專家 7×7。每題只有唯一解，而且都不用猜，靠推理就能解開。</p>
+      <h3>鍵盤操作</h3><p>方向鍵移動、數字鍵填入、Backspace 擦掉、N 切換筆記。</p>`,
+  },
+  {
     key: 'soon',
     name: '即將推出',
-    html: `<p>大廳灰色的遊戲正在準備中：燈謎、數黑、LITS、摩天樓、華容道、圖片拼圖。</p>`,
+    html: `<p>大廳灰色的遊戲正在準備中：燈謎、數黑、LITS、華容道、圖片拼圖。</p>`,
   },
 ];
 

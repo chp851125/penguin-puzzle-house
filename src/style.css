@@ -769,6 +769,16 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 }
 
 /* 不等式：沿用數和的版面，數字鍵數量依盤面大小 */
+/* 摩天樓：版面同不等式 */
+.sk-cell { fill: #fffdf7; stroke: var(--ink); stroke-width: 2; }
+.sk-cell.given { fill: #d7e5f7; }
+.sk-cell.hl { fill: #fff0b8; }
+.sk-cell.bad { fill: #ffe0e0; stroke: var(--danger); }
+.sk-clue { font-size: 21px; font-weight: 800; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; font-family: inherit; }
+.sk-clue.done { opacity: .35; }
+.sk-clue.bad { fill: var(--danger); }
+.skyscrapers .kk-pad { grid-template-columns: repeat(var(--n), 1fr); }
+@media (min-width: 900px) { .skyscrapers .kk-pad { grid-template-columns: repeat(3, 1fr); } }
 .fu-cell { fill: #fffdf7; stroke: var(--ink); stroke-width: 2; }
 .fu-cell.given { fill: #ffe3d1; }
 .fu-cell.hl { fill: #fff0b8; }
