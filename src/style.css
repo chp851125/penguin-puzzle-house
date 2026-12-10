@@ -823,3 +823,20 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
   .game:not(.nono) { padding-bottom: 4px; }
   .game:not(.nono) .side { gap: 8px; }
 }
+
+/* 華容道：版面同推冰塊，盤面是 4:5 直長方形 */
+.klotski .sl-box { --W: min(100cqw, max(220px, calc((100dvh - 380px) * 0.76))); margin-inline: auto; }
+@media (min-width: 900px) { .klotski .sl-box { --W: calc(var(--bs) * 0.75); } }
+.kl-body { fill: #cfeedd; }
+.kl-C .kl-body { fill: #5c7396; }
+.kl-V .kl-body { fill: #ffd9c2; }
+.kl-H .kl-body { fill: #cfeaf5; }
+.kl-S .kl-body { fill: #ffe9a8; }
+.sd-tile.sel .kl-body { stroke: #e8742c; stroke-width: 5; }
+.kl-belly { fill: #fffdf7; stroke: var(--ink); stroke-width: 2.5; }
+.kl-eye { fill: var(--ink); }
+.kl-blush { fill: #ffb4b4; }
+.kl-beak { fill: #ffb347; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.kl-line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.kl-exit { fill: #fff0b8; }
+.kl-exit-text { font-size: 15px; font-weight: 800; fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-family: inherit; }

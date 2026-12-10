@@ -13,7 +13,7 @@ export type DiffKey = (typeof DIFFS)[number]['key'];
 export const LEVELS = 50;
 /** 題數不足 50 的難度（key：遊戲-難度），由 main.ts 依題庫登記 */
 export const LEVEL_CAP: Record<string, number> = {};
-export const PLAYABLE: Record<string, string> = { sudoku: '數獨', nonogram: '數織', slitherlink: '數迴', hashi: '數橋', starbattle: '星戰', kakuro: '數和', sokoban: '推冰塊', iceslide: '冰面滑行', slide: '滑動拼圖', tents: '帳篷', battleships: '海戰棋', futoshiki: '不等式', skyscrapers: '摩天樓', akari: '燈謎' };
+export const PLAYABLE: Record<string, string> = { sudoku: '數獨', nonogram: '數織', slitherlink: '數迴', hashi: '數橋', starbattle: '星戰', kakuro: '數和', sokoban: '推冰塊', iceslide: '冰面滑行', slide: '滑動拼圖', tents: '帳篷', battleships: '海戰棋', futoshiki: '不等式', skyscrapers: '摩天樓', akari: '燈謎', klotski: '華容道' };
 export const NONO_SIZE: Record<DiffKey, number> = { easy: 5, medium: 10, hard: 15, expert: 20 };
 export const SLITHER_SIZE: Record<DiffKey, number> = { easy: 5, medium: 7, hard: 10, expert: 12 };
 export const HASHI_SIZE: Record<DiffKey, number> = { easy: 7, medium: 10, hard: 15, expert: 20 };
@@ -60,9 +60,9 @@ export const GAMES = [
   { key: 'futoshiki', name: '不等式', ready: true },
   { key: 'skyscrapers', name: '摩天樓', ready: true },
   { key: 'akari', name: '燈謎', ready: true },
+  { key: 'klotski', name: '華容道', ready: true },
   { key: 'nurikabe', name: '數黑', ready: false },
   { key: 'lits', name: 'LITS', ready: false },
-  { key: 'klotski', name: '華容道', ready: false },
   { key: 'jigsaw', name: '圖片拼圖', ready: false },
 ];
 

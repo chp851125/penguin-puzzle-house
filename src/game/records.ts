@@ -30,8 +30,8 @@ export interface SokoSaved {
   hints: number;
 }
 
-export type GameId = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari';
-const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle', 'kakuro', 'sokoban', 'iceslide', 'slide', 'tents', 'battleships', 'futoshiki', 'skyscrapers', 'akari'];
+export type GameId = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski';
+const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle', 'kakuro', 'sokoban', 'iceslide', 'slide', 'tents', 'battleships', 'futoshiki', 'skyscrapers', 'akari', 'klotski'];
 
 interface GameData {
   clears: Record<string, number>; // "難度-關卡" → 最佳秒數
@@ -43,7 +43,7 @@ interface Data {
 }
 
 const emptyGame = (): GameData => ({ clears: {}, saved: null });
-const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame(), slitherlink: emptyGame(), hashi: emptyGame(), starbattle: emptyGame(), kakuro: emptyGame(), sokoban: emptyGame(), iceslide: emptyGame(), slide: emptyGame(), tents: emptyGame(), battleships: emptyGame(), futoshiki: emptyGame(), skyscrapers: emptyGame(), akari: emptyGame() } });
+const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame(), slitherlink: emptyGame(), hashi: emptyGame(), starbattle: emptyGame(), kakuro: emptyGame(), sokoban: emptyGame(), iceslide: emptyGame(), slide: emptyGame(), tents: emptyGame(), battleships: emptyGame(), futoshiki: emptyGame(), skyscrapers: emptyGame(), akari: emptyGame(), klotski: emptyGame() } });
 
 function validGame(o: unknown): GameData {
   const x = o as GameData | null;
@@ -96,10 +96,10 @@ function validKakuroSaved(s: unknown, len: number): Saved | null {
   return x;
 }
 
-function validSokoSaved(s: unknown): SokoSaved | null {
+function validSokoSaved(s: unknown, maxMove = 3): SokoSaved | null {
   const x = s as SokoSaved | null;
   if (!x || typeof x.d !== 'string' || typeof x.n !== 'number') return null;
-  if (!Array.isArray(x.moves) || x.moves.some((v) => !Number.isInteger(v) || v < 0 || v > 3)) return null;
+  if (!Array.isArray(x.moves) || x.moves.some((v) => !Number.isInteger(v) || v < 0 || v > maxMove)) return null;
   if (typeof x.secs !== 'number' || typeof x.hints !== 'number') return null;
   return x;
 }
@@ -194,6 +194,9 @@ export const getIceSaved = (): SokoSaved | null => validSokoSaved(data.games.ice
 
 /** 滑動拼圖：存空格每一步的方向，格式同推冰塊 */
 export const getSlideSaved = (): SokoSaved | null => validSokoSaved(data.games.slide.saved);
+
+/** 華容道：每一步存「方塊格號 × 4 ＋ 方向」，4×5 盤面最大 79 */
+export const getKlotskiSaved = (): SokoSaved | null => validSokoSaved(data.games.klotski.saved, 79);
 
 /** 該遊戲未完成盤面的難度與關卡（只看基本欄位，細節由各遊戲驗證） */
 export function getSavedRef(g: GameId): { d: string; n: number } | null {

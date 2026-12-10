@@ -1,5 +1,5 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski';
 
 const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
   {
@@ -145,6 +145,15 @@ const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] 
       <h3>提示</h3><p>每關有 3 次提示，點選一格後按提示，會填入並鎖定這格的正確答案。</p>
       <h3>難度</h3><p>簡單 7×7、中等 10×10、困難 14×14、專家 20×20。每題只有唯一解，而且都不用猜，靠推理就能解開。</p>
       <h3>鍵盤操作</h3><p>方向鍵移動、空白鍵放燈、X 打點、Backspace 清除。</p>`,
+  },
+  {
+    key: 'klotski',
+    name: '華容道',
+    html: `<h3>規則</h3><p>盤面上擠滿大大小小的方塊，只剩兩個空格。想辦法挪動方塊，讓最大的那隻企鵝移到下方正中央的出口位置就過關。方塊只能滑到空格，不能重疊或跳過。</p>
+      <h3>怎麼玩</h3><p>按住方塊往想去的方向拖。也可以點一下方塊：只有一個方向能走時會直接移動，有兩個以上時再點要移過去的空格。一塊移動一格算一步。</p>
+      <h3>復原與提示</h3><p>走錯可以按「復原」。每關有 3 次提示，按一次會照最短走法幫你走一步。</p>
+      <h3>難度</h3><p>依過關的最少步數分級：簡單 8～20 步、中等 21～45 步、困難 46～75 步、專家 76 步以上；同一難度內越後面步數越多。</p>
+      <h3>鍵盤操作</h3><p>空白鍵切換方塊、方向鍵移動、Z 或 Backspace 復原。</p>`,
   },
   {
     key: 'soon',
