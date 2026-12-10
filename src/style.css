@@ -794,6 +794,17 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 .ak-mark.is-bulb .ak-bulb, .ak-mark.is-bulb .ak-base, .ak-mark.is-dot .ak-dot { display: block; }
 .ak-mark.is-bulb.locked .ak-bulb { fill: #f09a29; }
 .ak-mark.is-bulb.bad .ak-bulb { fill: #ff7b6b; }
+/* 數黑：版面同帳篷 */
+.nk-cell { fill: #fffdf7; stroke: var(--ink-soft); stroke-width: 1; }
+.nk-cell.sea { fill: var(--ink); }
+.nk-cell.sea.locked { fill: #2f5d8a; }
+.nk-cell.sea.bad { fill: var(--danger); }
+.nk-dot { display: none; fill: var(--ink-soft); pointer-events: none; }
+.nk-dot.on { display: block; }
+.nk-dot.locked { fill: #f09a29; }
+.nk-clue { font-size: 23px; font-weight: 800; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; font-family: inherit; }
+.nk-clue.ok { fill: #2e9e57; }
+.nk-clue.bad { fill: var(--danger); }
 /* 摩天樓：版面同不等式 */
 .sk-cell { fill: #fffdf7; stroke: var(--ink); stroke-width: 2; }
 .sk-cell.given { fill: #d7e5f7; }

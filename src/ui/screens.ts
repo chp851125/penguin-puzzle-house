@@ -13,7 +13,7 @@ export type DiffKey = (typeof DIFFS)[number]['key'];
 export const LEVELS = 50;
 /** 題數不足 50 的難度（key：遊戲-難度），由 main.ts 依題庫登記 */
 export const LEVEL_CAP: Record<string, number> = {};
-export const PLAYABLE: Record<string, string> = { sudoku: '數獨', nonogram: '數織', slitherlink: '數迴', hashi: '數橋', starbattle: '星戰', kakuro: '數和', sokoban: '推冰塊', iceslide: '冰面滑行', slide: '滑動拼圖', tents: '帳篷', battleships: '海戰棋', futoshiki: '不等式', skyscrapers: '摩天樓', akari: '燈謎', klotski: '華容道', kenken: '聰明格', jigsaw: '圖片拼圖' };
+export const PLAYABLE: Record<string, string> = { sudoku: '數獨', nonogram: '數織', slitherlink: '數迴', hashi: '數橋', starbattle: '星戰', kakuro: '數和', sokoban: '推冰塊', iceslide: '冰面滑行', slide: '滑動拼圖', tents: '帳篷', battleships: '海戰棋', futoshiki: '不等式', skyscrapers: '摩天樓', akari: '燈謎', klotski: '華容道', kenken: '聰明格', jigsaw: '圖片拼圖', nurikabe: '數黑' };
 export const NONO_SIZE: Record<DiffKey, number> = { easy: 5, medium: 10, hard: 15, expert: 20 };
 export const SLITHER_SIZE: Record<DiffKey, number> = { easy: 5, medium: 7, hard: 10, expert: 12 };
 export const HASHI_SIZE: Record<DiffKey, number> = { easy: 7, medium: 10, hard: 15, expert: 20 };
@@ -27,6 +27,7 @@ export const FUTO_SIZE: Record<DiffKey, number> = { easy: 4, medium: 5, hard: 7,
 export const KENKEN_SIZE: Record<DiffKey, number> = { easy: 4, medium: 5, hard: 7, expert: 9 };
 export const SKY_SIZE: Record<DiffKey, number> = { easy: 4, medium: 5, hard: 6, expert: 7 };
 export const AKARI_SIZE: Record<DiffKey, number> = { easy: 7, medium: 10, hard: 14, expert: 20 };
+export const NURIKABE_SIZE: Record<DiffKey, number> = { easy: 5, medium: 7, hard: 10, expert: 12 };
 export const STAR_COUNT: Record<DiffKey, number> = { easy: 1, medium: 1, hard: 2, expert: 3 };
 
 export interface Nav {
@@ -65,7 +66,7 @@ export const GAMES = [
   { key: 'klotski', name: '華容道', ready: true },
   { key: 'kenken', name: '聰明格', ready: true },
   { key: 'jigsaw', name: '圖片拼圖', ready: true },
-  { key: 'nurikabe', name: '數黑', ready: false },
+  { key: 'nurikabe', name: '數黑', ready: true },
   { key: 'lits', name: 'LITS', ready: false },
 ];
 
