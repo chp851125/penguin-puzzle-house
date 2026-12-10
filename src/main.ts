@@ -43,11 +43,16 @@ import bsEasy from './data/battleships-easy.json';
 import bsMedium from './data/battleships-medium.json';
 import bsHard from './data/battleships-hard.json';
 import bsExpert from './data/battleships-expert.json';
+import fuEasy from './data/futoshiki-easy.json';
+import fuMedium from './data/futoshiki-medium.json';
+import fuHard from './data/futoshiki-hard.json';
+import fuExpert from './data/futoshiki-expert.json';
+import { mountFutoshiki } from './ui/futoshiki';
 import { mountBattleships } from './ui/battleships';
 import { mountTents } from './ui/tents';
 import { mountSlide } from './ui/slide';
 import { mountIceSlide } from './ui/iceslide';
-import { GameId, getIceSaved, getSlideSaved, getSokoSaved, getHashiSaved, getKakuroSaved, getStarSaved, getTentSaved, getBattleSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
+import { GameId, getIceSaved, getSlideSaved, getSokoSaved, getHashiSaved, getKakuroSaved, getStarSaved, getTentSaved, getBattleSaved, getFutoSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
 import { mountHashi } from './ui/hashi';
 import { mountKakuro } from './ui/kakuro';
 import { mountSokoban } from './ui/sokoban';
@@ -55,7 +60,7 @@ import { mountStarBattle } from './ui/starbattle';
 import { mountNonogram } from './ui/nonogram';
 import { mountSlitherlink } from './ui/slitherlink';
 import { mountGame } from './ui/game';
-import { DIFFS, DiffKey, HASHI_SIZE, KAKURO_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, SLIDE_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, TENT_SIZE, BATTLE_SIZE, STAR_SIZE, showLevels, showLobby } from './ui/screens';
+import { DIFFS, DiffKey, HASHI_SIZE, KAKURO_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, SLIDE_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, TENT_SIZE, BATTLE_SIZE, FUTO_SIZE, STAR_SIZE, showLevels, showLobby } from './ui/screens';
 import { GameKey, showHelp } from './ui/help';
 import { refreshStage } from './ui/stage';
 import { askConfirm, guard } from './ui/confirm';
@@ -78,6 +83,8 @@ const ICESLIDE: Record<DiffKey, string[]> = { easy: iEasy, medium: iMedium, hard
 const SLIDE: Record<DiffKey, string[]> = { easy: slEasy, medium: slMedium, hard: slHard, expert: slExpert };
 
 const BATTLE: Record<DiffKey, string[]> = { easy: bsEasy, medium: bsMedium, hard: bsHard, expert: bsExpert };
+
+const FUTO: Record<DiffKey, string[]> = { easy: fuEasy, medium: fuMedium, hard: fuHard, expert: fuExpert };
 
 const TENTS: Record<DiffKey, string[]> = { easy: tnEasy, medium: tnMedium, hard: tnHard, expert: tnExpert };
 
@@ -166,6 +173,20 @@ function render(st: St, resume = false): void {
         title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < BATTLE[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
+      });
+      return;
+    }
+    if (g === 'futoshiki') {
+      const size = FUTO_SIZE[d];
+      dispose = mountFutoshiki(fresh(), {
+        puzzle: FUTO[d][n - 1],
+        n: size,
+        diff: d,
+        level: n,
+        resume: resume ? getFutoSaved(size) : null,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        onBack: () => history.back(),
+        onNext: n < FUTO[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
       return;
     }
@@ -288,7 +309,7 @@ const nav: Nav = {
   toResume: (g) => {
     const s = getSavedRef(g);
     const dk = s?.d as DiffKey;
-    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : g === 'sokoban' ? getSokoSaved() : g === 'iceslide' ? getIceSaved() : g === 'slide' ? getSlideSaved() : g === 'battleships' ? (dk in BATTLE_SIZE ? getBattleSaved(BATTLE_SIZE[dk]) : null) : g === 'tents' ? (dk in TENT_SIZE ? getTentSaved(TENT_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
+    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : g === 'sokoban' ? getSokoSaved() : g === 'iceslide' ? getIceSaved() : g === 'slide' ? getSlideSaved() : g === 'futoshiki' ? (dk in FUTO_SIZE ? getFutoSaved(FUTO_SIZE[dk]) : null) : g === 'battleships' ? (dk in BATTLE_SIZE ? getBattleSaved(BATTLE_SIZE[dk]) : null) : g === 'tents' ? (dk in TENT_SIZE ? getTentSaved(TENT_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
     if (s && ok && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(g, s.d as DiffKey, s.n, true);
     else nav.toLobby();
   },

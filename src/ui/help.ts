@@ -1,5 +1,5 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki';
 
 const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
   {
@@ -116,9 +116,19 @@ const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] 
       <h3>鍵盤操作</h3><p>方向鍵移動、空白鍵放冰山、X 標水、Backspace 擦掉。</p>`,
   },
   {
+    key: 'futoshiki',
+    name: '不等式',
+    html: `<h3>規則</h3><p>在每一格填入數字，4×4 的盤面填 1～4、9×9 填 1～9，依此類推。每一列、每一行的數字都不可重複。格子之間的符號要成立：尖端指向的那一格比較小。</p>
+      <h3>怎麼玩</h3><p>點選格子，再按數字填入；再按同一個數字可擦掉。開啟「筆記」可以在格子裡記下可能的數字。題目一開始給的數字是固定的。</p>
+      <h3>標示</h3><p>同列或同行數字重複，或大小關係不對時，相關的格子與符號會變紅。全部填對就過關。</p>
+      <h3>提示</h3><p>每關有 3 次提示，點選一格後按提示，會填入並鎖定這格的正確數字。</p>
+      <h3>難度</h3><p>簡單 4×4、中等 5×5、困難 7×7、專家 9×9。每題只有唯一解，而且都不用猜，靠推理就能解開。</p>
+      <h3>鍵盤操作</h3><p>方向鍵移動、數字鍵填入、Backspace 擦掉、N 切換筆記。</p>`,
+  },
+  {
     key: 'soon',
     name: '即將推出',
-    html: `<p>大廳灰色的遊戲正在準備中：燈謎、數黑、LITS、摩天樓、不等式、華容道、圖片拼圖。</p>`,
+    html: `<p>大廳灰色的遊戲正在準備中：燈謎、數黑、LITS、摩天樓、華容道、圖片拼圖。</p>`,
   },
 ];
 

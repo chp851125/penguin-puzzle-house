@@ -767,3 +767,13 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
   .sokoban .tools { flex-direction: row; flex-wrap: wrap; gap: 8px; }
   .sokoban .tools [data-act="restart"] { margin-top: 0; }
 }
+
+/* 不等式：沿用數和的版面，數字鍵數量依盤面大小 */
+.fu-cell { fill: #fffdf7; stroke: var(--ink); stroke-width: 2; }
+.fu-cell.given { fill: #ffe3d1; }
+.fu-cell.hl { fill: #fff0b8; }
+.fu-cell.bad { fill: #ffe0e0; stroke: var(--danger); }
+.fu-sign { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.fu-sign.bad { stroke: var(--danger); stroke-width: 4; }
+.futoshiki .kk-pad { grid-template-columns: repeat(var(--n), 1fr); }
+@media (min-width: 900px) { .futoshiki .kk-pad { grid-template-columns: repeat(3, 1fr); } }
