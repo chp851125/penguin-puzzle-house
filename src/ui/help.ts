@@ -1,5 +1,5 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski' | 'kenken';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski' | 'kenken' | 'jigsaw';
 
 const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
   {
@@ -167,9 +167,19 @@ const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] 
       <h3>鍵盤操作</h3><p>空白鍵切換方塊、方向鍵移動、Z 或 Backspace 復原。</p>`,
   },
   {
+    key: 'jigsaw',
+    name: '圖片拼圖',
+    html: `<h3>規則</h3><p>一張企鵝圖片被切成方塊打亂了。把每一塊換回正確的位置，拼出完整的圖就過關。</p>
+      <h3>怎麼玩</h3><p>按住一塊拼片，拖到另一塊上放開，兩塊就會交換；也可以先後點兩塊。放到正確位置的拼片黑框會消失，並固定住不再移動。</p>
+      <h3>看原圖</h3><p>點「看原圖」的小圖，可以把完整圖片放大蓋在盤面上，再點一下收起。</p>
+      <h3>復原與提示</h3><p>「復原」可以倒退一步，不限次數。每關有 3 次提示，先點一格再按提示，那一格會放上正確的拼片。</p>
+      <h3>難度</h3><p>依片數分級：簡單 9 片、中等 16 片、困難 25 片、專家 36 片；同一難度內，越後面的關卡一開始就拼對的片越少。</p>
+      <h3>鍵盤操作</h3><p>方向鍵移動、空白鍵選取與交換、Z 或 Backspace 復原。</p>`,
+  },
+  {
     key: 'soon',
     name: '即將推出',
-    html: `<p>大廳灰色的遊戲正在準備中：數黑、LITS、華容道、圖片拼圖。</p>`,
+    html: `<p>大廳灰色的遊戲正在準備中：數黑、LITS。</p>`,
   },
 ];
 
