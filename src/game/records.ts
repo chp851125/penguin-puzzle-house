@@ -30,8 +30,8 @@ export interface SokoSaved {
   hints: number;
 }
 
-export type GameId = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski' | 'kenken' | 'jigsaw' | 'nurikabe' | 'lits';
-export const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle', 'kakuro', 'sokoban', 'iceslide', 'slide', 'tents', 'battleships', 'futoshiki', 'skyscrapers', 'akari', 'klotski', 'kenken', 'jigsaw', 'nurikabe', 'lits'];
+export type GameId = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski' | 'kenken' | 'jigsaw' | 'nurikabe' | 'lits' | 'shikaku' | 'fillomino' | 'hitori' | 'binairo' | 'suguru' | 'pentomino' | 'codebreak';
+export const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle', 'kakuro', 'sokoban', 'iceslide', 'slide', 'tents', 'battleships', 'futoshiki', 'skyscrapers', 'akari', 'klotski', 'kenken', 'jigsaw', 'nurikabe', 'lits', 'shikaku', 'fillomino', 'hitori', 'binairo', 'suguru', 'pentomino', 'codebreak'];
 
 interface GameData {
   clears: Record<string, number>; // "難度-關卡" → 最佳秒數
@@ -43,7 +43,7 @@ interface Data {
 }
 
 const emptyGame = (): GameData => ({ clears: {}, saved: null });
-const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame(), slitherlink: emptyGame(), hashi: emptyGame(), starbattle: emptyGame(), kakuro: emptyGame(), sokoban: emptyGame(), iceslide: emptyGame(), slide: emptyGame(), tents: emptyGame(), battleships: emptyGame(), futoshiki: emptyGame(), skyscrapers: emptyGame(), akari: emptyGame(), klotski: emptyGame(), kenken: emptyGame(), jigsaw: emptyGame(), nurikabe: emptyGame(), lits: emptyGame() } });
+const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame(), slitherlink: emptyGame(), hashi: emptyGame(), starbattle: emptyGame(), kakuro: emptyGame(), sokoban: emptyGame(), iceslide: emptyGame(), slide: emptyGame(), tents: emptyGame(), battleships: emptyGame(), futoshiki: emptyGame(), skyscrapers: emptyGame(), akari: emptyGame(), klotski: emptyGame(), kenken: emptyGame(), jigsaw: emptyGame(), nurikabe: emptyGame(), lits: emptyGame(), shikaku: emptyGame(), fillomino: emptyGame(), hitori: emptyGame(), binairo: emptyGame(), suguru: emptyGame(), pentomino: emptyGame(), codebreak: emptyGame() } });
 
 function validGame(o: unknown): GameData {
   const x = o as GameData | null;
@@ -202,6 +202,21 @@ export const getAkariSaved = (n: number): NonoSaved | null => validCellsSaved(da
 export const getNurikabeSaved = (n: number): NonoSaved | null => validCellsSaved(data.games.nurikabe.saved, n * n);
 /** LITS：n×n 格，cells 為 0 空／1 黑／2 打點 */
 export const getLitsSaved = (n: number): NonoSaved | null => validCellsSaved(data.games.lits.saved, n * n);
+
+/** 數方：每個長方形存「左上格號 × 格數 ＋ 右下格號」，提示放的再加 格數²（14×14 最大約 7.7 萬） */
+export const getShikakuSaved = (): SokoSaved | null => validSokoSaved(data.games.shikaku.saved, 80000);
+/** 數塊：格式同數和 */
+export const getFillominoSaved = (n: number): Saved | null => validKakuroSaved(data.games.fillomino.saved, n * n);
+/** 刪數：n×n 格，cells 為 0 空／1 黑／2 圈 */
+export const getHitoriSaved = (n: number): NonoSaved | null => validCellsSaved(data.games.hitori.saved, n * n);
+/** 二進位：n×n 格，cells 為 0 空／1 藍／2 黑 */
+export const getBinairoSaved = (n: number): NonoSaved | null => validCellsSaved(data.games.binairo.saved, n * n);
+/** 數域：格式同數和 */
+export const getSuguruSaved = (n: number): Saved | null => validKakuroSaved(data.games.suguru.saved, n * n);
+/** 五格拼板：每塊存 0（在下方）或 1 ＋ 方向 × 格數 ＋ 位置，提示放的再加 1000 */
+export const getPentominoSaved = (): SokoSaved | null => validSokoSaved(data.games.pentomino.saved, 2000);
+/** 猜密碼：每次猜測存成顏色數進位的數字；提示公開的位置存「全部組合數 ＋ 位置」 */
+export const getCodeSaved = (): SokoSaved | null => validSokoSaved(data.games.codebreak.saved, 300000);
 
 /** 推冰塊 */
 export const getSokoSaved = (): SokoSaved | null => validSokoSaved(data.games.sokoban.saved);

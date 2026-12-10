@@ -27,7 +27,7 @@ Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面�
 - 紀錄開關由開改關：確認後刪除已存資料
 - 「清除紀錄」是獨立按鈕，隨時可按：確認後清掉通關、最佳時間、未完成盤面（含記憶體中的），並關閉紀錄開關
 - 畫風：手繪可愛 Q 版（Step 2 完成後以 docs/style-guide.md 為準）
-- 手繪美術圖（Gemini 產生，提示詞在 docs/art-prompts.md）：原圖在 art-src/，用 scripts/cut-art.py 切成 public/art/（開始畫面 title、大廳背景 lobby／lobby-mobile、19 個遊戲圖示 icons/、主角 hero-0/1、主角動作表情 hero/<0藍|1黑>-<動作>、工具列木牌 tools/、獎牌框 medals/、成就圖示 trophies/、介面元件 ui/、過關圖 win、紙紋 paper、圖片拼圖 jigsaw/0～199：art-src/jigsaw-1～50 每張 2×2，第 n 張的 4 格分給 4 個難度的第 n 關，每關一張不重複）；新增遊戲要補一張圖示（木框卡片、白底、無文字）；開始畫面圖載好才整張出現，並預先載入大廳圖
+- 手繪美術圖（Gemini 產生，提示詞在 docs/art-prompts.md）：原圖在 art-src/，用 scripts/cut-art.py 切成 public/art/（開始畫面 title、大廳背景 lobby／lobby-mobile、26 個遊戲圖示 icons/（第二批 7 款先用暫代 SVG，手繪圖 art-src/icons-c 切好後把 src/ui/screens.ts 的 SVG_ICONS 清掉）、主角 hero-0/1、主角動作表情 hero/<0藍|1黑>-<動作>、工具列木牌 tools/、獎牌框 medals/、成就圖示 trophies/、介面元件 ui/、過關圖 win、紙紋 paper、圖片拼圖 jigsaw/0～199：art-src/jigsaw-1～50 每張 2×2，第 n 張的 4 格分給 4 個難度的第 n 關，每關一張不重複）；新增遊戲要補一張圖示（木框卡片、白底、無文字）；開始畫面圖載好才整張出現，並預先載入大廳圖
 - 關卡不可送分：簡單也要懂規則才解得開（題庫丟掉最簡單的、少給額外提示）；帳篷／海戰棋／星戰不自動標記草地、水、叉
 - 版面簡潔優先：企鵝與裝飾只放空白處，不遮擋盤面與按鈕；電腦版已移除底部走道（風格不合手繪背景），只留兩側主角
 - RWD：大廳在常見手機與桌面視窗都不可出現捲軸（改版後要用 javascript 量 scrollHeight 與 innerHeight 驗證）；選關頁手機版也不應捲動
@@ -36,11 +36,11 @@ Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面�
 
 ## 畫面流程
 - 開始畫面（screens.ts showTitle）：打開網站先顯示，招牌上疊標題、門前「開始遊戲」，不佔瀏覽器歷史
-- 遊戲大廳：標題「企鵝益智屋」＋遊戲卡片（附圖示、大小一致；不翻頁、全部一頁列出共 19 張，電腦版每列 6 張、手機版每列 3 張，順序見 src/ui/screens.ts 的 GAMES：已開放的在前，其後依預計開發順序；未開放的灰色「即將推出」；新增遊戲時只要把該項 ready 改 true）；開關「紀錄」與按鈕「清除紀錄」固定在右上角（「?」旁），中間只放遊戲
+- 遊戲大廳：標題「企鵝益智屋」＋遊戲卡片（附圖示、大小一致；不翻頁、全部一頁列出共 26 張，電腦版每列 7 張、手機版每列 4 張，順序見 src/ui/screens.ts 的 GAMES：已開放的在前，其後依預計開發順序；未開放的灰色「即將推出」；新增遊戲時只要把該項 ready 改 true）；開關「紀錄」與按鈕「清除紀錄」固定在右上角（「?」旁），中間只放遊戲
 - 玩法介紹：右上角固定圓形「?」按鈕（position: fixed，不佔版面），彈出視窗（固定大小）；大廳按下顯示紀錄說明（第一頁）＋全部遊戲（依大廳順序，上一個／下一個切換），進入遊戲後只顯示該遊戲。內容集中在 src/ui/help.ts，新增遊戲要在這裡補
 - 操作：禁止右鍵選單與反白；滑鼠按住上下拖曳可捲動（src/ui/pointer.ts）；捲軸統一手繪風
 - 遊戲中按 Esc 或右上 ☰ 開暫停選單（src/ui/pause.ts）：繼續／上一關／下一關／重新開始／回選關／回大廳
-- 成就（src/ui/achievements.ts）：每個畫面右上角都有獎盃按鈕（「?」左邊），36 個成就＋各遊戲銅銀金徽章（銅 10 關、銀 50 關、金全破），全由通關數算出、不看時間、不另外存資料；除黑／藍企鵝徽章外都要一般玩家拿得到；最難的是「藍企鵝徽章」（全部關卡通關）
+- 成就（src/ui/achievements.ts）：每個畫面右上角都有獎盃按鈕（「?」左邊），38 個成就＋各遊戲銅銀金徽章（銅 10 關、銀 50 關、金全破），全由通關數算出、不看時間、不另外存資料；除黑／藍企鵝徽章外都要一般玩家拿得到；最難的是「藍企鵝徽章」（全部關卡通關）
 - 遊戲工具列：電腦版是右側卡片內的圖示磚（src/ui/dock.ts 補圖示與小企鵝），手機版不是卡片
 - 導覽用瀏覽器歷史（main.ts）：上一頁＝回上一個畫面；大廳再上一頁、或未過關離開遊戲，都先跳確認視窗（src/ui/confirm.ts）；過關是置中視窗（回選關／重新開始／下一關）；關卡中有「跳到下一關」
 - 背景：整個畫面是益智屋（屋頂＋牆上益智小物），企鵝在其上層
@@ -62,7 +62,7 @@ Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面�
 - [x] 10 新遊戲：數織（難度＝尺寸：簡單 5×5、中等 10×10、困難 15×15、專家 20×20，各 50 關；題庫由 scripts/gen-nonogram.ts 產生，只收逐行推理可解＝唯一解的題目）
 - [x] 11 新遊戲：數迴（難度＝尺寸：簡單 5×5、中等 7×7、困難 10×10、專家 12×12，各 50 關；題庫由 scripts/gen-slitherlink.ts 產生，每題唯一解，簡單與中等不用猜；SVG 盤面，點或拖曳邊畫線/打叉）
 - 每個新遊戲的做法：大廳灰色按鈕啟用 → 難度 → 關卡 → 遊戲；help.ts 補玩法；紀錄放同一個 localStorage key（各遊戲自己的欄位，預設關閉，「清除紀錄」要涵蓋全部遊戲）；沿用企鵝畫風（docs/style-guide.md）
-- records.ts 已改為 v2：`games.{sudoku,nonogram,slitherlink,hashi,starbattle,kakuro,sokoban,iceslide,slide,tents,battleships,futoshiki,skyscrapers,akari,klotski,kenken,jigsaw,nurikabe,lits}` 各自 clears（"難度-關卡"）與 saved，舊 v1 資料自動搬進 sudoku；新增遊戲要在 GameId 與 empty() 補上
+- records.ts 已改為 v2：`games.{sudoku,nonogram,slitherlink,hashi,starbattle,kakuro,sokoban,iceslide,slide,tents,battleships,futoshiki,skyscrapers,akari,klotski,kenken,jigsaw,nurikabe,lits,shikaku,fillomino,hitori,binairo,suguru,pentomino,codebreak}` 各自 clears（"難度-關卡"）與 saved，舊 v1 資料自動搬進 sudoku；新增遊戲要在 GameId 與 empty() 補上
 
 ## 候選新遊戲（使用者要求：關卡制、可分難度、有挑戰性；不要踩地雷；不要廣告手遊風，如交通堵塞、倒水排序、拔針、河內塔）
 使用者說「做第 N 個」或指定遊戲名時，照「每個新遊戲的做法」進行，開工前先跟使用者確認難度設計（尺寸、關卡數，預設四難度各 50 關、題庫預先產生、每題唯一解）。完成後在上方補一條 `[x]` 並更新 records.ts 說明。
@@ -80,5 +80,6 @@ Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面�
 - [x] 21 推冰塊（已完成；題庫 scripts/gen-sokoban.ts 反向搜尋，求解器在 src/game/sokoban.ts，提示＝走到下一次推冰塊；畫面主題＝冰磚牆、木地板、粉紅虛線目標、有表情的冰塊、工程帽企鵝）：推冰塊到目標點，關卡由簡到難，用最少步數分級（簡單 30～45、中等 48～68、困難 70～92、專家 ≥93），每張地圖只出一關；需有復原與重來
 - [x] 22 冰面滑行（已完成；題庫 scripts/gen-iceslide.ts，邏輯在 src/game/iceslide.ts，難度＝尺寸 8/10/12/14 與最少滑動次數（9～12、13～17、18～24、≥26），提示＝最短解下一步，不含魚收集；畫面主題＝冰湖、積雪岩石、冰釣洞終點、企鵝肚子滑行）：企鵝滑到撞牆或冰塊才停，找路到終點（可含魚收集）；用 BFS 算最少步數分級，每關唯一最短解不一定，但需可解
 - [x] 23 華容道（Klotski，已完成；題庫 scripts/gen-klotski.ts，邏輯在 src/game/klotski.ts，格式＝20 字元盤面；傳統棋子組合，難度＝最少步數（一塊移一格算一步）20～40／41～70／71～100／≥101 各 50 關；提示＝最短解下一步；畫面 src/ui/klotski.ts）
+- [x] 24 第二批 7 款（共用外框 src/ui/shell.ts：標題列、計時、提示、重來、過關、存檔；數字盤面共用 src/ui/numgrid.ts；題庫用 import.meta.glob 載入，登記在 main.ts 的 EXTRA）：數方 Shikaku（gen-shikaku.ts，6/8/10/14）、數塊 Fillomino（gen-fillomino.ts，6/8/10/12，每塊至少留一個數字）、刪數 Hitori（gen-hitori.ts，5/6/8/9，過關依規則判斷）、二進位 Binairo（gen-binairo.ts，6/8/10/12）、數域 Suguru（gen-suguru.ts，5/6/8/10，區塊最多 5 格）、五格拼板（gen-pentomino.ts，形狀在 src/game/pentomino.ts，4/6/8/10 塊，留拼法最少的）、猜密碼（gen-codebreak.ts，回饋在 src/game/codebreak.ts，4 位 5 色／4 位 6 色／5 位 7 色／6 位 8 色，線索就能推出唯一密碼）；全部唯一解、不用猜，各難度從較大的候選池留最難的 50 題
 - 推薦先做順序：（13、14、15、21、22 已完成）依需求挑選
 - 既有已知：桌面版視窗高度約 650px 以下時，遊戲頁會多出約 25px 捲動（極端矮視窗，未處理）
