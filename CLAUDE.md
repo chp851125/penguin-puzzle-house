@@ -32,7 +32,7 @@ Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面�
 - 10 種顏色、約 20 種配件造型的企鵝（約一半有腮紅）、13 種動作表情（含難過、生氣、哭、愛心眼、暈、睡、跳、跳舞）、能側面的造型走路時用側面；4 款淡色場景裝飾。每次進入畫面輪替（不連續重複），停在同一頁也會定時換（走道企鵝 10 隻、浮水印換動作、手機版裝飾每 9 秒換）
 
 ## 畫面流程
-- 遊戲大廳：標題「企鵝益智屋」＋遊戲卡片（附圖示、大小一致；不翻頁、全部一頁列出共 18 張，電腦版每列 6 張、手機版每列 3 張，順序見 src/ui/screens.ts 的 GAMES：已開放的在前，其後依預計開發順序；未開放的灰色「即將推出」；新增遊戲時只要把該項 ready 改 true）；開關「紀錄」與按鈕「清除紀錄」固定在右上角（「?」旁），中間只放遊戲
+- 遊戲大廳：標題「企鵝益智屋」＋遊戲卡片（附圖示、大小一致；不翻頁、全部一頁列出共 19 張，電腦版每列 6 張、手機版每列 3 張，順序見 src/ui/screens.ts 的 GAMES：已開放的在前，其後依預計開發順序；未開放的灰色「即將推出」；新增遊戲時只要把該項 ready 改 true）；開關「紀錄」與按鈕「清除紀錄」固定在右上角（「?」旁），中間只放遊戲
 - 玩法介紹：右上角固定圓形「?」按鈕（position: fixed，不佔版面），彈出視窗（固定大小）；大廳按下顯示紀錄說明（第一頁）＋全部遊戲（依大廳順序，上一個／下一個切換），進入遊戲後只顯示該遊戲。內容集中在 src/ui/help.ts，新增遊戲要在這裡補
 - 操作：禁止右鍵選單與反白；滑鼠按住上下拖曳可捲動（src/ui/pointer.ts）；捲軸統一手繪風
 - 導覽用瀏覽器歷史（main.ts）：上一頁＝回上一個畫面；大廳再上一頁、或未過關離開遊戲，都先跳確認視窗（src/ui/confirm.ts）；過關是置中視窗（回選關／重新開始／下一關）；關卡中有「跳到下一關」
@@ -55,7 +55,7 @@ Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面�
 - [x] 10 新遊戲：數織（難度＝尺寸：簡單 5×5、中等 10×10、困難 15×15、專家 20×20，各 50 關；題庫由 scripts/gen-nonogram.ts 產生，只收逐行推理可解＝唯一解的題目）
 - [x] 11 新遊戲：數迴（難度＝尺寸：簡單 5×5、中等 7×7、困難 10×10、專家 12×12，各 50 關；題庫由 scripts/gen-slitherlink.ts 產生，每題唯一解，簡單與中等不用猜；SVG 盤面，點或拖曳邊畫線/打叉）
 - 每個新遊戲的做法：大廳灰色按鈕啟用 → 難度 → 關卡 → 遊戲；help.ts 補玩法；紀錄放同一個 localStorage key（各遊戲自己的欄位，預設關閉，「清除紀錄」要涵蓋全部遊戲）；沿用企鵝畫風（docs/style-guide.md）
-- records.ts 已改為 v2：`games.{sudoku,nonogram,slitherlink,hashi,starbattle,kakuro,sokoban,iceslide,slide,tents,battleships,futoshiki,skyscrapers,akari,klotski}` 各自 clears（"難度-關卡"）與 saved，舊 v1 資料自動搬進 sudoku；新增遊戲要在 GameId 與 empty() 補上
+- records.ts 已改為 v2：`games.{sudoku,nonogram,slitherlink,hashi,starbattle,kakuro,sokoban,iceslide,slide,tents,battleships,futoshiki,skyscrapers,akari,klotski,kenken}` 各自 clears（"難度-關卡"）與 saved，舊 v1 資料自動搬進 sudoku；新增遊戲要在 GameId 與 empty() 補上
 
 ## 候選新遊戲（使用者要求：關卡制、可分難度、有挑戰性；不要踩地雷；不要廣告手遊風，如交通堵塞、倒水排序、拔針、河內塔）
 使用者說「做第 N 個」或指定遊戲名時，照「每個新遊戲的做法」進行，開工前先跟使用者確認難度設計（尺寸、關卡數，預設四難度各 50 關、題庫預先產生、每題唯一解）。完成後在上方補一條 `[x]` 並更新 records.ts 說明。
@@ -69,7 +69,7 @@ Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面�
 - [ ] 19 LITS：（每個色塊放一個四格俄羅斯方塊形，黑格連通、無 2×2）；難度＝尺寸 6×6／8×8／10×10／14×14
 - [x] 20a 不等式（Futoshiki，已完成；題庫 scripts/gen-futoshiki.ts，格式「解答|已給|橫向符號|縱向符號」，尺寸 4×4／5×5／7×7／9×9 各 50 關，全部不用猜；畫面 src/ui/futoshiki.ts）：每列每行不重複且相鄰大小符號成立
 - [x] 20 摩天樓（Skyscrapers，已完成；題庫 scripts/gen-skyscrapers.ts，格式「解答|已給|外圍提示(上下左右)」，尺寸 4×4／5×5／6×6／7×7 各 50 關，全部不用猜；畫面 src/ui/skyscrapers.ts）：外圍數字＝從該側看得到幾棟樓
-- [ ] 20b KenKen：拉丁方陣系列，難度＝尺寸 4×4～9×9
+- [x] 20b KenKen（已完成，遊戲名稱：聰明格；題庫 scripts/gen-kenken.ts，格式「解答|區塊代號|區塊提示」，尺寸 4×4／5×5／7×7／9×9 各 50 關，全部不用猜；畫面 src/ui/kenken.ts）：每列每行不重複，粗框區塊四則運算等於目標
 - [x] 21 推冰塊（已完成；題庫 scripts/gen-sokoban.ts 反向搜尋，求解器在 src/game/sokoban.ts，提示＝走到下一次推冰塊）：推冰塊到目標點，關卡由簡到難，用求解器算最少步數分級（簡單 ≤15 步到專家 ≥80 步）；需有復原與重來
 - [x] 22 冰面滑行（已完成；題庫 scripts/gen-iceslide.ts，邏輯在 src/game/iceslide.ts，難度＝尺寸 8/10/12/14 與最少滑動次數（7～10、11～15、16～22、≥24），提示＝最短解下一步，不含魚收集）：企鵝滑到撞牆或冰塊才停，找路到終點（可含魚收集）；用 BFS 算最少步數分級，每關唯一最短解不一定，但需可解
 - [x] 23 華容道（Klotski，已完成；題庫 scripts/gen-klotski.ts，邏輯在 src/game/klotski.ts，格式＝20 字元盤面；傳統棋子組合，難度＝最少步數（一塊移一格算一步）8～20／21～45／46～75／≥76 各 50 關；提示＝最短解下一步；畫面 src/ui/klotski.ts）

@@ -46,6 +46,8 @@ export const GAME_ICONS: Record<string, string> = {
   futoshiki: g(`<rect x="6" y="20" width="22" height="22" rx="6" fill="#fffdf7"/><rect x="36" y="20" width="22" height="22" rx="6" fill="#fffdf7"/><path d="M26 31l10-5v10Z" fill="#4a3a2e"/>${num(17, 37, '4')}${num(47, 37, '2')}`),
   // 華容道：大小不同的滑塊
   klotski: g(`<rect x="8" y="8" width="22" height="30" rx="5" fill="#ffd9c2"/><rect x="34" y="8" width="22" height="14" rx="5" fill="#cfeaf5"/><rect x="34" y="26" width="22" height="12" rx="5" fill="#cfeedd"/><rect x="8" y="42" width="22" height="14" rx="5" fill="#ffe9a8"/><rect x="34" y="42" width="22" height="14" rx="5" stroke-dasharray="4 4" stroke-width="2"/>`),
+  // 聰明格：粗框區塊與算式
+  kenken: g(`<rect x="8" y="8" width="48" height="48" rx="8" fill="#fffdf7"/><path d="M32 8v48M32 32h24" stroke-width="3.5"/><path d="M8 32h24" stroke-width="1.5"/>${num(20, 27, '6×')}${num(44, 27, '3')}${num(44, 51, '1−')}`),
   // 滑動拼圖：四塊方塊與一個空格
   slide: g(`<rect x="7" y="7" width="23" height="23" rx="6" fill="#cfeaf5"/><rect x="34" y="7" width="23" height="23" rx="6" fill="#ffe9a8"/>
     <rect x="7" y="34" width="23" height="23" rx="6" fill="#cfeedd"/><rect x="34" y="34" width="23" height="23" rx="6" stroke-dasharray="4 5" stroke-width="2"/>
@@ -59,5 +61,5 @@ export const GAME_ICONS: Record<string, string> = {
 export const GAME_COLORS: Record<string, string> = {
   sudoku: '#cfeaf5', nonogram: '#cfeedd', slitherlink: '#ffd9c2', slide: '#ffe9a8', jigsaw: '#e4daf5', more: '#fffdf7',
   hashi: '#d4e8f7', starbattle: '#fff1b8', sokoban: '#d9efff', iceslide: '#cdeeee', kakuro: '#e6dcf5', tents: '#d6efc9',
-  battleships: '#c9e2f5', akari: '#fff0c4', nurikabe: '#e3e3e3', lits: '#f0dcf0', skyscrapers: '#d7e5f7', futoshiki: '#ffe3d1', klotski: '#f7dcc4',
+  battleships: '#c9e2f5', akari: '#fff0c4', nurikabe: '#e3e3e3', lits: '#f0dcf0', skyscrapers: '#d7e5f7', futoshiki: '#ffe3d1', klotski: '#f7dcc4', kenken: '#dcefd2',
 };
