@@ -1,8 +1,7 @@
 // 圖片拼圖題庫產生器：node scripts/gen-jigsaw.ts
 // 輸出 src/data/jigsaw-{easy,medium,hard,expert}.json（每檔 50 題，字串＝「圖片種子|盤面」）。
-// 盤面第 i 個字元（36 進位）＝第 i 格目前放的是哪一塊；全部照順序就完成。
+// 盤面是 36 進位的拼片編號排列，遊戲裡當作拼片散放在框外的順序。
 // 難度＝片數：簡單 3×3、中等 4×4、困難 5×5、專家 6×6。
-// 同一難度內由易到難：一開始就放對（固定不動）的片數隨關卡遞減，第 50 關全部打亂。
 import { writeFileSync } from "node:fs";
 
 function mulberry32(seed: number): () => number {

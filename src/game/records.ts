@@ -203,8 +203,8 @@ export const getIceSaved = (): SokoSaved | null => validSokoSaved(data.games.ice
 /** 滑動拼圖：存空格每一步的方向，格式同推冰塊 */
 export const getSlideSaved = (): SokoSaved | null => validSokoSaved(data.games.slide.saved);
 
-/** 圖片拼圖：每次交換存「格號 a × 36 ＋ 格號 b」，6×6 盤面最大 1295 */
-export const getJigsawSaved = (): SokoSaved | null => validSokoSaved(data.games.jigsaw.saved, 1295);
+/** 圖片拼圖：每片存「100 ＋ 所屬的塊（已固定在框裡的記 36）」 */
+export const getJigsawSaved = (): SokoSaved | null => validSokoSaved(data.games.jigsaw.saved, 136);
 
 /** 華容道：每一步存「方塊格號 × 4 ＋ 方向」，4×5 盤面最大 79 */
 export const getKlotskiSaved = (): SokoSaved | null => validSokoSaved(data.games.klotski.saved, 79);

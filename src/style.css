@@ -882,29 +882,33 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 .kl-exit { fill: #fff0b8; }
 .kl-exit-text { font-size: 15px; font-weight: 800; fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-family: inherit; }
 
-/* 圖片拼圖：版面同推冰塊，盤面是 n×n 拼片 */
+/* 圖片拼圖：一個大 SVG 同時放拼圖框與框外的拼片 */
 .jg-defs { position: absolute; }
-.jigsaw .sl-box { --W: min(100cqw, max(260px, calc(100dvh - 340px))); margin-inline: auto; }
-.jg-board { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; padding: 4px; background: var(--card); border: 3px solid var(--ink); border-radius: var(--radius-m); touch-action: none; user-select: none; }
-.jg-tile { position: relative; aspect-ratio: 1; cursor: grab; }
-.jg-tile svg { display: block; width: 100%; height: 100%; pointer-events: none; }
-.jg-tile::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--ink); border-radius: 4px; pointer-events: none; }
-.jg-tile.ok { cursor: default; }
-.jg-tile.ok::after { border-color: transparent; }
-.jg-tile.cursor::after { border: 3px dashed #e8742c; }
-.jg-tile.sel::after { border: 4px solid #ffc94d; box-shadow: 0 0 0 2px var(--ink); }
-.jg-tile.drag { z-index: 2; cursor: grabbing; filter: drop-shadow(0 6px 6px rgb(74 58 46 / 0.35)); }
-.jg-board.done { gap: 0; }
-.jg-board.done .jg-tile::after { display: none; }
-.jg-full { position: absolute; inset: 4px; z-index: 3; cursor: pointer; }
-.jg-full[hidden] { display: none; }
-.jg-full svg { display: block; width: 100%; height: 100%; }
+.jigsaw .sl-box { --W: min(100cqw, max(220px, calc((100dvh - 190px) * 0.507))); margin-inline: auto; }
+.jg-board { display: block; width: 100%; height: auto; overflow: visible; touch-action: none; user-select: none; }
+.jg-frame { fill: var(--card); stroke: var(--ink); stroke-width: 5; stroke-dasharray: 14 10; }
+.jg-piece use { pointer-events: none; }
+.jg-hit { fill: transparent; cursor: grab; }
+.jg-edge { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; pointer-events: none; }
+.jg-edge.joined { display: none; }
+.jg-piece.ok .jg-hit { cursor: default; }
+.jg-piece.ok .jg-edge { stroke-opacity: .5; stroke-width: 2; }
+.jg-piece.drag { filter: drop-shadow(0 6px 6px rgb(74 58 46 / 0.35)); }
+.jg-piece.drag .jg-hit { cursor: grabbing; }
+.jg-board.done .jg-edge { display: none; }
+.jg-full { cursor: pointer; }
 .jg-ref { flex: 0 0 auto; width: 84px; padding: 3px; background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-m); font: inherit; color: var(--ink); cursor: pointer; }
 .jg-ref svg { display: block; width: 100%; height: auto; }
 .jg-ref small { display: block; font-size: 12px; font-weight: 800; }
 .jg-ref[aria-pressed="true"] { background: var(--butter); }
 .jigsaw .sk-ctrl { justify-content: center; }
+@media (max-width: 899px) {
+  .jigsaw .side { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 8px; }
+  .jigsaw .sk-ctrl { margin-bottom: 0; gap: 8px; }
+  .jigsaw .jg-ref { width: 58px; }
+}
 @media (min-width: 900px) {
-  .jigsaw .sl-box { --W: var(--bs); }
+  .nono.sokoban.jigsaw { --jw: min(calc(100vw - 260px), calc((100dvh - 230px) * 2.143)); max-width: none; grid-template-columns: var(--jw) 120px; }
+  .jigsaw .sl-box { --W: var(--jw); }
   .jigsaw .jg-ref { width: 100%; }
 }
