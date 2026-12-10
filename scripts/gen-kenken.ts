@@ -9,8 +9,8 @@ import { writeFileSync } from 'node:fs';
 const COUNT = 50;
 const CODES = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const LEVELS = [
-  { key: 'easy', n: 4, max: 3, tricks: 1, singles: 3 },
-  { key: 'medium', n: 5, max: 3, tricks: 1, singles: 3 },
+  { key: 'easy', n: 4, max: 3, tricks: 1, singles: 1 },
+  { key: 'medium', n: 5, max: 3, tricks: 1, singles: 1 },
   { key: 'hard', n: 7, max: 4, tricks: 3, singles: 5 },
   { key: 'expert', n: 9, max: 4, tricks: 3, singles: 8 },
 ];
@@ -187,7 +187,8 @@ for (const lv of LEVELS) {
   const { n } = lv;
   const list: { text: string; score: number }[] = [];
   const seen = new Set<string>();
-  while (list.length < COUNT) {
+  const want = lv.key === 'easy' || lv.key === 'medium' ? COUNT * 3 : COUNT; // 簡單、中等多產生一些，丟掉最送分的
+  while (list.length < want) {
     const sol = latin(n);
     let cages = partition(n, lv.max).map((c) => makeCage(c, sol));
     let res = solve(n, cages, lv.tricks);
@@ -218,6 +219,7 @@ for (const lv of LEVELS) {
     list.push({ text, score: res.score });
   }
   list.sort((a, b) => a.score - b.score);
+  list.splice(0, list.length - COUNT);
   writeFileSync(new URL(`../src/data/kenken-${lv.key}.json`, import.meta.url), JSON.stringify(list.map((p) => p.text)));
   console.log(lv.key, list.length, `分數 ${list[0].score}～${list[list.length - 1].score}`);
 }

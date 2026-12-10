@@ -3,6 +3,26 @@
 
 export const PIC = 600;
 
+/** 手繪圖網址（public/art/jigsaw/0～199.webp）：每個難度、每一關各用一張，不重複 */
+export function jigsawPicUrl(diff: string, level: number): string {
+  const di = Math.max(0, ['easy', 'medium', 'hard', 'expert'].indexOf(diff));
+  return `${import.meta.env.BASE_URL}art/jigsaw/${di * 50 + level - 1}.webp`;
+}
+
+const warm = new Map<string, HTMLImageElement>();
+/** 預先載入拼圖圖片（選關頁就先抓，進關卡時多半已在快取裡） */
+export function preloadJigsawPic(diff: string, level: number): HTMLImageElement {
+  const url = jigsawPicUrl(diff, level);
+  let img = warm.get(url);
+  if (!img) {
+    img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    warm.set(url, img);
+  }
+  return img;
+}
+
 export type Pt = [number, number];
 
 function mulberry32(seed: number): () => number {

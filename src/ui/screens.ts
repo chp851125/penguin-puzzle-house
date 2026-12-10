@@ -1,6 +1,7 @@
 // 大廳、玩法介紹、難度、選關
 import { decorHtml } from './decor';
 import { heroHtml, preloadHeroArt } from './stage';
+import { preloadJigsawPic } from '../game/jigsaw';
 import { GameId, clearAll, fmtTime, getBest, getSavedRef, isEnabled, setEnabled } from '../game/records';
 
 export const DIFFS = [
@@ -202,8 +203,24 @@ export function showLevels(root: HTMLElement, nav: Nav, game: GameId, d: DiffKey
       h += `<button class="lv d-${curDiff}${best !== undefined ? ' cleared' : ''}" data-act="lv" data-n="${i}" aria-label="第 ${i} 關${best !== undefined ? `，已過關 ${fmtTime(best)}` : ''}"><b>${i}</b>${best !== undefined ? `<small>${fmtTime(best)}</small>` : ''}</button>`;
     }
     grid.innerHTML = h;
+    // 圖片拼圖：先預載第一個還沒過的關卡圖片，進關卡時就不會空白等待
+    if (game === 'jigsaw') {
+      const cap = LEVEL_CAP[`${game}-${curDiff}`] ?? LEVELS;
+      let first = 1;
+      while (first < cap && getBest(game, curDiff, first) !== undefined) first++;
+      preloadJigsawPic(curDiff, first);
+    }
   };
   draw();
+  // 圖片拼圖：滑鼠移到或手指按下關卡按鈕時就開始抓圖
+  if (game === 'jigsaw') {
+    const warmLv = (e: Event): void => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.lv');
+      if (b) preloadJigsawPic(curDiff, Number(b.dataset.n));
+    };
+    grid.addEventListener('pointerover', warmLv);
+    grid.addEventListener('pointerdown', warmLv);
+  }
   bind(root, {
     back: () => nav.back(),
     resume: () => nav.toResume(game),

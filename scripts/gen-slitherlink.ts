@@ -226,8 +226,8 @@ export function regionLoop(g: Geo, inside: boolean[][]): Int8Array {
 }
 
 const SPECS = [
-  { name: "easy", n: 5, seed: 7101, frac: [0.5, 0.7], keep: 0.62, noGuess: true },
-  { name: "medium", n: 7, seed: 7202, frac: [0.5, 0.7], keep: 0.5, noGuess: true },
+  { name: "easy", n: 5, seed: 7101, frac: [0.5, 0.7], keep: 0.45, noGuess: true },
+  { name: "medium", n: 7, seed: 7202, frac: [0.5, 0.7], keep: 0.38, noGuess: true },
   { name: "hard", n: 10, seed: 7303, frac: [0.45, 0.65], keep: 0.4, noGuess: false },
   { name: "expert", n: 12, seed: 7404, frac: [0.45, 0.65], keep: 0.0, noGuess: false },
 ];

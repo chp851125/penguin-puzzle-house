@@ -6,9 +6,9 @@ import { writeFileSync } from 'node:fs';
 
 const COUNT = 50;
 const LEVELS = [
-  { key: 'easy', n: 7, walls: 0.24, extra: 0.6 },
-  { key: 'medium', n: 10, walls: 0.23, extra: 0.35 },
-  { key: 'hard', n: 14, walls: 0.23, extra: 0.15 },
+  { key: 'easy', n: 7, walls: 0.24, extra: 0.2 },
+  { key: 'medium', n: 10, walls: 0.23, extra: 0.1 },
+  { key: 'hard', n: 14, walls: 0.23, extra: 0.05 },
   { key: 'expert', n: 20, walls: 0.23, extra: 0 },
 ];
 
@@ -146,7 +146,8 @@ for (const lv of LEVELS) {
   const { n } = lv;
   const list: { text: string; score: number }[] = [];
   const seen = new Set<string>();
-  while (list.length < COUNT) {
+  const want = lv.key === 'easy' || lv.key === 'medium' ? COUNT * 3 : COUNT; // 簡單、中等多產生一些，丟掉最送分的
+  while (list.length < want) {
     const { b, wall, bulb, all } = layout(n, lv.walls);
     const clues = all.slice();
     for (const i of shuffle(range(n * n).filter((k) => wall[k]))) {
@@ -164,6 +165,7 @@ for (const lv of LEVELS) {
     list.push({ text, score: res.score });
   }
   list.sort((a, b) => a.score - b.score);
+  list.splice(0, list.length - COUNT);
   writeFileSync(new URL(`../src/data/akari-${lv.key}.json`, import.meta.url), JSON.stringify(list.map((p) => p.text)));
   console.log(lv.key, list.length, `分數 ${list[0].score}～${list[list.length - 1].score}`);
 }

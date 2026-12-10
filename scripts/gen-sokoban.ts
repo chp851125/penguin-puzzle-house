@@ -3,7 +3,7 @@
 // 題目格式見 src/game/sokoban.ts（# 牆、- 地板、. 目標、$ 冰塊、@ 企鵝）。
 // 做法：隨機房間＋冰塊放在目標上 → 從「完成狀態」反向搜尋（企鵝走路、或倒退著把冰塊拉回來），
 //       搜到的每個狀態的深度就是它的「最少步數」（企鵝每走一格或推一次算一步）；
-//       依最少步數分級：簡單 28～42、中等 48～68、困難 75～105、專家 ≥105（專家只收 30 關）；各級挑 50 題，依步數由少到多排序。
+//       依最少步數分級：簡單 30～45、中等 48～68、困難 70～92、專家 ≥93；每張地圖只出一關（不重複），各級挑 50 題，依步數由少到多排序。
 import { writeFileSync } from "node:fs";
 import { type Level, encodeLevel, parseLevel, solve, step } from "../src/game/sokoban.ts";
 
@@ -17,16 +17,16 @@ function mulberry32(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const rnd = mulberry32(20260610);
+const rnd = mulberry32(Number(process.env.SEED ?? 20260610)); // SEED／OUT：可多開幾個行程用不同種子平行產生，再合併
 const ri = (a: number, b: number): number => a + Math.floor(rnd() * (b - a + 1));
 const pick = <T,>(a: T[]): T => a[Math.floor(rnd() * a.length)];
 
 interface Band { key: string; min: number; max: number; size: [number, number]; boxes: [number, number]; walls: number; cap: number; per: number }
 const BANDS: Band[] = [
-  { key: "easy", min: 28, max: 42, size: [6, 7], boxes: [2, 3], walls: 0.12, cap: 800000, per: 3 },
-  { key: "medium", min: 48, max: 68, size: [7, 8], boxes: [3, 3], walls: 0.13, cap: 1500000, per: 3 },
-  { key: "hard", min: 75, max: 105, size: [8, 9], boxes: [3, 3], walls: 0.13, cap: 1500000, per: 2 },
-  { key: "expert", min: 105, max: 400, size: [8, 9], boxes: [3, 3], walls: 0.12, cap: 2000000, per: 2 },
+  { key: "easy", min: 30, max: 45, size: [6, 7], boxes: [2, 3], walls: 0.12, cap: 800000, per: 1 },
+  { key: "medium", min: 48, max: 68, size: [7, 8], boxes: [3, 3], walls: 0.13, cap: 1500000, per: 1 },
+  { key: "hard", min: 70, max: 92, size: [8, 9], boxes: [3, 3], walls: 0.13, cap: 1500000, per: 1 },
+  { key: "expert", min: 93, max: 400, size: [8, 9], boxes: [3, 3], walls: 0.12, cap: 2000000, per: 1 },
 ];
 const PER = Number(process.env.PER ?? 50);
 
@@ -97,7 +97,7 @@ function reverseSearch(L: Level, b: Band): { p: number; boxes: number[]; d: numb
 }
 
 const pool: Record<string, Map<string, number>> = Object.fromEntries(BANDS.map((b) => [b.key, new Map<string, number>()]));
-const WANT = Number(process.env.WANT ?? 200);
+const WANT = Number(process.env.WANT ?? 120);
 const t0 = Date.now();
 let tries = 0;
 for (;;) {
@@ -133,5 +133,6 @@ for (const b of BANDS.filter((x) => !process.env.BAND || x.key === process.env.B
   const n = Math.min(PER, all.length);
   const out = Array.from({ length: n }, (_, i) => all[Math.round((i * (all.length - 1)) / Math.max(1, n - 1))]);
   console.log(b.key, "題數", out.length, "步數", out[0]?.[1], "～", out[out.length - 1]?.[1]);
-  writeFileSync(new URL(`../src/data/sokoban-${b.key}.json`, import.meta.url), JSON.stringify(out.map((e) => e[0])));
+  if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(all));
+  else writeFileSync(new URL(`../src/data/sokoban-${b.key}.json`, import.meta.url), JSON.stringify(out.map((e) => e[0])));
 }

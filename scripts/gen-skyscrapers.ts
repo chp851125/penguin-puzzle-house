@@ -6,9 +6,9 @@ import { writeFileSync } from 'node:fs';
 
 const COUNT = 50;
 const LEVELS = [
-  { key: 'easy', n: 4, extraNums: 2, extraClues: 4 },
-  { key: 'medium', n: 5, extraNums: 1, extraClues: 3 },
-  { key: 'hard', n: 6, extraNums: 1, extraClues: 2 },
+  { key: 'easy', n: 4, extraNums: 0, extraClues: 1 },
+  { key: 'medium', n: 5, extraNums: 0, extraClues: 1 },
+  { key: 'hard', n: 6, extraNums: 0, extraClues: 0 },
   { key: 'expert', n: 7, extraNums: 0, extraClues: 0 },
 ];
 
@@ -127,7 +127,8 @@ for (const lv of LEVELS) {
   const table = lineTable(n);
   const list: { text: string; score: number }[] = [];
   const seen = new Set<string>();
-  while (list.length < COUNT) {
+  const want = lv.key === 'easy' || lv.key === 'medium' ? COUNT * 3 : COUNT; // 簡單、中等多產生一些，丟掉最送分的
+  while (list.length < want) {
     const sol = latin(n);
     const all: number[] = new Array(4 * n).fill(0);
     for (const { cells, head, tail } of lines(n)) {
@@ -156,6 +157,7 @@ for (const lv of LEVELS) {
     list.push({ text, score });
   }
   list.sort((a, b) => a.score - b.score);
+  list.splice(0, list.length - COUNT);
   writeFileSync(new URL(`../src/data/skyscrapers-${lv.key}.json`, import.meta.url), JSON.stringify(list.map((p) => p.text)));
   console.log(lv.key, list.length, `分數 ${list[0].score}～${list[list.length - 1].score}`);
 }

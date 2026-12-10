@@ -852,6 +852,8 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .jg-piece.drag .jg-hit { cursor: grabbing; }
 .jg-board.done .jg-edge { display: none; }
 .jg-board.loading .jg-pieces { opacity: 0; }
+.jg-wait { display: none; font-size: 30px; fill: var(--ink, #4a3a2e); opacity: .6; }
+.jg-board.loading .jg-wait { display: block; }
 .jg-board .jg-pieces { transition: opacity 0.25s; }
 .jg-ref { flex: 0 0 auto; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; }
 .jg-ref i { font-style: normal; font-size: 28px; line-height: 1; }
