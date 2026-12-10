@@ -4,7 +4,7 @@ import { SokoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } 
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { parseLevel, slide, solve } from '../game/iceslide';
-import { Pose, poseSvg } from '../art/penguins';
+import { Pose } from '../art/penguins';
 
 export const ICE_HINTS = 3;
 
@@ -29,13 +29,15 @@ function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
 }
 
 const ARROWS = ['↑', '→', '↓', '←'];
-/** 冰面滑行的主角：圍圍巾的黑色企鵝 */
-const HERO = 'friend-scarf:9';
-/** 棋盤上的企鵝：用主角畫法縮小放進一格；flip＝朝左；rot＝趴著滑（側面旋轉） */
-const pgSvg = (id: string, pose: Pose, flip: boolean, rot = 0): string => {
-  const inner = poseSvg(id, pose).replace('<svg ', '<svg x="1" y="-8" width="46" height="52" ');
-  return `<ellipse cx="24" cy="44" rx="15" ry="3.5" class="sk-shadow"/><g transform="${flip ? 'translate(48 0) scale(-1 1) ' : ''}${rot ? `translate(0 10) rotate(${rot} 24 30)` : ''}">${inner}</g>`;
-};
+/** 冰面滑行的主角：黑企鵝（手繪圖） */
+const HERO = 1;
+const ART = `${import.meta.env.BASE_URL}art/`;
+const pgArt = (who: number, pose: Pose): string =>
+  pose === 'cheer' ? `${ART}hero/${who}-cheer.webp` : pose === 'wow' ? `${ART}hero/${who}-wow.webp` : `${ART}hero-${who}.webp`;
+for (const p of ['stand', 'cheer', 'wow'] as Pose[]) new Image().src = pgArt(HERO, p);
+/** 棋盤上的企鵝：手繪主角縮小放進一格；flip＝朝左；rot＝身體前傾或趴著滑 */
+const pgSvg = (who: number, pose: Pose, flip: boolean, rot = 0): string =>
+  `<ellipse cx="24" cy="44" rx="15" ry="3.5" class="sk-shadow"/><g transform="${flip ? 'translate(48 0) scale(-1 1) ' : ''}${rot ? `translate(0 ${rot > 45 ? 10 : 0}) rotate(${rot} 24 30)` : ''}"><image href="${pgArt(who, pose)}" x="3" y="-10" width="42" height="56" preserveAspectRatio="xMidYMax meet"/></g>`;
 
 
 export function mountIceSlide(root: HTMLElement, opts: IceOptions): () => void {
