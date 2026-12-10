@@ -1,5 +1,5 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski' | 'kenken' | 'jigsaw';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski' | 'kenken' | 'jigsaw' | 'nurikabe';
 
 const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
   {
@@ -177,9 +177,19 @@ const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] 
       <h3>鍵盤操作</h3><p>方向鍵移動、空白鍵選取與交換、Z 或 Backspace 復原。</p>`,
   },
   {
+    key: 'nurikabe',
+    name: '數黑',
+    html: `<h3>規則</h3><p>把一部分格子塗黑，剩下的白格會分成一座座的島。每座島剛好有一個數字，數字就是這座島的格數；島和島只能斜角相碰。所有黑格要上下左右連成一片，而且不可以出現 2×2 的黑色方塊。</p>
+      <h3>怎麼玩</h3><p>點一下塗黑，再點一下擦掉。確定是島的格子可以用「打點」做記號（電腦也可按右鍵）。兩種記號都能拖曳連續標記。</p>
+      <h3>標示</h3><p>2×2 黑塊會變紅；島的格數剛好時數字變綠，太大、太小或兩個數字連在一起時變紅。黑格全部塗對就過關，打點不影響。</p>
+      <h3>提示</h3><p>每關有 3 次提示，點選一格後按提示，會填入並鎖定這格的正確答案。</p>
+      <h3>難度</h3><p>簡單 5×5、中等 7×7、困難 10×10、專家 12×12。每題只有唯一解，而且都不用猜，靠推理就能解開。</p>
+      <h3>鍵盤操作</h3><p>方向鍵移動、空白鍵塗黑、X 打點、Backspace 清除。</p>`,
+  },
+  {
     key: 'soon',
     name: '即將推出',
-    html: `<p>大廳灰色的遊戲正在準備中：數黑、LITS。</p>`,
+    html: `<p>大廳灰色的遊戲正在準備中：LITS。</p>`,
   },
 ];
 
