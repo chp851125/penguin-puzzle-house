@@ -43,21 +43,6 @@ export function pickPenguins(n: number): PenguinId[] {
   return out;
 }
 
-/** 換一隻新的：與 exclude 內的造型都不同；color 指定時沿用該顏色（保持畫面上顏色不重複） */
-export function pickOne(exclude: PenguinId[], color?: number): PenguinId {
-  const used = new Set(exclude.map((id) => id.split(':')[0]));
-  for (let t = 0; t < 40; t++) {
-    const c = color ?? Math.floor(Math.random() * COLORS.length);
-    const r = Math.random();
-    const kind = r < 0.2 && HERO_COLORS.includes(c) ? 'sheriff'
-      : r < 0.7 ? `friend-${FRIEND_KINDS[Math.floor(Math.random() * FRIEND_KINDS.length)]}`
-      : ['plain', ...SUPPORT_KINDS][Math.floor(Math.random() * (SUPPORT_KINDS.length + 1))];
-    const id = `${kind}:${c}`;
-    if (!used.has(kind) && PENGUINS[id]) return id;
-  }
-  return `plain:${color ?? 0}`;
-}
-
 /** 大小不一：0.7～1.25 倍 */
 export const randomScale = (): number => Math.round((0.7 + Math.random() * 0.55) * 100) / 100;
 
