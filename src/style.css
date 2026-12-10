@@ -343,7 +343,7 @@ body {
 .lobby .game-card .ico { width: clamp(26px, 4.4vh, 46px); height: clamp(26px, 4.4vh, 46px); }
 #app:has(.lobby) { padding-bottom: 64px; }
 @media (max-height: 700px) and (max-width: 699px) { #app:has(.lobby) { padding-bottom: 32px; } .lobby { padding-top: 52px; } }
-@media (max-width: 699px) and (max-height: 820px) { .lobby .decor { display: none; } } /* 18 款遊戲一頁排完，手機空間不足時不放裝飾 */
+@media (max-width: 699px) and (max-height: 940px) { .lobby .decor { display: none; } } /* 19 款遊戲一頁排完，手機空間不足時不放裝飾 */
 .lobby .game-card small { top: 2px; right: 2px; font-size: 9px; padding: 0 4px; }
 .lobby-tools { position: fixed; top: 10px; right: 58px; z-index: 5; display: flex; align-items: center; gap: 10px; height: 40px; }
 .lobby-tools .switch { font-size: 15px; gap: 8px; }
@@ -357,6 +357,17 @@ body {
   .lobby .game-card .ico { width: clamp(36px, 7vh, 60px); height: clamp(36px, 7vh, 60px); }
   .lobby .game-card small { top: 5px; right: 6px; font-size: 10px; padding: 0 6px; }
   .lobby-tools .switch { font-size: 17px; }
+}
+/* 19 款遊戲：矮視窗把卡片壓扁，維持不捲動 */
+@media (max-width: 699px) and (max-height: 760px) {
+  .games { gap: 6px; }
+  .lobby .game-card { font-size: 13px; padding: 2px; gap: 0; line-height: 1.3; }
+  .lobby .game-card .ico { width: 26px; height: 26px; }
+}
+@media (min-width: 700px) and (max-height: 800px) {
+  .games { gap: 10px; }
+  .lobby .game-card { font-size: 16px; padding: 4px 6px; gap: 2px; }
+  .lobby .game-card .ico { width: 36px; height: 36px; }
 }
 .game-card {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0;
@@ -801,6 +812,18 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 .fu-sign.bad { stroke: var(--danger); stroke-width: 4; }
 .futoshiki .kk-pad { grid-template-columns: repeat(var(--n), 1fr); }
 @media (min-width: 900px) { .futoshiki .kk-pad { grid-template-columns: repeat(3, 1fr); } }
+
+/* 聰明格：版面同不等式，格子相連、區塊用粗框 */
+.kn-cell { fill: #fffdf7; stroke: var(--ink-soft); stroke-width: 1; }
+.kn-cell.given { fill: #dcefd2; }
+.kn-cell.hl { fill: #fff0b8; }
+.kn-cell.bad { fill: #ffe0e0; }
+.kn-wall { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; pointer-events: none; }
+.kn-clue { font-size: 10px; font-weight: 800; fill: var(--ink); dominant-baseline: central; pointer-events: none; font-family: inherit; }
+.kn-clue.done { opacity: .4; }
+.kn-clue.bad { fill: var(--danger); }
+.kenken .kk-pad { grid-template-columns: repeat(var(--n), 1fr); }
+@media (min-width: 900px) { .kenken .kk-pad { grid-template-columns: repeat(3, 1fr); } }
 
 /* 窄螢幕：遊戲頁上方列放不下時，標題折成兩行，不讓計時器超出畫面 */
 @media (max-width: 480px) {

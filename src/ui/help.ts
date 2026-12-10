@@ -1,5 +1,5 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski' | 'kenken';
 
 const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
   {
@@ -134,6 +134,17 @@ const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] 
       <h3>標示</h3><p>同列或同行數字重複，或整排填滿後看到的棟數不對時，相關的格子與數字會變紅；棟數符合，外圍數字會變淡。全部填對就過關。</p>
       <h3>提示</h3><p>每關有 3 次提示，點選一格後按提示，會填入並鎖定這格的正確數字。</p>
       <h3>難度</h3><p>簡單 4×4、中等 5×5、困難 6×6、專家 7×7。每題只有唯一解，而且都不用猜，靠推理就能解開。</p>
+      <h3>鍵盤操作</h3><p>方向鍵移動、數字鍵填入、Backspace 擦掉、N 切換筆記。</p>`,
+  },
+  {
+    key: 'kenken',
+    name: '聰明格',
+    html: `<h3>規則</h3><p>也叫 KenKen。在每一格填入數字，4×4 的盤面填 1～4、9×9 填 1～9，依此類推。每一列、每一行的數字都不可重複。粗框圍起來的區塊，裡面的數字用左上角的符號運算後，要等於左上角的數字。</p>
+      <h3>舉例</h3><p>兩格的區塊寫「6×」，可以填 2 和 3；寫「1−」表示兩數相差 1；寫「2÷」表示大的是小的 2 倍。減法和除法不分前後順序。同一區塊裡的數字，只要不在同一列或同一行就可以重複。</p>
+      <h3>怎麼玩</h3><p>點選格子，再按數字填入；再按同一個數字可擦掉。開啟「筆記」可以在格子裡記下可能的數字。單獨一格的區塊已經填好數字。</p>
+      <h3>標示</h3><p>同列或同行數字重複，或區塊填滿後算出來不對時，相關的格子會變紅；算對了，左上角的提示會變淡。全部填對就過關。</p>
+      <h3>提示</h3><p>每關有 3 次提示，點選一格後按提示，會填入並鎖定這格的正確數字。</p>
+      <h3>難度</h3><p>簡單 4×4、中等 5×5、困難 7×7、專家 9×9。每題只有唯一解，而且都不用猜，靠推理就能解開。</p>
       <h3>鍵盤操作</h3><p>方向鍵移動、數字鍵填入、Backspace 擦掉、N 切換筆記。</p>`,
   },
   {

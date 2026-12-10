@@ -47,6 +47,10 @@ import fuEasy from './data/futoshiki-easy.json';
 import fuMedium from './data/futoshiki-medium.json';
 import fuHard from './data/futoshiki-hard.json';
 import fuExpert from './data/futoshiki-expert.json';
+import knEasy from './data/kenken-easy.json';
+import knMedium from './data/kenken-medium.json';
+import knHard from './data/kenken-hard.json';
+import knExpert from './data/kenken-expert.json';
 import skEasy from './data/skyscrapers-easy.json';
 import skMedium from './data/skyscrapers-medium.json';
 import skHard from './data/skyscrapers-hard.json';
@@ -62,12 +66,13 @@ import klExpert from './data/klotski-expert.json';
 import { mountAkari } from './ui/akari';
 import { mountKlotski } from './ui/klotski';
 import { mountFutoshiki } from './ui/futoshiki';
+import { mountKenken } from './ui/kenken';
 import { mountSkyscrapers } from './ui/skyscrapers';
 import { mountBattleships } from './ui/battleships';
 import { mountTents } from './ui/tents';
 import { mountSlide } from './ui/slide';
 import { mountIceSlide } from './ui/iceslide';
-import { GameId, getIceSaved, getSlideSaved, getSokoSaved, getHashiSaved, getKakuroSaved, getStarSaved, getTentSaved, getBattleSaved, getFutoSaved, getSkySaved, getAkariSaved, getKlotskiSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
+import { GameId, getIceSaved, getSlideSaved, getSokoSaved, getHashiSaved, getKakuroSaved, getStarSaved, getTentSaved, getBattleSaved, getFutoSaved, getSkySaved, getAkariSaved, getKlotskiSaved, getKenSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
 import { mountHashi } from './ui/hashi';
 import { mountKakuro } from './ui/kakuro';
 import { mountSokoban } from './ui/sokoban';
@@ -75,7 +80,7 @@ import { mountStarBattle } from './ui/starbattle';
 import { mountNonogram } from './ui/nonogram';
 import { mountSlitherlink } from './ui/slitherlink';
 import { mountGame } from './ui/game';
-import { DIFFS, DiffKey, HASHI_SIZE, KAKURO_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, SLIDE_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, TENT_SIZE, BATTLE_SIZE, FUTO_SIZE, SKY_SIZE, AKARI_SIZE, STAR_SIZE, showLevels, showLobby } from './ui/screens';
+import { DIFFS, DiffKey, HASHI_SIZE, KAKURO_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, SLIDE_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, TENT_SIZE, BATTLE_SIZE, FUTO_SIZE, KENKEN_SIZE, SKY_SIZE, AKARI_SIZE, STAR_SIZE, showLevels, showLobby } from './ui/screens';
 import { GameKey, showHelp } from './ui/help';
 import { refreshStage } from './ui/stage';
 import { askConfirm, guard } from './ui/confirm';
@@ -100,6 +105,7 @@ const SLIDE: Record<DiffKey, string[]> = { easy: slEasy, medium: slMedium, hard:
 const BATTLE: Record<DiffKey, string[]> = { easy: bsEasy, medium: bsMedium, hard: bsHard, expert: bsExpert };
 
 const KLOTSKI: Record<DiffKey, string[]> = { easy: klEasy, medium: klMedium, hard: klHard, expert: klExpert };
+const KENKEN: Record<DiffKey, string[]> = { easy: knEasy, medium: knMedium, hard: knHard, expert: knExpert };
 const FUTO: Record<DiffKey, string[]> = { easy: fuEasy, medium: fuMedium, hard: fuHard, expert: fuExpert };
 
 const SKY: Record<DiffKey, string[]> = { easy: skEasy, medium: skMedium, hard: skHard, expert: skExpert };
@@ -219,6 +225,20 @@ function render(st: St, resume = false): void {
         title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < FUTO[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
+      });
+      return;
+    }
+    if (g === 'kenken') {
+      const size = KENKEN_SIZE[d];
+      dispose = mountKenken(fresh(), {
+        puzzle: KENKEN[d][n - 1],
+        n: size,
+        diff: d,
+        level: n,
+        resume: resume ? getKenSaved(size) : null,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        onBack: () => history.back(),
+        onNext: n < KENKEN[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
       return;
     }
@@ -369,7 +389,7 @@ const nav: Nav = {
   toResume: (g) => {
     const s = getSavedRef(g);
     const dk = s?.d as DiffKey;
-    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : g === 'sokoban' ? getSokoSaved() : g === 'iceslide' ? getIceSaved() : g === 'slide' ? getSlideSaved() : g === 'klotski' ? getKlotskiSaved() : g === 'futoshiki' ? (dk in FUTO_SIZE ? getFutoSaved(FUTO_SIZE[dk]) : null) : g === 'skyscrapers' ? (dk in SKY_SIZE ? getSkySaved(SKY_SIZE[dk]) : null) : g === 'battleships' ? (dk in BATTLE_SIZE ? getBattleSaved(BATTLE_SIZE[dk]) : null) : g === 'akari' ? (dk in AKARI_SIZE ? getAkariSaved(AKARI_SIZE[dk]) : null) : g === 'tents' ? (dk in TENT_SIZE ? getTentSaved(TENT_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
+    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : g === 'sokoban' ? getSokoSaved() : g === 'iceslide' ? getIceSaved() : g === 'slide' ? getSlideSaved() : g === 'klotski' ? getKlotskiSaved() : g === 'kenken' ? (dk in KENKEN_SIZE ? getKenSaved(KENKEN_SIZE[dk]) : null) : g === 'futoshiki' ? (dk in FUTO_SIZE ? getFutoSaved(FUTO_SIZE[dk]) : null) : g === 'skyscrapers' ? (dk in SKY_SIZE ? getSkySaved(SKY_SIZE[dk]) : null) : g === 'battleships' ? (dk in BATTLE_SIZE ? getBattleSaved(BATTLE_SIZE[dk]) : null) : g === 'akari' ? (dk in AKARI_SIZE ? getAkariSaved(AKARI_SIZE[dk]) : null) : g === 'tents' ? (dk in TENT_SIZE ? getTentSaved(TENT_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
     if (s && ok && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(g, s.d as DiffKey, s.n, true);
     else nav.toLobby();
   },
