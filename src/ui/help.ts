@@ -1,7 +1,7 @@
 // 玩法介紹：右上角「?」按鈕開啟。大廳顯示全部遊戲（分頁），遊戲內只顯示該遊戲
-export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski' | 'kenken' | 'jigsaw' | 'nurikabe';
+export type GameKey = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski' | 'kenken' | 'jigsaw' | 'nurikabe' | 'lits';
 
-const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] = [
+const HELP: { key: GameKey | 'records'; name: string; html: string }[] = [
   {
     key: 'records',
     name: '紀錄',
@@ -187,9 +187,15 @@ const HELP: { key: GameKey | 'records' | 'soon'; name: string; html: string }[] 
       <h3>鍵盤操作</h3><p>方向鍵移動、空白鍵塗黑、X 打點、Backspace 清除。</p>`,
   },
   {
-    key: 'soon',
-    name: '即將推出',
-    html: `<p>大廳灰色的遊戲正在準備中：LITS。</p>`,
+    key: 'lits',
+    name: 'LITS',
+    html: `<h3>規則</h3><p>盤面被粗線分成許多區塊，每個區塊要剛好塗黑 4 格，這 4 格相連成 L、I、T、S 其中一種形狀（可以旋轉、翻面）。另外還要符合：</p>
+      <p>1. 所有黑格上下左右連成一片。<br>2. 不可以出現 2×2 的黑色方塊。<br>3. 相同形狀的兩塊不可上下左右相鄰。</p>
+      <h3>怎麼玩</h3><p>點一下塗黑，再點一下擦掉。確定不塗的格子可以用「打點」做記號（電腦也可按右鍵）。兩種記號都能拖曳連續標記。</p>
+      <h3>標示</h3><p>區塊塗成合法形狀時，上面會出現它的字母。出現 2×2、區塊超過 4 格或形狀不對、同形相鄰時，黑格會變紅。全部塗對就過關，打點不影響。</p>
+      <h3>提示</h3><p>每關有 3 次提示，點選一格後按提示，會填入並鎖定這格的正確答案。</p>
+      <h3>難度</h3><p>簡單 6×6、中等 8×8、困難 10×10、專家 14×14。每題只有唯一解，而且都不用猜，靠推理就能解開。</p>
+      <h3>鍵盤操作</h3><p>方向鍵移動、空白鍵塗黑、X 打點、Backspace 清除。</p>`,
   },
 ];
 

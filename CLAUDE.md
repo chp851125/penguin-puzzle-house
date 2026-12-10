@@ -55,7 +55,7 @@ Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面�
 - [x] 10 新遊戲：數織（難度＝尺寸：簡單 5×5、中等 10×10、困難 15×15、專家 20×20，各 50 關；題庫由 scripts/gen-nonogram.ts 產生，只收逐行推理可解＝唯一解的題目）
 - [x] 11 新遊戲：數迴（難度＝尺寸：簡單 5×5、中等 7×7、困難 10×10、專家 12×12，各 50 關；題庫由 scripts/gen-slitherlink.ts 產生，每題唯一解，簡單與中等不用猜；SVG 盤面，點或拖曳邊畫線/打叉）
 - 每個新遊戲的做法：大廳灰色按鈕啟用 → 難度 → 關卡 → 遊戲；help.ts 補玩法；紀錄放同一個 localStorage key（各遊戲自己的欄位，預設關閉，「清除紀錄」要涵蓋全部遊戲）；沿用企鵝畫風（docs/style-guide.md）
-- records.ts 已改為 v2：`games.{sudoku,nonogram,slitherlink,hashi,starbattle,kakuro,sokoban,iceslide,slide,tents,battleships,futoshiki,skyscrapers,akari,klotski,kenken,jigsaw,nurikabe}` 各自 clears（"難度-關卡"）與 saved，舊 v1 資料自動搬進 sudoku；新增遊戲要在 GameId 與 empty() 補上
+- records.ts 已改為 v2：`games.{sudoku,nonogram,slitherlink,hashi,starbattle,kakuro,sokoban,iceslide,slide,tents,battleships,futoshiki,skyscrapers,akari,klotski,kenken,jigsaw,nurikabe,lits}` 各自 clears（"難度-關卡"）與 saved，舊 v1 資料自動搬進 sudoku；新增遊戲要在 GameId 與 empty() 補上
 
 ## 候選新遊戲（使用者要求：關卡制、可分難度、有挑戰性；不要踩地雷；不要廣告手遊風，如交通堵塞、倒水排序、拔針、河內塔）
 使用者說「做第 N 個」或指定遊戲名時，照「每個新遊戲的做法」進行，開工前先跟使用者確認難度設計（尺寸、關卡數，預設四難度各 50 關、題庫預先產生、每題唯一解）。完成後在上方補一條 `[x]` 並更新 records.ts 說明。
@@ -66,7 +66,7 @@ Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面�
 - [x] 16 海戰棋（Battleships，已完成；企鵝版＝冰山群；題庫 scripts/gen-battleships.ts，格式「解答|提示(. S W)」，行列數與艦隊由解答算出，每題唯一解，難度＝尺寸 6×6／8×8／10×10／12×12 與提示多寡；畫面 src/ui/battleships.ts）：依行列數字與部分提示找出冰山（直線、互不相鄰含斜角）
 - [x] 17 燈謎（Akari／Light Up，已完成；題庫 scripts/gen-akari.ts，格式「盤面|解答」，全部不用猜、唯一解，依推理回合數排序；畫面 src/ui/akari.ts）：放燈照亮所有白格，燈不互照，數字格限制旁邊燈數。難度＝尺寸 7×7／10×10／14×14／20×20
 - [x] 18 數黑（Nurikabe，已完成；題庫 scripts/gen-nurikabe.ts，格式「盤面|解答」，尺寸 5×5／7×7／10×10／12×12 各 50 關，全部不用猜、唯一解，依推理分數排序；畫面 src/ui/nurikabe.ts）：塗黑格形成單一連通牆，島上數字＝島大小，無 2×2 黑塊
-- [ ] 19 LITS：（每個色塊放一個四格俄羅斯方塊形，黑格連通、無 2×2）；難度＝尺寸 6×6／8×8／10×10／14×14
+- [x] 19 LITS（已完成；題庫 scripts/gen-lits.ts（多執行緒），格式「區塊|解答」，尺寸 6×6／8×8／10×10／14×14 各 50 關，全部不用猜、唯一解，依推理分數排序；畫面 src/ui/lits.ts）：每個色塊放一個 L／I／T／S 四格形，黑格連通、無 2×2、同形不相鄰
 - [x] 20a 不等式（Futoshiki，已完成；題庫 scripts/gen-futoshiki.ts，格式「解答|已給|橫向符號|縱向符號」，尺寸 4×4／5×5／7×7／9×9 各 50 關，全部不用猜；畫面 src/ui/futoshiki.ts）：每列每行不重複且相鄰大小符號成立
 - [x] 20 摩天樓（Skyscrapers，已完成；題庫 scripts/gen-skyscrapers.ts，格式「解答|已給|外圍提示(上下左右)」，尺寸 4×4／5×5／6×6／7×7 各 50 關，全部不用猜；畫面 src/ui/skyscrapers.ts）：外圍數字＝從該側看得到幾棟樓
 - [x] 20b KenKen（已完成，遊戲名稱：聰明格；題庫 scripts/gen-kenken.ts，格式「解答|區塊代號|區塊提示」，尺寸 4×4／5×5／7×7／9×9 各 50 關，全部不用猜；畫面 src/ui/kenken.ts）：每列每行不重複，粗框區塊四則運算等於目標

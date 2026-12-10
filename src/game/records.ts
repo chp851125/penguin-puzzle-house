@@ -30,8 +30,8 @@ export interface SokoSaved {
   hints: number;
 }
 
-export type GameId = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski' | 'kenken' | 'jigsaw' | 'nurikabe';
-const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle', 'kakuro', 'sokoban', 'iceslide', 'slide', 'tents', 'battleships', 'futoshiki', 'skyscrapers', 'akari', 'klotski', 'kenken', 'jigsaw', 'nurikabe'];
+export type GameId = 'sudoku' | 'nonogram' | 'slitherlink' | 'hashi' | 'starbattle' | 'kakuro' | 'sokoban' | 'iceslide' | 'slide' | 'tents' | 'battleships' | 'futoshiki' | 'skyscrapers' | 'akari' | 'klotski' | 'kenken' | 'jigsaw' | 'nurikabe' | 'lits';
+const GAME_IDS: GameId[] = ['sudoku', 'nonogram', 'slitherlink', 'hashi', 'starbattle', 'kakuro', 'sokoban', 'iceslide', 'slide', 'tents', 'battleships', 'futoshiki', 'skyscrapers', 'akari', 'klotski', 'kenken', 'jigsaw', 'nurikabe', 'lits'];
 
 interface GameData {
   clears: Record<string, number>; // "難度-關卡" → 最佳秒數
@@ -43,7 +43,7 @@ interface Data {
 }
 
 const emptyGame = (): GameData => ({ clears: {}, saved: null });
-const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame(), slitherlink: emptyGame(), hashi: emptyGame(), starbattle: emptyGame(), kakuro: emptyGame(), sokoban: emptyGame(), iceslide: emptyGame(), slide: emptyGame(), tents: emptyGame(), battleships: emptyGame(), futoshiki: emptyGame(), skyscrapers: emptyGame(), akari: emptyGame(), klotski: emptyGame(), kenken: emptyGame(), jigsaw: emptyGame(), nurikabe: emptyGame() } });
+const empty = (): Data => ({ v: VERSION, games: { sudoku: emptyGame(), nonogram: emptyGame(), slitherlink: emptyGame(), hashi: emptyGame(), starbattle: emptyGame(), kakuro: emptyGame(), sokoban: emptyGame(), iceslide: emptyGame(), slide: emptyGame(), tents: emptyGame(), battleships: emptyGame(), futoshiki: emptyGame(), skyscrapers: emptyGame(), akari: emptyGame(), klotski: emptyGame(), kenken: emptyGame(), jigsaw: emptyGame(), nurikabe: emptyGame(), lits: emptyGame() } });
 
 function validGame(o: unknown): GameData {
   const x = o as GameData | null;
@@ -191,6 +191,8 @@ export const getAkariSaved = (n: number): NonoSaved | null => validCellsSaved(da
 
 /** 數黑：n×n 格，cells 為 0 空／1 黑／2 打點 */
 export const getNurikabeSaved = (n: number): NonoSaved | null => validCellsSaved(data.games.nurikabe.saved, n * n);
+/** LITS：n×n 格，cells 為 0 空／1 黑／2 打點 */
+export const getLitsSaved = (n: number): NonoSaved | null => validCellsSaved(data.games.lits.saved, n * n);
 
 /** 推冰塊 */
 export const getSokoSaved = (): SokoSaved | null => validSokoSaved(data.games.sokoban.saved);
