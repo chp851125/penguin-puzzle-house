@@ -51,13 +51,18 @@ import skEasy from './data/skyscrapers-easy.json';
 import skMedium from './data/skyscrapers-medium.json';
 import skHard from './data/skyscrapers-hard.json';
 import skExpert from './data/skyscrapers-expert.json';
+import akEasy from './data/akari-easy.json';
+import akMedium from './data/akari-medium.json';
+import akHard from './data/akari-hard.json';
+import akExpert from './data/akari-expert.json';
+import { mountAkari } from './ui/akari';
 import { mountFutoshiki } from './ui/futoshiki';
 import { mountSkyscrapers } from './ui/skyscrapers';
 import { mountBattleships } from './ui/battleships';
 import { mountTents } from './ui/tents';
 import { mountSlide } from './ui/slide';
 import { mountIceSlide } from './ui/iceslide';
-import { GameId, getIceSaved, getSlideSaved, getSokoSaved, getHashiSaved, getKakuroSaved, getStarSaved, getTentSaved, getBattleSaved, getFutoSaved, getSkySaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
+import { GameId, getIceSaved, getSlideSaved, getSokoSaved, getHashiSaved, getKakuroSaved, getStarSaved, getTentSaved, getBattleSaved, getFutoSaved, getSkySaved, getAkariSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
 import { mountHashi } from './ui/hashi';
 import { mountKakuro } from './ui/kakuro';
 import { mountSokoban } from './ui/sokoban';
@@ -65,7 +70,7 @@ import { mountStarBattle } from './ui/starbattle';
 import { mountNonogram } from './ui/nonogram';
 import { mountSlitherlink } from './ui/slitherlink';
 import { mountGame } from './ui/game';
-import { DIFFS, DiffKey, HASHI_SIZE, KAKURO_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, SLIDE_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, TENT_SIZE, BATTLE_SIZE, FUTO_SIZE, SKY_SIZE, STAR_SIZE, showLevels, showLobby } from './ui/screens';
+import { DIFFS, DiffKey, HASHI_SIZE, KAKURO_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, SLIDE_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, TENT_SIZE, BATTLE_SIZE, FUTO_SIZE, SKY_SIZE, AKARI_SIZE, STAR_SIZE, showLevels, showLobby } from './ui/screens';
 import { GameKey, showHelp } from './ui/help';
 import { refreshStage } from './ui/stage';
 import { askConfirm, guard } from './ui/confirm';
@@ -92,6 +97,8 @@ const BATTLE: Record<DiffKey, string[]> = { easy: bsEasy, medium: bsMedium, hard
 const FUTO: Record<DiffKey, string[]> = { easy: fuEasy, medium: fuMedium, hard: fuHard, expert: fuExpert };
 
 const SKY: Record<DiffKey, string[]> = { easy: skEasy, medium: skMedium, hard: skHard, expert: skExpert };
+
+const AKARI: Record<DiffKey, string[]> = { easy: akEasy, medium: akMedium, hard: akHard, expert: akExpert };
 
 const TENTS: Record<DiffKey, string[]> = { easy: tnEasy, medium: tnMedium, hard: tnHard, expert: tnExpert };
 
@@ -208,6 +215,20 @@ function render(st: St, resume = false): void {
         title: `${name}・第 ${n} 關（${size}×${size}）`,
         onBack: () => history.back(),
         onNext: n < SKY[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
+      });
+      return;
+    }
+    if (g === 'akari') {
+      const size = AKARI_SIZE[d];
+      dispose = mountAkari(fresh(), {
+        puzzle: AKARI[d][n - 1],
+        n: size,
+        diff: d,
+        level: n,
+        resume: resume ? getAkariSaved(size) : null,
+        title: `${name}・第 ${n} 關（${size}×${size}）`,
+        onBack: () => history.back(),
+        onNext: n < AKARI[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
       });
       return;
     }
@@ -330,7 +351,7 @@ const nav: Nav = {
   toResume: (g) => {
     const s = getSavedRef(g);
     const dk = s?.d as DiffKey;
-    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : g === 'sokoban' ? getSokoSaved() : g === 'iceslide' ? getIceSaved() : g === 'slide' ? getSlideSaved() : g === 'futoshiki' ? (dk in FUTO_SIZE ? getFutoSaved(FUTO_SIZE[dk]) : null) : g === 'skyscrapers' ? (dk in SKY_SIZE ? getSkySaved(SKY_SIZE[dk]) : null) : g === 'battleships' ? (dk in BATTLE_SIZE ? getBattleSaved(BATTLE_SIZE[dk]) : null) : g === 'tents' ? (dk in TENT_SIZE ? getTentSaved(TENT_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
+    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : g === 'sokoban' ? getSokoSaved() : g === 'iceslide' ? getIceSaved() : g === 'slide' ? getSlideSaved() : g === 'futoshiki' ? (dk in FUTO_SIZE ? getFutoSaved(FUTO_SIZE[dk]) : null) : g === 'skyscrapers' ? (dk in SKY_SIZE ? getSkySaved(SKY_SIZE[dk]) : null) : g === 'battleships' ? (dk in BATTLE_SIZE ? getBattleSaved(BATTLE_SIZE[dk]) : null) : g === 'akari' ? (dk in AKARI_SIZE ? getAkariSaved(AKARI_SIZE[dk]) : null) : g === 'tents' ? (dk in TENT_SIZE ? getTentSaved(TENT_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
     if (s && ok && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(g, s.d as DiffKey, s.n, true);
     else nav.toLobby();
   },

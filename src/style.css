@@ -769,6 +769,20 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 }
 
 /* 不等式：沿用數和的版面，數字鍵數量依盤面大小 */
+/* 燈謎：版面同帳篷 */
+.ak-cell { fill: #fffdf7; stroke: var(--ink-soft); stroke-width: 1; }
+.ak-cell.lit { fill: #fff0a8; }
+.ak-wall { fill: var(--ink); stroke: var(--ink); stroke-width: 1; }
+.ak-clue { font-size: 24px; font-weight: 800; fill: #fffdf7; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-family: inherit; }
+.ak-clue.ok { fill: #8fe0a8; }
+.ak-clue.bad { fill: #ff7b6b; }
+.ak-bulb, .ak-base, .ak-dot { display: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.ak-bulb { fill: #ffc94d; }
+.ak-base { fill: #b9c4d0; }
+.ak-dot { fill: var(--ink-soft); stroke: none; }
+.ak-mark.is-bulb .ak-bulb, .ak-mark.is-bulb .ak-base, .ak-mark.is-dot .ak-dot { display: block; }
+.ak-mark.is-bulb.locked .ak-bulb { fill: #f09a29; }
+.ak-mark.is-bulb.bad .ak-bulb { fill: #ff7b6b; }
 /* 摩天樓：版面同不等式 */
 .sk-cell { fill: #fffdf7; stroke: var(--ink); stroke-width: 2; }
 .sk-cell.given { fill: #d7e5f7; }
