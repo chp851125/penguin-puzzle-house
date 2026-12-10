@@ -1,6 +1,8 @@
 // 大廳、玩法介紹、難度、選關
 import { GAME_COLORS, GAME_ICONS } from '../art/icons';
 import { decorHtml } from './decor';
+import { heroHtml } from './stage';
+import { achSummary, medal, showAchievements } from './achievements';
 import { GameId, clearAll, fmtTime, getBest, getSavedRef, isEnabled, setEnabled } from '../game/records';
 
 export const DIFFS = [
@@ -20,7 +22,7 @@ export const HASHI_SIZE: Record<DiffKey, number> = { easy: 7, medium: 10, hard: 
 export const STAR_SIZE: Record<DiffKey, number> = { easy: 6, medium: 8, hard: 10, expert: 14 };
 export const KAKURO_SIZE: Record<DiffKey, number> = { easy: 6, medium: 8, hard: 10, expert: 12 };
 export const SLIDE_SIZE: Record<DiffKey, number> = { easy: 3, medium: 4, hard: 5, expert: 6 };
-export const JIGSAW_SIZE: Record<DiffKey, number> = { easy: 3, medium: 4, hard: 5, expert: 6 };
+export const JIGSAW_SIZE: Record<DiffKey, number> = { easy: 5, medium: 6, hard: 8, expert: 10 };
 export const TENT_SIZE: Record<DiffKey, number> = { easy: 6, medium: 8, hard: 12, expert: 15 };
 export const BATTLE_SIZE: Record<DiffKey, number> = { easy: 6, medium: 8, hard: 10, expert: 12 };
 export const FUTO_SIZE: Record<DiffKey, number> = { easy: 4, medium: 5, hard: 7, expert: 9 };
@@ -73,11 +75,12 @@ export const GAMES = [
 
 export function showLobby(root: HTMLElement, nav: Nav): void {
   root.innerHTML = `<main class="screen lobby">
-    <h1 class="logo" aria-label="企鵝益智屋">${[...'企鵝益智屋'].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('')}</h1>
+    <h1 class="logo" aria-label="企鵝益智屋">${heroHtml(0)}${[...'企鵝益智屋'].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('')}${heroHtml(1)}</h1>
     <div class="menu">
       <div class="games">${GAMES.map((g) => `<button class="game-card" style="--gc:${GAME_COLORS[g.key]}" data-act="game" data-g="${g.key}"${g.ready ? '' : ' disabled'}><span class="ico">${GAME_ICONS[g.key]}</span>${g.name}${g.ready ? '' : `<small>即將推出</small>`}</button>`).join('')}</div>
     </div>
     <div class="lobby-tools">
+      <button class="btn btn-sub btn-small ach-btn" data-act="ach" aria-label="成就（已獲得 ${achSummary()}）"><span class="ach-ico">${medal('gold', '<path d="M32 33l3.6 7.4l8.1 1l-5.9 5.6l1.5 8l-7.3-4l-7.3 4l1.5-8l-5.9-5.6l8.1-1Z" fill="#fffdf7"/>')}</span><span class="ach-label">成就</span> <b>${achSummary()}</b></button>
       <label class="switch"><input type="checkbox" role="switch" data-act="toggle"${isEnabled() ? ' checked' : ''}><span class="track"><span class="knob"></span></span><span class="switch-text">紀錄 <b>${isEnabled() ? '開' : '關'}</b></span></label>
       <button class="btn btn-danger btn-small" data-act="clear">清除紀錄</button>
     </div>
@@ -115,6 +118,7 @@ export function showLobby(root: HTMLElement, nav: Nav): void {
   });
   bind(root, {
     game: (el) => { const g = el.dataset.g as GameId; if (g in PLAYABLE) nav.toLevels(g); },
+    ach: () => showAchievements(),
     clear: () => ask('確定要清除所有紀錄嗎？通關、最佳時間與未完成盤面都會刪除，並關閉紀錄。', () => {
       clearAll();
       showLobby(root, nav);

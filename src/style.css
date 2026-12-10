@@ -188,11 +188,6 @@ body {
 .tabs .tab.on { box-shadow: 0 0 0 var(--ink); transform: translateY(var(--shadow-y)); background: var(--dc-press); }
 
 /* 左藍右黑的牛仔警長：大隻、淡淡的浮水印，站在左右兩邊；手機版不放 */
-.watermark { --h: min(76vh, 660px, 36vw); position: fixed; z-index: -1; top: 48%; height: var(--h); aspect-ratio: 96 / 108; opacity: 0.16; pointer-events: none; }
-.watermark.left { left: 1vw; transform: translateY(-50%); }
-.watermark.right { right: 1vw; transform: translateY(-50%) scaleX(-1); }
-.watermark svg { width: 100%; height: 100%; display: block; }
-@media (max-width: 899px) { .watermark { display: none; } }
 
 /* 上方「益智屋」浮水印：只在電腦版，放在頂部中央的空白處 */
 .house-mark { display: none; }
@@ -254,7 +249,7 @@ body {
 @media (min-width: 900px) {
   #app { position: relative; z-index: 1; padding-bottom: 160px; }
   .decor { display: none !important; }
-  .stage { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 260px; z-index: 2; pointer-events: none; overflow: hidden; }
+  .stage { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 470px; z-index: 2; pointer-events: none; overflow: hidden; }
   .stage-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: var(--ice); border-top: var(--line) solid var(--ink); }
   .stage-scene { z-index: 0; position: absolute; bottom: 40px; width: 170px; opacity: 0.22; }
   .stage-scene.left { left: 24px; }
@@ -404,8 +399,6 @@ body {
 /* 企鵝：換人淡入、浮水印換動作淡出淡入、更多表演動畫 */
 .walker-in.fresh, .deco-peng { animation: fresh 0.6s ease-out; }
 @keyframes fresh { from { opacity: 0; } }
-.watermark { transition: opacity 0.35s; }
-.watermark.swap { opacity: 0; }
 @media (min-width: 900px) {
   .walker.jump svg { animation: jump 0.9s ease-in-out infinite; }
   .walker.jump-hi svg { animation: jump-hi 1.3s ease-in-out infinite; }
@@ -552,7 +545,6 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .bs-f.bad b, .bs-f.bad { color: var(--danger); }
 
 /* 遊戲畫面：浮水印更淡；標題與計時加底色，比較明顯 */
-body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 .game .topbar .game-title, .levels-screen .topbar h2 { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 3px 14px; font-weight: 800; color: var(--ink); }
 .game .topbar .game-title { margin: 0; }
 .nono { padding-top: 4px; gap: 6px; }
@@ -596,11 +588,11 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
   transform: rotate(var(--r));
   animation: logo-bob 3.4s ease-in-out calc(var(--i) * 0.2s) infinite;
 }
-.logo span:nth-child(1) { --c: #8ccff0; --r: -6deg; }
-.logo span:nth-child(2) { --c: #ffd45c; --r: 4deg; }
-.logo span:nth-child(3) { --c: #9fdcb8; --r: -3deg; }
-.logo span:nth-child(4) { --c: #ffab9e; --r: 5deg; }
-.logo span:nth-child(5) { --c: #c3b2ea; --r: -4deg; }
+.logo span:nth-of-type(1) { --c: #8ccff0; --r: -6deg; }
+.logo span:nth-of-type(2) { --c: #ffd45c; --r: 4deg; }
+.logo span:nth-of-type(3) { --c: #9fdcb8; --r: -3deg; }
+.logo span:nth-of-type(4) { --c: #ffab9e; --r: 5deg; }
+.logo span:nth-of-type(5) { --c: #c3b2ea; --r: -4deg; }
 @keyframes logo-bob { 0%, 100% { transform: rotate(var(--r)) translateY(0); } 50% { transform: rotate(var(--r)) translateY(-0.08em); } }
 
 /* 卡片統一：底部實色厚度＋柔和投影 */
@@ -643,7 +635,7 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
 
   /* 走道企鵝：影子、睡覺、滑行、張望 */
   .walker-shadow { position: absolute; left: 16%; right: 16%; bottom: -3px; height: 7px; border-radius: 50%; background: rgba(68, 88, 122, 0.2); }
-  .walker-in { position: relative; transition: transform 0.2s; }
+  .walker-in { position: relative; }
   .walker.sliding svg { transform: translateY(-34%) rotate(80deg); }
   .walker.sliding .walker-shadow { left: -10%; right: -10%; }
   .walker.look svg { animation: look 2.2s ease-in-out infinite; }
@@ -912,3 +904,204 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
   .jigsaw .sl-box { --W: var(--jw); }
   .jigsaw .jg-ref { width: 100%; }
 }
+
+/* ===== 企鵝：眨眼、走路時腳步與翅膀擺動、轉身 ===== */
+.pg-eye { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 5s infinite; }
+.walker:nth-child(odd) .pg-eye, .deco-peng:nth-child(2) .pg-eye { animation-duration: 6.3s; animation-delay: -2.4s; }
+.walker:nth-child(3n) .pg-eye, .hero-1 .pg-eye { animation-duration: 4.2s; animation-delay: -1.1s; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@media (min-width: 900px) {
+  .walker .ft, .walker .flp { transform-box: fill-box; }
+  .walker.walking .ft1 { animation: foot 0.35s ease-in-out infinite alternate; }
+  .walker.walking .ft2 { animation: foot 0.35s ease-in-out infinite alternate-reverse; }
+  .walker.running .ft1 { animation: foot 0.16s linear infinite alternate; }
+  .walker.running .ft2 { animation: foot 0.16s linear infinite alternate-reverse; }
+  @keyframes foot { 0% { transform: translate(-4px, 0); } 50% { transform: translate(0, -3px); } 100% { transform: translate(4px, 0); } }
+  .walker.walking .flp, .walker.running .flp { transform-origin: 50% 8%; animation: flap 0.35s ease-in-out infinite alternate; }
+  .walker.running .flp { animation-duration: 0.16s; }
+  @keyframes flap { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+  .walker.turning svg { animation: turn-hop 0.26s ease-out; }
+  @keyframes turn-hop { 0% { transform: translateY(0) scaleX(0.9); } 45% { transform: translateY(-7px) scaleX(1.04); } 100% { transform: translateY(0) scaleX(1); } }
+
+  /* 主角：站在走道後排、窗戶前面；只出現在內容兩側的空位 */
+  .hero { position: absolute; bottom: 30px; width: var(--hw, 170px); z-index: 1; pointer-events: auto; cursor: pointer; }
+  .hero[hidden] { display: none; }
+  .hero-in { position: relative; z-index: 1; }
+  .hero-in svg { width: 100%; height: auto; display: block; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }
+  .hero-1 .hero-in svg { animation-delay: -1.6s; }
+  @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, 0.975); } }
+  .hero:hover .hero-in svg { animation: hop 0.5s ease-in-out 2; }
+  .hero-shadow { position: absolute; left: 14%; right: 14%; bottom: -4px; height: 12px; border-radius: 50%; background: rgba(68, 88, 122, 0.22); }
+  .hero .bubble { z-index: 2; font-size: 15px; bottom: calc(100% + 2px); }
+  /* 窗戶：拱形窗＋粉紅窗簾＋窗台，窗外是藍天白雲 */
+  .hero-win {
+    position: absolute; left: 6%; right: 6%; bottom: calc(var(--hw, 170px) * 0.62); height: calc(var(--hw, 170px) * 0.9);
+    border: 5px solid var(--ink); border-radius: 999px 999px 10px 10px;
+    background:
+      radial-gradient(circle at 30% 34%, #fff 0 9%, transparent 10%),
+      radial-gradient(circle at 42% 30%, #fff 0 11%, transparent 12%),
+      radial-gradient(circle at 72% 58%, #fff 0 7%, transparent 8%),
+      linear-gradient(#bfe6f5, #e6f4fb);
+    box-shadow: 0 7px 0 -1px #e6c999, 0 7px 0 2px var(--ink);
+  }
+  .hero-win::before, .hero-win::after { content: ''; position: absolute; top: 18%; bottom: 0; width: 26%; background: #ffc2c7; border: 3px solid var(--ink); }
+  .hero-win::before { left: -3px; border-radius: 0 0 40px 0; border-left: 0; }
+  .hero-win::after { right: -3px; border-radius: 0 0 0 40px; border-right: 0; }
+}
+/* 大廳標題兩側的小主角（大主角站不下時才出現） */
+.logo-hero { display: inline-block; width: 1.02em; align-self: flex-end; margin: 0 0.08em -0.06em; cursor: pointer; }
+.logo-hero svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }
+.logo-hero-1 svg { animation-delay: -1.6s; }
+.has-heroes .logo-hero { display: none; }
+.logo-hero.fresh, .hero-in.fresh { animation: fresh 0.5s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .pg-eye, .logo-hero svg, .hero-in svg, .walker .ft, .walker .flp { animation: none !important; }
+}
+
+/* ===== 工具區：統一的圖示方塊；電腦版是一張有小企鵝坐在上面的工具卡 ===== */
+.tools .tb { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 56px; padding: 4px 2px; border-radius: 16px; font-size: 12px; line-height: 1.1; }
+.tools .tb i { font-style: normal; font-size: 20px; line-height: 1.1; }
+.tools .tb i.ic svg { display: block; width: 24px; height: 24px; }
+.tools .tb .cnt { position: absolute; top: -6px; right: -6px; min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--danger); border: 2px solid var(--ink); color: #fff; font-size: 12px; line-height: 16px; text-align: center; }
+.tools .tb.on, .tools .tb[aria-pressed="true"] { background: var(--butter); }
+.game:not(.nono) .tools .tb { flex: 1 1 0; min-width: 0; padding: 4px 0; }
+.game .tools .btn-danger.tb { grid-column: auto; }
+.dock-peng { display: none; }
+@media (min-width: 900px) {
+  .nono { grid-template-columns: var(--bs) 168px; }
+  .nono.kakuro, .nono.sokoban { grid-template-columns: var(--bs) 184px; }
+  .game .side, .nono .side {
+    position: relative; align-self: center; margin-top: 40px; padding: 14px 12px 12px; gap: 12px;
+    background-color: var(--card); background-image: radial-gradient(rgba(197, 138, 69, 0.12) 1.3px, transparent 1.5px); background-size: 16px 16px;
+    border: var(--line) solid var(--ink); border-radius: var(--radius-l); box-shadow: var(--card-shadow);
+  }
+  .game .side .tools, .nono .tools { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 8px; flex-direction: unset; }
+  .nono .tools [data-act="restart"] { margin-top: 0; }
+  /* 重來＋下一關固定在最後一列；前面剩單一個的方塊撐滿一列 */
+  .nono .tools > .tb:nth-child(odd):has(+ [data-act="restart"]) { grid-column: 1 / -1; }
+  .nono .tools [data-act="restart"]:last-child { grid-column: 1 / -1; }
+  .game:not(.nono) .side .tools { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .side > :not(.dock-peng) + .tools { border-top: 2px dashed rgba(74, 58, 46, 0.22); padding-top: 12px; }
+  .jigsaw .tools { grid-template-columns: 1fr; }
+  .jigsaw .tools > .tb:nth-child(odd):has(+ [data-act="restart"]) { grid-column: auto; }
+  .dock-peng { display: block; position: absolute; top: -47px; right: 12px; width: 50px; pointer-events: none; }
+  .dock-peng svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .game .side .timer { margin: 0 auto; }
+}
+
+/* ===== 暫停選單（Esc） ===== */
+.menu-btn {
+  position: fixed; top: 10px; right: 58px; z-index: 5; width: 40px; height: 40px; padding: 0 9px;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  border: var(--line) solid var(--ink); border-radius: 50%; background: var(--card); cursor: pointer; box-shadow: 0 3px 0 var(--ink);
+}
+.menu-btn span { display: block; height: 3px; border-radius: 2px; background: var(--ink); }
+.menu-btn:active { transform: translateY(3px); box-shadow: none; }
+.menu-btn[hidden] { display: none; }
+@media (max-width: 899px) { .menu-btn { display: none; } }
+.pause-modal { z-index: 25; }
+.pause-card { width: min(360px, 100%); position: relative; padding-top: 34px; }
+.pause-card h3 { margin: 0; font-size: 24px; }
+.pause-peng { position: absolute; left: 50%; top: -58px; width: 84px; translate: -50% 0; }
+.pause-peng svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pause-title { margin: 2px 0 6px; color: var(--ink-soft); font-size: 15px; }
+.pause-note { margin: 0 0 8px; font-size: 13px; color: var(--ink-soft); line-height: 1.45; }
+.pause-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.pause-btns .btn { padding: 8px 6px; white-space: nowrap; }
+.pause-main, .pause-wide { grid-column: 1 / -1; }
+.pause-main { font-size: 19px; }
+.pause-key { margin: 10px 0 0; font-size: 12px; color: var(--ink-soft); }
+
+/* ===== 成就 ===== */
+.ach-btn { display: inline-flex; align-items: center; gap: 4px; }
+.ach-btn b { font-size: 12px; color: var(--ink-soft); }
+.ach-ico { display: inline-block; width: 22px; margin: -6px 0 -4px -4px; }
+.ach-ico svg { display: block; width: 100%; height: auto; }
+@media (max-width: 560px) { .ach-btn .ach-label { display: none; } .lobby-tools { gap: 6px; } }
+.ach-modal { z-index: 20; }
+.ach-card { width: min(640px, 100%); height: min(680px, 100%); max-width: 640px; display: flex; flex-direction: column; text-align: left; }
+.ach-card h2 { margin: 0; text-align: center; font-size: 24px; }
+.ach-sum { margin: 4px 0 6px; text-align: center; font-size: 14px; color: var(--ink-soft); }
+.ach-sum b { color: var(--ink); font-size: 16px; }
+.ach-tip { margin: 0 0 6px; padding: 6px 10px; border-radius: var(--radius-m); background: var(--ice); font-size: 13px; line-height: 1.4; }
+.ach-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 6px 4px 0; scrollbar-gutter: stable; }
+.ach-body h3 { margin: 14px 0 8px; font-size: 18px; }
+.ach-body h3 small { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.ach-medal svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ach-special { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ach-big { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 10px 10px 12px; border: var(--line) solid var(--ink); border-radius: var(--radius-l); background: linear-gradient(#e6f4fb, #fffdf7); }
+.ach-big:first-child { background: linear-gradient(#e8e9ef, #fffdf7); }
+.ach-big .ach-medal { width: 84px; }
+.ach-big b { font-size: 18px; }
+.ach-big span { font-size: 12px; color: var(--ink-soft); line-height: 1.35; }
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 8px; }
+.ach { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border: 2px solid var(--ink); border-radius: var(--radius-m); background: var(--card); }
+.ach .ach-medal { flex: 0 0 44px; }
+.ach-info { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.ach-info b { font-size: 15px; }
+.ach-info span { font-size: 12px; color: var(--ink-soft); line-height: 1.3; }
+.ach em, .ach-big em { font-style: normal; font-size: 12px; font-weight: 800; color: #2e9e57; }
+.ach-bar { display: block; height: 7px; margin-top: 3px; border-radius: 4px; background: #eee5d8; border: 1.5px solid var(--ink); overflow: hidden; width: 100%; }
+.ach-bar i { display: block; height: 100%; background: #9fdcb8; }
+.ach-big .ach-bar { max-width: 180px; }
+.ach small, .ach-big small { font-size: 11px; color: var(--ink-soft); }
+.ach:not(.got) .ach-medal, .ach-big:not(.got) .ach-medal, .ach-game:not(.got) .ach-medal { filter: grayscale(1); opacity: 0.4; }
+.ach.got { background: #fffbe8; }
+.ach-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.ach-game { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 2px 6px; border-radius: var(--radius-m); }
+.ach-game .ach-medal { width: 52px; }
+.ach-game b { font-size: 13px; }
+.ach-game small { font-size: 10.5px; color: var(--ink-soft); }
+.ach-toast {
+  position: fixed; top: 60px; right: 12px; z-index: 40; display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px 8px 10px; background: var(--card); border: var(--line) solid var(--ink); border-radius: var(--radius-l);
+  box-shadow: var(--card-shadow); animation: toast-in 0.4s cubic-bezier(.3, 1.5, .5, 1); transition: opacity 0.4s, translate 0.4s;
+}
+.ach-toast.out { opacity: 0; translate: 30px 0; }
+.ach-toast .ach-medal { width: 40px; }
+.ach-toast small { display: block; font-size: 12px; color: #d9822b; }
+.ach-toast b { font-size: 17px; }
+@keyframes toast-in { from { opacity: 0; translate: 40px 0; } }
+@media (max-width: 480px) { .ach-special { grid-template-columns: 1fr; } .ach-grid { grid-template-columns: 1fr; } }
+
+/* ===== 推冰塊：溫暖的冰塊倉庫（木地板、冰磚牆、有小臉的冰塊、粉紅目標框） ===== */
+.soko .sl-bg { fill: #f3d9b8; }
+.soko .sk-floor { fill: #f8e7cf; }
+.soko .sk-floor.alt { fill: #f3dcbd; }
+.sk-plank { fill: none; stroke: #d9b48a; stroke-width: 1.4; stroke-opacity: 0.55; }
+.soko .sb-lines line { stroke: #c9a274; stroke-opacity: 0.35; }
+.soko .sk-wall { fill: #d9effa; stroke: var(--ink); stroke-width: 2.5; }
+.sk-brick { fill: none; stroke: #8fb9d3; stroke-width: 1.6; stroke-linecap: round; }
+.sk-target { fill: rgba(255, 194, 199, 0.35); stroke: #f08a7a; stroke-width: 2.5; stroke-dasharray: 5 4; }
+.sk-flake { fill: none; stroke: #f08a7a; stroke-width: 2.2; stroke-linecap: round; }
+.soko .sk-box-body { fill: #bfe6f7; }
+.soko .sk-box.on .sk-box-body { fill: #b8f0cf; }
+.sk-face circle { fill: var(--ink); }
+.sk-face path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.sk-f-blush { fill: #ff9aa8; opacity: 0.7; }
+.sk-f-happy { display: none; }
+.sk-box.on .sk-f-open { display: none; }
+.sk-box.on .sk-f-happy { display: inline; }
+.soko .sk-steps { background: #ffd9c2; }
+.sk-pg svg { overflow: visible; }
+
+/* ===== 冰面滑行：亮晶晶的結冰湖面（反光、冰裂紋、雪石頭、冰釣洞） ===== */
+.ice .sl-bg { fill: #8ccff0; }
+.ice-lake { fill: url(#ice-lake); }
+.ice-shine { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0.55; }
+.ice-crack { fill: none; stroke: #6fb3d8; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
+.ice .ice-lines line { stroke: #fff; stroke-opacity: 0.55; stroke-width: 1.2; }
+.ice-rock { fill: #c3ccd6; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.ice-rock-line { fill: none; stroke: #8a96a3; stroke-width: 2; stroke-linecap: round; }
+.ice-hole { fill: #2f6fa8; stroke: var(--ink); stroke-width: 2.5; }
+.ice-ripple { fill: none; stroke: #8ccff0; stroke-width: 2.5; stroke-linecap: round; }
+.ice-fish { fill: #ffab9e; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; transform-box: fill-box; transform-origin: 50% 100%; animation: fish-jump 1.8s ease-in-out infinite; }
+@keyframes fish-jump { 0%, 100% { transform: translateY(4px) rotate(-12deg); } 50% { transform: translateY(-4px) rotate(12deg); } }
+.ice-trail { fill: none; stroke: #fff; stroke-width: 10; stroke-linecap: round; opacity: 0; }
+.ice-trail.fade { animation: trail 0.9s ease-out; }
+@keyframes trail { from { opacity: 0.8; } to { opacity: 0; } }
+.ice .sk-steps { background: #cfeaf5; }
+@media (prefers-reduced-motion: reduce) { .ice-fish { animation: none; } }
+@media (min-width: 900px) { .hero.no-win .hero-win { display: none; } }
+/* 手機版工具區不是卡片：不要殘留卡片陰影（會變成一塊淡淡的底與一條黑線） */
+@media (max-width: 899px) { .game .side { box-shadow: none; background: none; border: 0; } }

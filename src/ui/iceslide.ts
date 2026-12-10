@@ -4,6 +4,7 @@ import { SokoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } 
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { parseLevel, slide, solve } from '../game/iceslide';
+import { Pose, poseSvg } from '../art/penguins';
 
 export const ICE_HINTS = 3;
 
@@ -28,6 +29,14 @@ function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
 }
 
 const ARROWS = ['↑', '→', '↓', '←'];
+/** 冰面滑行的主角：圍圍巾的黑色企鵝 */
+const HERO = 'friend-scarf:9';
+/** 棋盤上的企鵝：用主角畫法縮小放進一格；flip＝朝左；rot＝趴著滑（側面旋轉） */
+const pgSvg = (id: string, pose: Pose, flip: boolean, rot = 0): string => {
+  const inner = poseSvg(id, pose).replace('<svg ', '<svg x="1" y="-8" width="46" height="52" ');
+  return `<ellipse cx="24" cy="44" rx="15" ry="3.5" class="sk-shadow"/><g transform="${flip ? 'translate(48 0) scale(-1 1) ' : ''}${rot ? `translate(0 10) rotate(${rot} 24 30)` : ''}">${inner}</g>`;
+};
+
 
 export function mountIceSlide(root: HTMLElement, opts: IceOptions): () => void {
   const L = parseLevel(opts.puzzle);
@@ -42,7 +51,7 @@ export function mountIceSlide(root: HTMLElement, opts: IceOptions): () => void {
   let finished = false;
 
   root.innerHTML = `
-    <main class="game nono sokoban iceslide">
+    <main class="game nono sokoban iceslide ice">
       <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${opts.title}</h2><span class="timer" aria-label="計時">00:00</span><p class="hint-msg" aria-live="polite"></p></div>
       <div class="ng-wrap"><div class="sl-box"></div></div>
       <div class="side">
@@ -86,29 +95,50 @@ export function mountIceSlide(root: HTMLElement, opts: IceOptions): () => void {
   svg.append(svgEl('rect', { x: 2, y: 2, width: W - 4, height: H - 4, rx: 12, class: 'sl-bg' }));
   const px = (i: number) => M + (i % w) * U;
   const py = (i: number) => M + Math.floor(i / w) * U;
-  for (let i = 0; i < N; i++) {
-    const x = px(i), y = py(i);
-    svg.append(svgEl('rect', { x, y, width: U, height: U, class: 'sk-floor' }));
-    if (i === L.goal) {
-      svg.append(svgEl('ellipse', { cx: x + U / 2, cy: y + U / 2 + 1, rx: 17, ry: 15, class: 'sk-hole' }));
-      svg.append(svgEl('path', { d: `M${x + 14} ${y + 24}q6-5 12 0`, class: 'sk-hole-hl' }));
-    }
+  // 結冰的湖面：一整片漸層冰＋反光斜線＋幾道冰裂紋
+  const defs = svgEl('defs');
+  defs.innerHTML = `<linearGradient id="ice-lake" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f8ff"/><stop offset=".55" stop-color="#bfe6f7"/><stop offset="1" stop-color="#9ad3ee"/></linearGradient>`;
+  svg.append(defs);
+  svg.append(svgEl('rect', { x: M, y: M, width: w * U, height: h * U, rx: 6, class: 'ice-lake' }));
+  let seed = w * 131 + h * 17 + L.goal;
+  const rnd = (): number => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  for (let k = 0; k < w + h; k++) {
+    const x = M + rnd() * w * U, y = M + rnd() * h * U, len = 14 + rnd() * 34;
+    svg.append(svgEl('path', { d: `M${x} ${y}l${len} ${-len}`, class: 'ice-shine' }));
   }
-  const lines = svgEl('g', { class: 'sb-lines' });
+  for (let k = 0; k < Math.round((w * h) / 30); k++) {
+    const x = M + rnd() * w * U, y = M + rnd() * h * U;
+    svg.append(svgEl('path', { d: `M${x} ${y}l${8 + rnd() * 10} ${4 + rnd() * 6}l${4 + rnd() * 8} ${-8 - rnd() * 6}M${x + 10} ${y + 6}l${-2 - rnd() * 6} ${8 + rnd() * 6}`, class: 'ice-crack' }));
+  }
+  {
+    // 終點：冰釣洞＋跳出來的小魚
+    const x = px(L.goal), y = py(L.goal);
+    svg.append(svgEl('ellipse', { cx: x + U / 2, cy: y + U / 2 + 4, rx: 18, ry: 13, class: 'ice-hole' }));
+    svg.append(svgEl('path', { d: `M${x + 13} ${y + 29}q11-6 22 0`, class: 'ice-ripple' }));
+    const fish = svgEl('path', { d: `M${x + 17} ${y + 14}q8-10 16 0q-8 10-16 0ZM${x + 33} ${y + 14}l6-5v10Z`, class: 'ice-fish' });
+    svg.append(fish);
+  }
+  const lines = svgEl('g', { class: 'sb-lines ice-lines' });
   for (let k = 1; k < w; k++) lines.append(svgEl('line', { x1: M + k * U, y1: M, x2: M + k * U, y2: M + h * U }));
   for (let k = 1; k < h; k++) lines.append(svgEl('line', { x1: M, y1: M + k * U, x2: M + w * U, y2: M + k * U }));
   svg.append(lines);
   for (let i = 0; i < N; i++) {
     if (!L.rock[i]) continue;
     const x = px(i), y = py(i);
-    svg.append(svgEl('rect', { x: x + 3, y: y + 3, width: U - 6, height: U - 6, rx: 10, class: 'sk-box-body ice-rock' }));
-    svg.append(svgEl('path', { d: `M${x + 11} ${y + 17}l8-5M${x + 11} ${y + 26}l16-10`, class: 'sk-box-shine' }));
+    // 障礙：頂著雪的圓石頭（形狀稍有變化）
+    const v = (i * 7) % 5;
+    svg.append(svgEl('path', { d: `M${x + 4} ${y + 40}q-3-${16 + v} ${8 + v}-${26 + v}q10-${10 - v} ${22 - v} -2q10 ${6 + v} ${8} ${28 + v}q-${18} ${6} -${38 - v} 0Z`, class: 'ice-rock' }));
+    svg.append(svgEl('path', { d: `M${x + 10} ${y + 17 - v / 2}q8-${10 - v / 2} 18-6q6 1 9 6q-7 4-12 1q-6 4-11 1q-3 1-4-2Z`, class: 'sk-snow' }));
+    svg.append(svgEl('path', { d: `M${x + 15} ${y + 30}q4 3 9 1`, class: 'ice-rock-line' }));
   }
 
   // 企鵝（正面）
   const pg = svgEl('g', { class: 'sk-pg' });
-  pg.innerHTML = `<ellipse cx="24" cy="44" rx="15" ry="3" class="sk-shadow"/><ellipse cx="12" cy="30" rx="4" ry="9" transform="rotate(14 12 30)" class="sk-pg-body"/><ellipse cx="36" cy="30" rx="4" ry="9" transform="rotate(-14 36 30)" class="sk-pg-body"/><ellipse cx="17" cy="42" rx="5" ry="2.6" class="sk-pg-foot"/><ellipse cx="31" cy="42" rx="5" ry="2.6" class="sk-pg-foot"/><ellipse cx="24" cy="25" rx="13" ry="16" class="sk-pg-body"/><ellipse cx="24" cy="29" rx="8.5" ry="11" class="sk-pg-belly"/><circle cx="19.5" cy="17" r="3.4" class="sk-pg-eye"/><circle cx="28.5" cy="17" r="3.4" class="sk-pg-eye"/><circle cx="20" cy="17.4" r="1.5" class="sk-pg-pupil"/><circle cx="28" cy="17.4" r="1.5" class="sk-pg-pupil"/><path d="M21 21.5h6l-3 4Z" class="sk-pg-beak"/><ellipse cx="16" cy="22" rx="2.2" ry="1.4" class="sk-pg-blush"/><ellipse cx="32" cy="22" rx="2.2" ry="1.4" class="sk-pg-blush"/>`;
+  pg.innerHTML = pgSvg(HERO, 'stand', false);
+  const trailEl = svgEl('path', { class: 'ice-trail', d: '' });
+  svg.append(trailEl);
   svg.append(pg);
+  let slideTimer = 0;
   root.querySelector('.sl-box')!.append(svg);
 
   const winEl = root.querySelector<HTMLElement>('.win-modal')!;
@@ -164,7 +194,21 @@ export function mountIceSlide(root: HTMLElement, opts: IceOptions): () => void {
   let lastPos = player;
   function render(): void {
     const dist = Math.abs(player % w - lastPos % w) + Math.abs(Math.floor(player / w) - Math.floor(lastPos / w));
-    pg.style.transitionDuration = `${Math.min(0.5, 0.08 + dist * 0.045)}s`;
+    const dur = Math.min(0.5, 0.08 + dist * 0.045);
+    pg.style.transitionDuration = `${dur}s`;
+    // 滑行中：趴下用肚子滑（左右滑是側面趴著），身後留一道冰痕；停下來再站起來
+    window.clearTimeout(slideTimer);
+    const done = player === L.goal;
+    if (dist > 0) {
+      const last = moves[moves.length - 1];
+      const flip = last === 3, horiz = last === 1 || last === 3;
+      pg.innerHTML = horiz ? pgSvg(HERO, 'side', flip, 80) : pgSvg(HERO, last === 2 ? 'wow' : 'stand', false);
+      trailEl.setAttribute('d', `M${px(lastPos) + U / 2} ${py(lastPos) + U / 2 + 10}L${px(player) + U / 2} ${py(player) + U / 2 + 10}`);
+      trailEl.classList.remove('fade');
+      void trailEl.getBoundingClientRect();
+      trailEl.classList.add('fade');
+      slideTimer = window.setTimeout(() => { pg.innerHTML = pgSvg(HERO, done ? 'cheer' : horiz ? 'side' : 'stand', flip && !done); }, dur * 1000);
+    } else if (!moves.length) pg.innerHTML = pgSvg(HERO, 'stand', false);
     lastPos = player;
     pg.style.transform = `translate(${px(player)}px, ${py(player)}px)`;
     stepsEl.textContent = String(moves.length);

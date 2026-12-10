@@ -25,7 +25,7 @@ const TALL = { w: 660, h: 1300, fx: 30, fy: 20, trays: [{ x: 0, y: 640, w: 660, 
 
 export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void {
   const [seed, mix] = opts.puzzle.split('|');
-  const order = [...mix].map((c) => parseInt(c, 36)); // 散放順序
+  const order = (mix.match(/../g) ?? []).map((c) => parseInt(c, 36)); // 散放順序（每片 2 位 36 進位）
   const N = order.length;
   const n = Math.round(Math.sqrt(N));
   const S = PIC / n;
@@ -151,19 +151,19 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
     st.off = order.map(() => [0, 0]);
   }
 
-  // 存檔：每片一個數字＝100 ＋ 所屬的塊（已固定在框裡的記 36）
+  // 存檔：每片一個數字＝1000 ＋ 所屬的塊（已固定在框裡的記 999）
   function persist(): void {
     if (finished || won || !touched) return;
-    const moves = st.group.map((g, i) => 100 + (st.locked[i] ? 36 : g));
+    const moves = st.group.map((g, i) => 1000 + (st.locked[i] ? 999 : g));
     saveProgress('jigsaw', { d: opts.diff, n: opts.level, moves, secs, hints });
   }
 
   reset();
   const rs = opts.resume;
-  if (rs && rs.d === opts.diff && rs.n === opts.level && rs.moves.length === N && rs.moves.every((v) => v >= 100)) {
+  if (rs && rs.d === opts.diff && rs.n === opts.level && rs.moves.length === N && rs.moves.every((v) => v >= 1000)) {
     rs.moves.forEach((v, i) => {
-      if (v - 100 === 36) st.locked[i] = true;
-      else if (v - 100 < N) st.group[i] = v - 100;
+      if (v - 1000 === 999) st.locked[i] = true;
+      else if (v - 1000 < N) st.group[i] = v - 1000;
     });
     hints = Math.max(0, Math.min(JIGSAW_HINTS, rs.hints));
     secs = Math.max(0, Math.floor(rs.secs));

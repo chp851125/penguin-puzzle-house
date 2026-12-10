@@ -95,11 +95,14 @@ import { mountStarBattle } from './ui/starbattle';
 import { mountNonogram } from './ui/nonogram';
 import { mountSlitherlink } from './ui/slitherlink';
 import { mountGame } from './ui/game';
-import { DIFFS, DiffKey, JIGSAW_SIZE, HASHI_SIZE, KAKURO_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, SLIDE_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, TENT_SIZE, BATTLE_SIZE, FUTO_SIZE, KENKEN_SIZE, SKY_SIZE, AKARI_SIZE, NURIKABE_SIZE, LITS_SIZE, STAR_SIZE, showLevels, showLobby } from './ui/screens';
+import { PLAYABLE, DIFFS, DiffKey, JIGSAW_SIZE, HASHI_SIZE, KAKURO_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, SLIDE_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, TENT_SIZE, BATTLE_SIZE, FUTO_SIZE, KENKEN_SIZE, SKY_SIZE, AKARI_SIZE, NURIKABE_SIZE, LITS_SIZE, STAR_SIZE, showLevels, showLobby } from './ui/screens';
 import { GameKey, showHelp } from './ui/help';
 import { refreshStage } from './ui/stage';
 import { askConfirm, guard } from './ui/confirm';
 import { installPointerScroll } from './ui/pointer';
+import { closePause, isPauseOpen, openPause } from './ui/pause';
+import { enhanceGame } from './ui/dock';
+import { installAchievements } from './ui/achievements';
 
 const DATA: Record<DiffKey, { p: string; s: string }[]> = { easy, medium, hard, expert };
 
@@ -152,9 +155,20 @@ helpBtn.setAttribute('aria-label', '玩法介紹');
 helpBtn.addEventListener('click', () => showHelp(helpGame));
 document.body.append(helpBtn);
 
+// 遊戲中（電腦版）右上角「☰」：打開暫停選單（同 Esc）
+const menuBtn = document.createElement('button');
+menuBtn.className = 'menu-btn';
+menuBtn.innerHTML = '<span></span><span></span><span></span>';
+menuBtn.setAttribute('aria-label', '暫停選單（Esc）');
+menuBtn.title = '暫停選單（Esc）';
+menuBtn.hidden = true;
+menuBtn.addEventListener('click', () => pause());
+document.body.append(menuBtn);
+
 // 每次換畫面先清掉上一個畫面（含遊戲的鍵盤監聽），並換成新的容器移除舊的點擊監聽
 function fresh(): HTMLElement {
   if (dispose) { dispose(); dispose = null; }
+  closePause();
   const el = document.createElement('div');
   app.replaceChildren(el);
   window.scrollTo(0, 0);
@@ -166,8 +180,41 @@ function fresh(): HTMLElement {
 type St = { s: 'exit' } | { s: 'lobby' } | { s: 'levels'; g: GameId; d?: DiffKey } | { s: 'game'; g: GameId; d: DiffKey; n: number };
 let current: St = { s: 'lobby' };
 let exiting = false;
+let skipGuard = false; // 從暫停選單離開：選單裡已說明過，不再跳離開確認
+
+/** 該遊戲該難度的關卡數 */
+const capOf = (g: GameId, d: DiffKey): number => LEVEL_CAP[`${g}-${d}`] ?? LEVELS;
+
+function pause(): void {
+  if (current.s !== 'game' || isPauseOpen()) return;
+  const { g, d, n } = current;
+  const name = DIFFS.find((x) => x.key === d)!.name;
+  openPause({
+    title: `${PLAYABLE[g]}・${name}・第 ${n} 關`,
+    unfinished: guard.unfinished(),
+    restart: () => app.querySelector<HTMLElement>('[data-act="restart"]')?.click(),
+    prev: n > 1 ? () => nav.toGame(g, d, n - 1, false, true) : null,
+    next: n < capOf(g, d) ? () => nav.toGame(g, d, n + 1, false, true) : null,
+    levels: () => { skipGuard = true; history.back(); },
+    lobby: () => { skipGuard = true; history.go(-2); },
+  });
+}
+
+// Esc：遊戲中沒有其他視窗時打開暫停選單（其他視窗開著時交給該視窗自己關）
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || current.s !== 'game' || isPauseOpen()) return;
+  if (document.querySelector('.modal:not([hidden])')) return;
+  e.preventDefault();
+  pause();
+}, true);
 
 function render(st: St, resume = false): void {
+  renderScreen(st, resume);
+  menuBtn.hidden = st.s !== 'game';
+  if (st.s === 'game') enhanceGame(app);
+}
+
+function renderScreen(st: St, resume = false): void {
   current = st;
   if (st.s === 'lobby' || st.s === 'exit') {
     helpGame = null;
@@ -469,7 +516,9 @@ window.addEventListener('popstate', async (e) => {
     else history.pushState({ s: 'lobby' } satisfies St, '');
     return;
   }
-  if (current.s === 'game' && guard.unfinished()) {
+  const skip = skipGuard;
+  skipGuard = false;
+  if (current.s === 'game' && !skip && guard.unfinished()) {
     if (!(await askConfirm(leaveMsg(), '離開', '繼續玩'))) {
       history.pushState(current, '');
       return;
@@ -484,6 +533,7 @@ window.addEventListener('beforeunload', (e) => {
 });
 
 installPointerScroll();
+installAchievements();
 
 // 底部放一筆「離開確認」用的歷史，再放大廳
 history.replaceState({ s: 'exit' } satisfies St, '');

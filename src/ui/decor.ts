@@ -1,5 +1,5 @@
 // 企鵝與場景輪替：種類與顏色都隨機，不連續重複；只放在空白處
-import { COLORS, FRIEND_KINDS, HERO_COLORS, PENGUINS, SUPPORT_KINDS, PenguinId, canSide, poseSvg, randomPoseFor } from '../art/penguins';
+import { COLORS, FRIEND_KINDS, HERO_COLORS, PENGUINS, PUZZLE_KINDS, SUPPORT_KINDS, PenguinId, canSide, poseSvg, randomPoseFor } from '../art/penguins';
 import { SCENES, SCENE_IDS, SceneId } from '../art/scenes';
 
 let lastScene: SceneId | null = null;
@@ -22,8 +22,13 @@ export function pickPenguins(n: number): PenguinId[] {
   const hero = pickDifferent(HERO_COLORS, lastHero);
   lastHero = hero;
   const colors = COLORS.map((_, i) => i).filter((i) => i !== hero).sort(() => Math.random() - 0.5);
-  const kinds = [...SUPPORT_KINDS].sort(() => Math.random() - 0.5);
-  const friends = [...FRIEND_KINDS].sort(() => Math.random() - 0.5);
+  // 益智主題的配件排在前面，比較常出現
+  const puzzleFirst = <T extends string>(a: T[]): T[] => {
+    const r = [...a].sort(() => Math.random() - 0.5);
+    return [...r.filter((k) => (PUZZLE_KINDS as string[]).includes(k)), ...r.filter((k) => !(PUZZLE_KINDS as string[]).includes(k))];
+  };
+  const kinds = puzzleFirst(SUPPORT_KINDS);
+  const friends = puzzleFirst(FRIEND_KINDS);
   const out: PenguinId[] = [`sheriff:${hero}`];
   for (let i = 1; i < n; i++) {
     // 多數是「警長款」（同警長臉型，無牛仔帽與徽章，改戴其他配件）；每 3 隻夾 1 隻一般款
