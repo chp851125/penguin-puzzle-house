@@ -78,7 +78,7 @@ export function mountSokoban(root: HTMLElement, opts: SokobanOptions): () => voi
       </div>
       <div class="modal win-modal" hidden role="dialog" aria-modal="true">
         <div class="modal-card win-card">
-          <h3>🎉 過關了！</h3>
+          <h3>過關了！</h3>
           <p class="win-time"></p>
           <div class="modal-btns win-btns">
             <button class="btn btn-sub" data-act="levels">回選關</button>
@@ -231,12 +231,25 @@ export function mountSokoban(root: HTMLElement, opts: SokobanOptions): () => voi
     } else persist();
   }
 
+  // 快速連按時排隊：上一步動畫跑完才走下一步，避免斜線補間看起來穿牆
+  const queue: number[] = [];
+  let busyUntil = 0, drainTimer = 0;
   function move(d: number): void {
     if (won) return;
+    const wait = busyUntil - performance.now();
+    if (wait > 0) {
+      if (queue.length < 3) queue.push(d);
+      window.clearTimeout(drainTimer);
+      drainTimer = window.setTimeout(drain, wait);
+      return;
+    }
     msgEl.textContent = '';
-    if (!tryMove(d)) msgEl.textContent = '那裡過不去（有牆，或冰塊推不動）';
+    if (!tryMove(d)) { msgEl.textContent = '那裡過不去（有牆，或冰塊推不動）'; queue.length = 0; }
+    else busyUntil = performance.now() + 120;
     render();
+    if (queue.length) { window.clearTimeout(drainTimer); drainTimer = window.setTimeout(drain, 120); }
   }
+  function drain(): void { const d = queue.shift(); if (d !== undefined) move(d); }
 
   function doHint(): void {
     if (hints <= 0) { msgEl.textContent = '提示次數用完了'; return; }
@@ -266,7 +279,7 @@ export function mountSokoban(root: HTMLElement, opts: SokobanOptions): () => voi
     if (!b) return;
     const act = b.dataset.act;
     if (b.dataset.d !== undefined) return move(Number(b.dataset.d));
-    if (act === 'undo') { if (!won) { undo(); msgEl.textContent = ''; } }
+    if (act === 'undo') { queue.length = 0; if (!won) { undo(); msgEl.textContent = ''; } }
     else if (act === 'hint') { if (!won) doHint(); }
     else if (act === 'restart') modal.hidden = false;
     else if (act === 'back' || act === 'levels') return opts.onBack();
@@ -326,6 +339,7 @@ export function mountSokoban(root: HTMLElement, opts: SokobanOptions): () => voi
     guard.unfinished = () => false;
     guard.dirty = () => false;
     window.clearInterval(timer);
+    window.clearTimeout(drainTimer);
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', persist);

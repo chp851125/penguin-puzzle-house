@@ -102,7 +102,7 @@ import { askConfirm, guard } from './ui/confirm';
 import { installPointerScroll } from './ui/pointer';
 import { closePause, isPauseOpen, openPause } from './ui/pause';
 import { enhanceGame } from './ui/dock';
-import { installAchievements } from './ui/achievements';
+import { achSummary, installAchievements, showAchievements } from './ui/achievements';
 
 const DATA: Record<DiffKey, { p: string; s: string }[]> = { easy, medium, hard, expert };
 
@@ -154,6 +154,18 @@ helpBtn.textContent = '?';
 helpBtn.setAttribute('aria-label', '玩法介紹');
 helpBtn.addEventListener('click', () => showHelp(helpGame));
 document.body.append(helpBtn);
+
+// 右上角固定的「成就」按鈕：每個畫面都能看
+const achBtn = document.createElement('button');
+achBtn.className = 'ach-fab';
+achBtn.innerHTML = `<img src="${import.meta.env.BASE_URL}art/trophies/cup.webp" alt="" draggable="false">`;
+achBtn.addEventListener('click', () => showAchievements());
+document.body.append(achBtn);
+const syncAch = (): void => {
+  const t = `成就（已獲得 ${achSummary()}）`;
+  achBtn.setAttribute('aria-label', t);
+  achBtn.title = t;
+};
 
 // 遊戲中（電腦版）右上角「☰」：打開暫停選單（同 Esc）
 const menuBtn = document.createElement('button');
@@ -211,6 +223,7 @@ document.addEventListener('keydown', (e) => {
 function render(st: St, resume = false): void {
   renderScreen(st, resume);
   menuBtn.hidden = st.s !== 'game';
+  syncAch();
   if (st.s === 'game') enhanceGame(app);
 }
 
@@ -540,7 +553,9 @@ installAchievements();
 history.replaceState({ s: 'exit' } satisfies St, '');
 history.pushState({ s: 'lobby' } satisfies St, '');
 helpBtn.hidden = true;
+achBtn.hidden = true;
 showTitle(fresh(), () => {
   helpBtn.hidden = false;
+  achBtn.hidden = false;
   render({ s: 'lobby' });
 });

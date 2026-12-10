@@ -1,7 +1,6 @@
 // 遊戲中按 ESC（或電腦版右上角「☰」）跳出的暫停選單：繼續、重新開始、上一關、下一關、回選關、回大廳
 // 視窗是 .modal，開著時計時會暫停；開著時鍵盤不會傳到遊戲（避免方向鍵還在移動）
 import { isEnabled } from '../game/records';
-import { heroSvg } from './stage';
 
 export interface PauseActions {
   title: string;
@@ -41,7 +40,7 @@ export function openPause(a: PauseActions): void {
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', '暫停選單');
   el.innerHTML = `<div class="modal-card pause-card">
-    <div class="pause-peng" aria-hidden="true">${heroSvg(Math.random() < 0.5 ? 0 : 1, 'sleep')}</div>
+    <div class="pause-peng" aria-hidden="true"><img src="${import.meta.env.BASE_URL}art/hero/${Math.random() < 0.5 ? 0 : 1}-sleep.webp" alt="" draggable="false"></div>
     <h3>暫停一下</h3>
     <p class="pause-title">${a.title}</p>
     ${note}

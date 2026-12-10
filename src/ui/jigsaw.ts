@@ -50,12 +50,11 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
           <rect class="jg-frame" width="${PIC}" height="${PIC}" rx="6"/>
           <g class="jg-pieces">${shapes.map((p, i) => `<g class="jg-piece" data-i="${i}"><g clip-path="url(#jg-clip${i})"><use href="#jg-pic"/></g><path class="jg-hit" d="${p.outline}"/>${p.sides
             .map((d) => `<path class="jg-edge" d="${d}"/>`).join('')}</g>`).join('')}</g>
-          <g class="jg-full" style="display:none"><use href="#jg-pic"/></g>
         </svg>
       </div></div>
       <div class="side">
       <div class="sk-ctrl">
-        <button class="jg-ref" data-act="peek" aria-label="放大看原圖" aria-pressed="false"><svg viewBox="0 0 600 600"><use href="#jg-pic"/></svg><small>看原圖</small></button>
+        <button class="btn btn-sub jg-ref" data-act="peek" aria-label="看原圖"><i>🖼️</i><small>看原圖</small></button>
         <div class="sk-steps">已拼好<b></b></div>
       </div>
       <div class="tools">
@@ -63,6 +62,12 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
         <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
         ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
       </div>
+      </div>
+      <div class="modal jg-peek" hidden role="dialog" aria-modal="true" aria-label="原圖">
+        <div class="modal-card jg-peek-card">
+          <svg viewBox="0 0 600 600"><use href="#jg-pic"/></svg>
+          <div class="modal-btns"><button class="btn btn-primary" data-act="unpeek">關閉，繼續拼</button></div>
+        </div>
       </div>
       <div class="modal" hidden>
         <div class="modal-card">
@@ -75,7 +80,7 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
       </div>
       <div class="modal win-modal" hidden role="dialog" aria-modal="true">
         <div class="modal-card win-card">
-          <h3>🎉 過關了！</h3>
+          <h3>過關了！</h3>
           <p class="win-time"></p>
           <div class="modal-btns win-btns">
             <button class="btn btn-sub" data-act="levels">回選關</button>
@@ -95,15 +100,14 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
   const boardEl = root.querySelector<SVGSVGElement>('.jg-board')!;
   const layer = root.querySelector<SVGGElement>('.jg-pieces')!;
   const frame = root.querySelector<SVGRectElement>('.jg-frame')!;
-  const full = root.querySelector<SVGGElement>('.jg-full')!;
   const pieces = [...root.querySelectorAll<SVGGElement>('.jg-piece')];
   const winEl = root.querySelector<HTMLElement>('.win-modal')!;
   const winTime = root.querySelector<HTMLElement>('.win-time')!;
-  const modal = root.querySelector<HTMLElement>('.modal:not(.win-modal)')!;
+  const modal = root.querySelector<HTMLElement>('.modal:not(.win-modal):not(.jg-peek)')!;
+  const peekEl = root.querySelector<HTMLElement>('.jg-peek')!;
   const timerEl = root.querySelector<HTMLElement>('.timer')!;
   const countEl = root.querySelector<HTMLElement>('.sk-steps b')!;
   const hintBtn = root.querySelector<HTMLButtonElement>('[data-act="hint"]')!;
-  const peekBtn = root.querySelector<HTMLButtonElement>('[data-act="peek"]')!;
   const msgEl = root.querySelector<HTMLElement>('.hint-msg')!;
 
   const home = (i: number): Pt => [((i % n) + 0.5) * S, (Math.floor(i / n) + 0.5) * S];
@@ -193,7 +197,6 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
     boardEl.setAttribute('viewBox', `0 0 ${L.w} ${L.h}`);
     frame.setAttribute('x', String(L.fx));
     frame.setAttribute('y', String(L.fy));
-    full.setAttribute('transform', `translate(${L.fx} ${L.fy})`);
     for (let i = N - 1; i >= 0; i--) if (st.locked[i]) layer.prepend(pieces[i]);
     pieces.forEach((el, i) => {
       place(i);
@@ -220,9 +223,9 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
     } else persist();
   }
 
+  /** 看原圖：只在跳出視窗裡看，關掉才能繼續拼 */
   function setPeek(on: boolean): void {
-    full.style.display = on ? '' : 'none';
-    peekBtn.setAttribute('aria-pressed', String(on));
+    peekEl.hidden = !on;
   }
 
   /** 提示：把一塊直接放進正確位置（優先剛拿過的，其次接得上框內拼片的） */
@@ -253,11 +256,12 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
 
   root.addEventListener('click', (e) => {
     const t = e.target as Element;
-    if (t.closest('.jg-full')) return setPeek(false);
+    if (t === peekEl) return setPeek(false);
     const b = t.closest<HTMLElement>('button');
     if (!b) return;
     const act = b.dataset.act;
-    if (act === 'peek') return setPeek(full.style.display === 'none');
+    if (act === 'peek') return setPeek(true);
+    if (act === 'unpeek') return setPeek(false);
     if (act === 'hint') { if (!won) doHint(); }
     else if (act === 'restart') modal.hidden = false;
     else if (act === 'back' || act === 'levels') return opts.onBack();

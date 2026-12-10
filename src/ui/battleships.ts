@@ -99,7 +99,7 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
       <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${opts.title}</h2><span class="timer" aria-label="計時">00:00</span><p class="hint-msg" aria-live="polite"></p></div>
       <div class="ng-wrap"><div class="sl-box"></div></div>
       <div class="side">
-      <div class="bs-fleet" aria-label="冰山艦隊"></div>
+      <div class="bs-fleet-box"><b class="bs-fleet-t">要找的冰山</b><div class="bs-fleet" aria-label="要找的冰山"></div></div>
       <div class="tools">
         <button class="btn btn-sub tb on" data-act="mode-ship" aria-pressed="true"><i>🧊</i><span>放冰山</span></button>
         <button class="btn btn-sub tb" data-act="mode-water" aria-pressed="false"><i>〜</i><span>標水</span></button>
@@ -119,7 +119,7 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
       </div>
       <div class="modal win-modal" hidden role="dialog" aria-modal="true">
         <div class="modal-card win-card">
-          <h3>🎉 過關了！</h3>
+          <h3>過關了！</h3>
           <p class="win-time"></p>
           <div class="modal-btns win-btns">
             <button class="btn btn-sub" data-act="levels">回選關</button>
@@ -261,7 +261,7 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
     }
     fleetEl.innerHTML = lens.map((len) => {
       const have = counts.get(len) ?? 0, want = fleet.get(len)!;
-      return `<span class="bs-f${have === want ? ' ok' : have > want ? ' bad' : ''}"><b>${'■'.repeat(len)}</b> ${have}/${want}</span>`;
+      return `<span class="bs-f${have === want ? ' ok' : have > want ? ' bad' : ''}"><b>${'<i></i>'.repeat(len)}</b><em>${have}/${want}</em></span>`;
     }).join('');
     if (selected >= 0) {
       sel.setAttribute('x', String(X(selected % n) + 1.5));
