@@ -84,6 +84,19 @@ for sheet, keys in (('icons-a.webp', A), ('icons-b.webp', B)):
         cut = cut.crop(bbox(cut))
         cut.thumbnail((240, 240), Image.LANCZOS)
         cut.save(f'{out}/icons/{k}.webp', quality=88)
+# 第二批新遊戲圖示（icons-c，3×3 只用前 7 格；png 或 webp 都可以，沒有就跳過）
+C = ['shikaku', 'fillomino', 'hitori', 'binairo', 'suguru', 'pentomino', 'codebreak']
+sheet_c = next((f'{src}/icons-c.{e}' for e in ('webp', 'png', 'jpg') if os.path.exists(f'{src}/icons-c.{e}')), None)
+if sheet_c:
+    im = Image.open(sheet_c).convert('RGB')
+    W, H = im.size
+    for i, k in enumerate(C):
+        r, c = divmod(i, 3)
+        cell = im.crop((c * W // 3, r * H // 3, (c + 1) * W // 3, (r + 1) * H // 3))
+        cut = cutout(cell, 236)
+        cut = cut.crop(bbox(cut))
+        cut.thumbnail((240, 240), Image.LANCZOS)
+        cut.save(f'{out}/icons/{k}.webp', quality=88)
 lits = cutout(Image.open(f'{src}/lits.webp'), 236)
 lits = lits.crop(bbox(lits)); lits.thumbnail((240, 240), Image.LANCZOS)
 lits.save(f'{out}/icons/lits.webp', quality=88)

@@ -76,6 +76,16 @@ import jgMedium from './data/jigsaw-medium.json';
 import jgHard from './data/jigsaw-hard.json';
 import jgExpert from './data/jigsaw-expert.json';
 import { mountJigsaw } from './ui/jigsaw';
+import { CommonOptions } from './ui/shell';
+import { mountShikaku } from './ui/shikaku';
+import { mountFillomino } from './ui/fillomino';
+import { mountHitori } from './ui/hitori';
+import { mountBinairo } from './ui/binairo';
+import { mountSuguru } from './ui/suguru';
+import { mountPentomino } from './ui/pentomino';
+import { mountCodebreak } from './ui/codebreak';
+import { CODE_SPEC } from './game/codebreak';
+import { getShikakuSaved, getFillominoSaved, getHitoriSaved, getBinairoSaved, getSuguruSaved, getPentominoSaved, getCodeSaved } from './game/records';
 import { mountAkari } from './ui/akari';
 import { mountNurikabe } from './ui/nurikabe';
 import { mountLits } from './ui/lits';
@@ -95,7 +105,7 @@ import { mountStarBattle } from './ui/starbattle';
 import { mountNonogram } from './ui/nonogram';
 import { mountSlitherlink } from './ui/slitherlink';
 import { mountGame } from './ui/game';
-import { PLAYABLE, DIFFS, DiffKey, JIGSAW_SIZE, HASHI_SIZE, KAKURO_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, SLIDE_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, TENT_SIZE, BATTLE_SIZE, FUTO_SIZE, KENKEN_SIZE, SKY_SIZE, AKARI_SIZE, NURIKABE_SIZE, LITS_SIZE, STAR_SIZE, showLevels, showLobby, showTitle } from './ui/screens';
+import { PLAYABLE, DIFFS, DiffKey, JIGSAW_SIZE, HASHI_SIZE, KAKURO_SIZE, LEVELS, LEVEL_CAP, NONO_SIZE, SLIDE_SIZE, Nav, SLITHER_SIZE, STAR_COUNT, TENT_SIZE, BATTLE_SIZE, FUTO_SIZE, KENKEN_SIZE, SKY_SIZE, AKARI_SIZE, NURIKABE_SIZE, LITS_SIZE, STAR_SIZE, SHIKAKU_SIZE, FILLO_SIZE, HITORI_SIZE, BINAIRO_SIZE, SUGURU_SIZE, PENTO_COUNT, showLevels, showLobby, showTitle } from './ui/screens';
 import { GameKey, showHelp } from './ui/help';
 import { refreshStage } from './ui/stage';
 import { askConfirm, guard } from './ui/confirm';
@@ -142,6 +152,38 @@ for (const d of DIFFS) if (KAKURO[d.key].length < LEVELS) LEVEL_CAP[`kakuro-${d.
 for (const d of DIFFS) if (ICESLIDE[d.key].length < LEVELS) LEVEL_CAP[`iceslide-${d.key}`] = ICESLIDE[d.key].length;
 for (const d of DIFFS) if (SOKOBAN[d.key].length < LEVELS) LEVEL_CAP[`sokoban-${d.key}`] = SOKOBAN[d.key].length;
 for (const d of DIFFS) if (STAR[d.key].length < LEVELS) LEVEL_CAP[`starbattle-${d.key}`] = STAR[d.key].length;
+
+// ===== 第二批新遊戲：共用外框（src/ui/shell.ts），題庫用 glob 一次載入 =====
+const BANKS = import.meta.glob<string[]>('./data/{shikaku,fillomino,hitori,binairo,suguru,pentomino,codebreak}-*.json', { eager: true, import: 'default' });
+const bank = (g: string): Record<DiffKey, string[]> =>
+  ({ easy: BANKS[`./data/${g}-easy.json`], medium: BANKS[`./data/${g}-medium.json`], hard: BANKS[`./data/${g}-hard.json`], expert: BANKS[`./data/${g}-expert.json`] });
+interface Extra {
+  data: Record<DiffKey, string[]>;
+  hasSaved: (d: DiffKey) => boolean;
+  run: (root: HTMLElement, o: CommonOptions, resume: boolean) => () => void;
+  label: (d: DiffKey) => string;
+}
+function extra<R>(g: string, size: Record<DiffKey, number> | null, label: (d: DiffKey) => string, saved: (n: number) => R | null,
+  mount: (root: HTMLElement, o: CommonOptions & { resume?: R | null }) => () => void): Extra {
+  const sz = (d: DiffKey): number => (size ? size[d] : 0);
+  return {
+    data: bank(g),
+    hasSaved: (d) => saved(sz(d)) !== null,
+    run: (root, o, resume) => mount(root, { ...o, n: sz(o.diff as DiffKey), resume: resume ? saved(sz(o.diff as DiffKey)) : null }),
+    label,
+  };
+}
+const sq = (size: Record<DiffKey, number>) => (d: DiffKey): string => `${size[d]}×${size[d]}`;
+const EXTRA: Partial<Record<GameId, Extra>> = {
+  shikaku: extra('shikaku', SHIKAKU_SIZE, sq(SHIKAKU_SIZE), () => getShikakuSaved(), mountShikaku),
+  fillomino: extra('fillomino', FILLO_SIZE, sq(FILLO_SIZE), getFillominoSaved, mountFillomino),
+  hitori: extra('hitori', HITORI_SIZE, sq(HITORI_SIZE), getHitoriSaved, mountHitori),
+  binairo: extra('binairo', BINAIRO_SIZE, sq(BINAIRO_SIZE), getBinairoSaved, mountBinairo),
+  suguru: extra('suguru', SUGURU_SIZE, sq(SUGURU_SIZE), getSuguruSaved, mountSuguru),
+  pentomino: extra('pentomino', null, (d) => `${PENTO_COUNT[d]} 塊`, () => getPentominoSaved(), mountPentomino),
+  codebreak: extra('codebreak', null, (d) => `${CODE_SPEC[d].len} 位 ${CODE_SPEC[d].colors} 色`, () => getCodeSaved(), mountCodebreak),
+};
+for (const [g, ex] of Object.entries(EXTRA)) for (const d of DIFFS) if (ex.data[d.key].length < LEVELS) LEVEL_CAP[`${g}-${d.key}`] = ex.data[d.key].length;
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 let dispose: (() => void) | null = null;
@@ -239,6 +281,19 @@ function renderScreen(st: St, resume = false): void {
     helpGame = st.g;
     const { g, d, n } = st;
     const name = DIFFS.find((x) => x.key === d)!.name;
+    const ex = EXTRA[g];
+    if (ex) {
+      dispose = ex.run(fresh(), {
+        puzzle: ex.data[d][n - 1],
+        n: 0,
+        diff: d,
+        level: n,
+        title: `${name}・第 ${n} 關（${ex.label(d)}）`,
+        onBack: () => history.back(),
+        onNext: n < ex.data[d].length ? () => nav.toGame(g, d, n + 1, false, true) : null,
+      }, resume);
+      return;
+    }
     if (g === 'nonogram') {
       const size = NONO_SIZE[d];
       dispose = mountNonogram(fresh(), {
@@ -509,7 +564,7 @@ const nav: Nav = {
   toResume: (g) => {
     const s = getSavedRef(g);
     const dk = s?.d as DiffKey;
-    const ok = !s ? null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : g === 'sokoban' ? getSokoSaved() : g === 'iceslide' ? getIceSaved() : g === 'slide' ? getSlideSaved() : g === 'jigsaw' ? getJigsawSaved() : g === 'klotski' ? getKlotskiSaved() : g === 'kenken' ? (dk in KENKEN_SIZE ? getKenSaved(KENKEN_SIZE[dk]) : null) : g === 'futoshiki' ? (dk in FUTO_SIZE ? getFutoSaved(FUTO_SIZE[dk]) : null) : g === 'skyscrapers' ? (dk in SKY_SIZE ? getSkySaved(SKY_SIZE[dk]) : null) : g === 'battleships' ? (dk in BATTLE_SIZE ? getBattleSaved(BATTLE_SIZE[dk]) : null) : g === 'akari' ? (dk in AKARI_SIZE ? getAkariSaved(AKARI_SIZE[dk]) : null) : g === 'nurikabe' ? (dk in NURIKABE_SIZE ? getNurikabeSaved(NURIKABE_SIZE[dk]) : null) : g === 'lits' ? (dk in LITS_SIZE ? getLitsSaved(LITS_SIZE[dk]) : null) : g === 'tents' ? (dk in TENT_SIZE ? getTentSaved(TENT_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
+    const ok = !s ? null : EXTRA[g] ? (dk in DATA && EXTRA[g]!.hasSaved(dk)) || null : g === 'sudoku' ? getSaved() : g === 'nonogram' ? (dk in NONO_SIZE ? getNonoSaved(NONO_SIZE[dk]) : null) : g === 'hashi' ? getHashiSaved() : g === 'starbattle' ? (dk in STAR_SIZE ? getStarSaved(STAR_SIZE[dk]) : null) : g === 'kakuro' ? (dk in KAKURO_SIZE ? getKakuroSaved(KAKURO_SIZE[dk]) : null) : g === 'sokoban' ? getSokoSaved() : g === 'iceslide' ? getIceSaved() : g === 'slide' ? getSlideSaved() : g === 'jigsaw' ? getJigsawSaved() : g === 'klotski' ? getKlotskiSaved() : g === 'kenken' ? (dk in KENKEN_SIZE ? getKenSaved(KENKEN_SIZE[dk]) : null) : g === 'futoshiki' ? (dk in FUTO_SIZE ? getFutoSaved(FUTO_SIZE[dk]) : null) : g === 'skyscrapers' ? (dk in SKY_SIZE ? getSkySaved(SKY_SIZE[dk]) : null) : g === 'battleships' ? (dk in BATTLE_SIZE ? getBattleSaved(BATTLE_SIZE[dk]) : null) : g === 'akari' ? (dk in AKARI_SIZE ? getAkariSaved(AKARI_SIZE[dk]) : null) : g === 'nurikabe' ? (dk in NURIKABE_SIZE ? getNurikabeSaved(NURIKABE_SIZE[dk]) : null) : g === 'lits' ? (dk in LITS_SIZE ? getLitsSaved(LITS_SIZE[dk]) : null) : g === 'tents' ? (dk in TENT_SIZE ? getTentSaved(TENT_SIZE[dk]) : null) : dk in SLITHER_SIZE ? getSlitherSaved(SLITHER_SIZE[dk]) : null;
     if (s && ok && s.d in DATA && s.n >= 1 && s.n <= LEVELS) nav.toGame(g, s.d as DiffKey, s.n, true);
     else nav.toLobby();
   },

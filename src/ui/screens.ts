@@ -14,7 +14,7 @@ export type DiffKey = (typeof DIFFS)[number]['key'];
 export const LEVELS = 50;
 /** 題數不足 50 的難度（key：遊戲-難度），由 main.ts 依題庫登記 */
 export const LEVEL_CAP: Record<string, number> = {};
-export const PLAYABLE: Record<string, string> = { sudoku: '數獨', nonogram: '數織', slitherlink: '數迴', hashi: '數橋', starbattle: '星戰', kakuro: '數和', sokoban: '推冰塊', iceslide: '冰面滑行', slide: '滑動拼圖', tents: '帳篷', battleships: '海戰棋', futoshiki: '不等式', skyscrapers: '摩天樓', akari: '燈謎', klotski: '華容道', kenken: '聰明格', jigsaw: '圖片拼圖', nurikabe: '數黑', lits: 'LITS' };
+export const PLAYABLE: Record<string, string> = { sudoku: '數獨', nonogram: '數織', slitherlink: '數迴', hashi: '數橋', starbattle: '星戰', kakuro: '數和', sokoban: '推冰塊', iceslide: '冰面滑行', slide: '滑動拼圖', tents: '帳篷', battleships: '海戰棋', futoshiki: '不等式', skyscrapers: '摩天樓', akari: '燈謎', klotski: '華容道', kenken: '聰明格', jigsaw: '圖片拼圖', nurikabe: '數黑', lits: 'LITS', shikaku: '數方', fillomino: '數塊', hitori: '刪數', binairo: '二進位', suguru: '數域', pentomino: '五格拼板', codebreak: '猜密碼' };
 export const NONO_SIZE: Record<DiffKey, number> = { easy: 5, medium: 10, hard: 15, expert: 20 };
 export const SLITHER_SIZE: Record<DiffKey, number> = { easy: 5, medium: 7, hard: 10, expert: 12 };
 export const HASHI_SIZE: Record<DiffKey, number> = { easy: 7, medium: 10, hard: 15, expert: 20 };
@@ -30,6 +30,12 @@ export const SKY_SIZE: Record<DiffKey, number> = { easy: 4, medium: 5, hard: 6, 
 export const AKARI_SIZE: Record<DiffKey, number> = { easy: 7, medium: 10, hard: 14, expert: 20 };
 export const NURIKABE_SIZE: Record<DiffKey, number> = { easy: 5, medium: 7, hard: 10, expert: 12 };
 export const LITS_SIZE: Record<DiffKey, number> = { easy: 6, medium: 8, hard: 10, expert: 14 };
+export const SHIKAKU_SIZE: Record<DiffKey, number> = { easy: 6, medium: 8, hard: 10, expert: 14 };
+export const FILLO_SIZE: Record<DiffKey, number> = { easy: 6, medium: 8, hard: 10, expert: 12 };
+export const HITORI_SIZE: Record<DiffKey, number> = { easy: 5, medium: 6, hard: 8, expert: 9 };
+export const BINAIRO_SIZE: Record<DiffKey, number> = { easy: 6, medium: 8, hard: 10, expert: 12 };
+export const SUGURU_SIZE: Record<DiffKey, number> = { easy: 5, medium: 6, hard: 8, expert: 10 };
+export const PENTO_COUNT: Record<DiffKey, number> = { easy: 4, medium: 6, hard: 8, expert: 10 };
 export const STAR_COUNT: Record<DiffKey, number> = { easy: 1, medium: 1, hard: 2, expert: 3 };
 
 export interface Nav {
@@ -73,7 +79,19 @@ export const GAMES = [
   { key: 'jigsaw', name: '圖片拼圖', ready: true },
   { key: 'nurikabe', name: '數黑', ready: true },
   { key: 'lits', name: 'LITS', ready: true },
+  { key: 'shikaku', name: '數方', ready: true },
+  { key: 'fillomino', name: '數塊', ready: true },
+  { key: 'hitori', name: '刪數', ready: true },
+  { key: 'binairo', name: '二進位', ready: true },
+  { key: 'suguru', name: '數域', ready: true },
+  { key: 'pentomino', name: '五格拼板', ready: true },
+  { key: 'codebreak', name: '猜密碼', ready: true },
 ];
+
+/** 還沒有手繪圖示的遊戲先用暫代的 SVG 圖示（public/art/icons/<遊戲>.svg）；手繪圖切好後從這裡拿掉 */
+const SVG_ICONS = new Set(['shikaku', 'fillomino', 'hitori', 'binairo', 'suguru', 'pentomino', 'codebreak']);
+/** 遊戲圖示路徑（相對 public/art） */
+export const iconPath = (g: string): string => `icons/${g}.${SVG_ICONS.has(g) ? 'svg' : 'webp'}`;
 
 /** 開始畫面：手繪益智屋（public/art/title.webp），招牌上疊標題、門前放「開始遊戲」 */
 export function showTitle(root: HTMLElement, onStart: () => void): void {
@@ -100,7 +118,7 @@ export function warmUp(): void {
   if (warmed) return;
   warmed = true;
   const wide = matchMedia('(min-aspect-ratio: 4/5)').matches;
-  const list = [wide ? 'lobby.webp' : 'lobby-mobile.webp', 'hero-0.webp', 'hero-1.webp', ...GAMES.map((g) => `icons/${g.key}.webp`), 'paper.webp'];
+  const list = [wide ? 'lobby.webp' : 'lobby-mobile.webp', 'hero-0.webp', 'hero-1.webp', ...GAMES.map((g) => iconPath(g.key)), 'paper.webp'];
   for (const f of list) { const im = new Image(); im.src = ART + f; }
   // 第二批：成就、選關、遊戲內會用到的圖（趁玩家還在大廳時載好，打開時就不會一格一格出現）
   const later = [
@@ -120,7 +138,7 @@ export function showLobby(root: HTMLElement, nav: Nav): void {
   root.innerHTML = `<main class="screen lobby">
     <h1 class="logo" aria-label="企鵝益智屋">${heroHtml(0)}${[...'企鵝益智屋'].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('')}${heroHtml(1)}</h1>
     <div class="menu">
-      <div class="games">${GAMES.map((g) => `<button class="game-card" data-act="game" data-g="${g.key}"${g.ready ? '' : ' disabled'}><img class="ico" src="${ART}icons/${g.key}.webp" alt="" draggable="false"><b class="gname">${g.name}</b>${g.ready ? '' : `<small>即將推出</small>`}</button>`).join('')}</div>
+      <div class="games">${GAMES.map((g) => `<button class="game-card" data-act="game" data-g="${g.key}"${g.ready ? '' : ' disabled'}><img class="ico" src="${ART}${iconPath(g.key)}" alt="" draggable="false"><b class="gname">${g.name}</b>${g.ready ? '' : `<small>即將推出</small>`}</button>`).join('')}</div>
     </div>
     <div class="lobby-tools">
       <label class="switch"><input type="checkbox" role="switch" data-act="toggle"${isEnabled() ? ' checked' : ''}><span class="track"><span class="knob"></span></span><span class="switch-text">紀錄<b class="${isEnabled() ? 'on' : 'off'}">${isEnabled() ? '開' : '關'}</b></span></label>
@@ -180,7 +198,7 @@ let curDiff: DiffKey = 'easy';
 export function showLevels(root: HTMLElement, nav: Nav, game: GameId, d: DiffKey = curDiff): void {
   curDiff = d;
   root.innerHTML = `<main class="screen levels-screen">
-    <div class="topbar">${back('back')}<h2 class="lv-sign"><img src="${ART}icons/${game}.webp" alt="" draggable="false"><span>${PLAYABLE[game]}</span></h2></div>
+    <div class="topbar">${back('back')}<h2 class="lv-sign"><img src="${ART}${iconPath(game)}" alt="" draggable="false"><span>${PLAYABLE[game]}</span></h2></div>
     ${resumeBtn(game)}
     <div class="lv-panel">
     <div class="tabs" role="tablist">

@@ -2,7 +2,7 @@
 // 一般成就（全看通關數，不看時間）＋每款遊戲的銅／銀／金徽章；最難的是「藍企鵝徽章」（全部遊戲、全部難度、全部關卡通關）
 // 紀錄關閉時記憶體裡的通關仍會算成就（關掉網頁就沒了）
 import { GAME_IDS, GameId, getClears, isEnabled, onClear } from '../game/records';
-import { DiffKey, LEVELS, LEVEL_CAP, PLAYABLE } from './screens';
+import { DiffKey, LEVELS, LEVEL_CAP, PLAYABLE, iconPath } from './screens';
 
 type Tier = 'bronze' | 'silver' | 'gold' | 'blue' | 'black';
 interface Prog { cur: number; max: number }
@@ -64,6 +64,8 @@ const G = {
   ice: glyph('<rect x="3" y="5" width="18" height="16" rx="4" fill="#cfeaf5"/><path d="M7 10l4-3M7 15l8-6" fill="none" stroke="#fff" stroke-width="2"/>'),
   piece: glyph('<path d="M3 6h5c-2-5 8-5 6 0h5v5c5-2 5 8 0 6v5H3v-5c-5 2-5-8 0-6Z" fill="#ffc2c7"/>'),
   glass: glyph('<circle cx="10" cy="10" r="7" fill="#cfeaf5"/><path d="M15 15l7 7" fill="none" stroke-width="3"/>'),
+  split: glyph('<rect x="2" y="2" width="20" height="20" rx="3" fill="#ffe3a3"/><path d="M10 2v11H2M10 13h12M15 13v9" fill="none" stroke-width="2.6"/>'),
+  code: glyph('<rect x="4" y="10" width="16" height="12" rx="3" fill="#ffd45c"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none"/><circle cx="12" cy="16" r="1.8" fill="#4a3a2e" stroke="none"/>'),
   crown: glyph('<path d="M2 20l-1-14l7 6l4-9l4 9l7-6l-1 14Z" fill="#fffdf7"/>'),
 };
 
@@ -71,7 +73,9 @@ const NUMS: GameId[] = ['sudoku', 'kakuro', 'futoshiki', 'skyscrapers', 'kenken'
 const PAINT: GameId[] = ['nonogram', 'nurikabe', 'lits', 'starbattle'];
 const LINK: GameId[] = ['slitherlink', 'hashi'];
 const ICE: GameId[] = ['sokoban', 'iceslide'];
-const PIECE: GameId[] = ['slide', 'jigsaw', 'klotski'];
+const PIECE: GameId[] = ['slide', 'jigsaw', 'klotski', 'pentomino'];
+const SPLIT: GameId[] = ['shikaku', 'fillomino', 'suguru'];
+const MIND: GameId[] = ['hitori', 'binairo', 'codebreak'];
 const MARK: GameId[] = ['tents', 'battleships', 'akari'];
 
 /** 累計通關里程碑：關數、名稱、等級、徽章字級 */
@@ -105,8 +109,10 @@ export const ACHIEVEMENTS: Ach[] = [
   { id: 'paint', name: '塗格小畫家', desc: '數織、數黑、LITS、星戰各通關 5 關', tier: 'silver', badge: G.paint, prog: group(PAINT, 5) },
   { id: 'link', name: '連線高手', desc: '數迴、數橋各通關 5 關', tier: 'bronze', badge: G.link, prog: group(LINK, 5) },
   { id: 'ice', name: '冰上好手', desc: '推冰塊、冰面滑行各通關 5 關', tier: 'bronze', badge: G.ice, prog: group(ICE, 5) },
-  { id: 'piece', name: '拼圖迷', desc: '滑動拼圖、圖片拼圖、華容道各通關 5 關', tier: 'bronze', badge: G.piece, prog: group(PIECE, 5) },
+  { id: 'piece', name: '拼圖迷', desc: '滑動拼圖、圖片拼圖、華容道、五格拼板各通關 5 關', tier: 'bronze', badge: G.piece, prog: group(PIECE, 5) },
   { id: 'mark', name: '小小偵探', desc: '帳篷、海戰棋、燈謎各通關 5 關', tier: 'bronze', badge: TROPHY.glass, prog: group(MARK, 5) },
+  { id: 'split', name: '分割達人', desc: '數方、數塊、數域各通關 5 關', tier: 'bronze', badge: G.split, prog: group(SPLIT, 5) },
+  { id: 'mind', name: '解碼高手', desc: '刪數、二進位、猜密碼各通關 5 關', tier: 'bronze', badge: G.code, prog: group(MIND, 5) },
   { id: 'black', name: '黑企鵝徽章', desc: `${GAME_IDS.length} 款遊戲的「專家」關卡全部通關`, tier: 'black', badge: '', prog: (c) => ({ cur: sumD(c, 'expert'), max: GAME_IDS.reduce((a, g) => a + c.tot[g].expert, 0) }) },
   { id: 'blue', name: '藍企鵝徽章', desc: `最高榮譽：${GAME_IDS.length} 款遊戲、四種難度的所有關卡全部通關`, tier: 'blue', badge: '', prog: (c) => ({ cur: sumAll(c), max: GAME_IDS.reduce((a, g) => a + totG(c, g), 0) }) },
 ];
@@ -159,7 +165,7 @@ export function medal(tier: Tier, inner: string): string {
 }
 
 const gameBadge = (g: GameId, tier: Tier): string =>
-  medal(tier, `<image href="${ART}icons/${g}.webp" x="15" y="28" width="34" height="34"/>`);
+  medal(tier, `<image href="${ART}${iconPath(g)}" x="15" y="28" width="34" height="34"/>`);
 
 /** 大廳按鈕上的數字 */
 export function achSummary(): string {
