@@ -792,3 +792,10 @@ body:has(.game) .watermark:not(.swap) { opacity: 0.08; }
   .nono .topbar .hint-msg { flex: 0 0 100%; min-height: 1.2em; text-align: center; word-break: normal; }
 }
 @media (max-width: 480px) { .nono .topbar .game-title { flex: 1 1 0; } }
+
+/* 數獨手機版：高度不夠時不放底部裝飾，避免捲動 */
+@media (max-width: 899px) and (max-height: 860px) { .game:not(.nono) .decor { display: none; } }
+@media (max-width: 899px) and (max-height: 700px) {
+  .game:not(.nono) { padding-bottom: 4px; }
+  .game:not(.nono) .side { gap: 8px; }
+}
