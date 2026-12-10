@@ -1,14 +1,15 @@
-// 圖片拼圖遊戲畫面：拖曳一塊拼片到另一塊上就交換（也可先後點兩塊）；放對位置的拼片會固定
+// 圖片拼圖遊戲畫面：拼片一開始散在框外，拖曳拼接；接對的會黏成一塊，放進框裡正確位置就固定
 import { isModalOpen } from './help';
 import { SokoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } from '../game/records';
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { pictureSvg } from '../art/picture';
+import { JigsawState, PIC, Pt, members, neighbors, pieceShapes, settle } from '../game/jigsaw';
 
 export const JIGSAW_HINTS = 3;
 
 export interface JigsawOptions {
-  puzzle: string; // 「圖片種子|盤面」
+  puzzle: string; // 「圖片種子|拼片散放順序」
   diff: string;
   level: number;
   resume?: SokoSaved | null;
@@ -17,34 +18,47 @@ export interface JigsawOptions {
   onNext: (() => void) | null;
 }
 
+interface Rect { x: number; y: number; w: number; h: number }
+// 整個遊戲區（含框與框外放拼片的地方）：電腦版框在中間、手機版框在上面
+const WIDE = { w: 1500, h: 700, fx: 450, fy: 50, trays: [{ x: 0, y: 0, w: 435, h: 700 }, { x: 1065, y: 0, w: 435, h: 700 }] };
+const TALL = { w: 660, h: 1300, fx: 30, fy: 20, trays: [{ x: 0, y: 640, w: 660, h: 660 }] };
+
 export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void {
-  const [seed, layout] = opts.puzzle.split('|');
-  const start = [...layout].map((c) => parseInt(c, 36));
-  const N = start.length;
+  const [seed, mix] = opts.puzzle.split('|');
+  const order = [...mix].map((c) => parseInt(c, 36)); // 散放順序
+  const N = order.length;
   const n = Math.round(Math.sqrt(N));
-  const cur = start.slice(); // cur[位置] = 拼片編號
-  const moves: number[] = []; // 每次交換存成 a*36+b
+  const S = PIC / n;
+  const shapes = pieceShapes(n, Number(seed));
+  const st: JigsawState = { n, off: [], group: [], locked: [] };
   let hints = JIGSAW_HINTS;
   let secs = 0;
   let won = false;
   let finished = false;
-  let sel = -1;
-  let cursor = -1; // 鍵盤游標
+  let touched = false;
+  let last = -1; // 最後拿過的拼片（提示優先放它）
+  const wide = window.matchMedia('(min-width: 900px)');
+  let L = wide.matches ? WIDE : TALL;
 
   root.innerHTML = `
     <main class="game nono sokoban jigsaw">
       <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${opts.title}</h2><span class="timer" aria-label="計時">00:00</span><p class="hint-msg" aria-live="polite"></p></div>
       <div class="ng-wrap"><div class="sl-box">
-        <svg class="jg-defs" width="0" height="0" aria-hidden="true"><g id="jg-pic">${pictureSvg(Number(seed))}</g></svg>
-        <div class="jg-board" style="--n:${n}" role="group" aria-label="拼圖盤面"></div>
+        <svg class="jg-defs" width="0" height="0" aria-hidden="true"><defs><g id="jg-pic">${pictureSvg(Number(seed))}</g>${shapes
+          .map((p, i) => `<clipPath id="jg-clip${i}"><path d="${p.outline}" transform="${grow(i)}"/></clipPath>`).join('')}</defs></svg>
+        <svg class="jg-board" role="group" aria-label="拼圖盤面">
+          <rect class="jg-frame" width="${PIC}" height="${PIC}" rx="6"/>
+          <g class="jg-pieces">${shapes.map((p, i) => `<g class="jg-piece" data-i="${i}"><g clip-path="url(#jg-clip${i})"><use href="#jg-pic"/></g><path class="jg-hit" d="${p.outline}"/>${p.sides
+            .map((d) => `<path class="jg-edge" d="${d}"/>`).join('')}</g>`).join('')}</g>
+          <g class="jg-full" style="display:none"><use href="#jg-pic"/></g>
+        </svg>
       </div></div>
       <div class="side">
       <div class="sk-ctrl">
         <button class="jg-ref" data-act="peek" aria-label="放大看原圖" aria-pressed="false"><svg viewBox="0 0 600 600"><use href="#jg-pic"/></svg><small>看原圖</small></button>
-        <div class="sk-steps">交換<b>0</b></div>
+        <div class="sk-steps">已拼好<b></b></div>
       </div>
       <div class="tools">
-        <button class="btn btn-sub tb" data-act="undo"><i>↶</i><span>復原</span></button>
         <button class="btn btn-sub tb" data-act="hint"><i>💡</i><span>提示</span><b class="cnt">${hints}</b></button>
         <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
         ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
@@ -72,60 +86,90 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
       ${decorHtml(1)}
     </main>`;
 
-  const boardEl = root.querySelector<HTMLElement>('.jg-board')!;
-  const tiles = start.map((_, i) => {
-    const b = document.createElement('div');
-    b.className = 'jg-tile';
-    b.dataset.i = String(i);
-    b.innerHTML = '<svg preserveAspectRatio="none"><use href="#jg-pic"/></svg>';
-    boardEl.append(b);
-    return b;
-  });
-  // 看原圖：整張圖蓋在盤面上，再點一下收起
-  const full = document.createElement('div');
-  full.className = 'jg-full';
-  full.hidden = true;
-  full.innerHTML = '<svg viewBox="0 0 600 600"><use href="#jg-pic"/></svg>';
-  boardEl.append(full);
+  /** 裁切範圍稍微放大一點，相鄰拼片之間才不會露出細縫 */
+  function grow(i: number): string {
+    const cx = ((i % n) + 0.5) * S, cy = (Math.floor(i / n) + 0.5) * S;
+    return `translate(${cx} ${cy}) scale(1.008) translate(${-cx} ${-cy})`;
+  }
 
+  const boardEl = root.querySelector<SVGSVGElement>('.jg-board')!;
+  const layer = root.querySelector<SVGGElement>('.jg-pieces')!;
+  const frame = root.querySelector<SVGRectElement>('.jg-frame')!;
+  const full = root.querySelector<SVGGElement>('.jg-full')!;
+  const pieces = [...root.querySelectorAll<SVGGElement>('.jg-piece')];
   const winEl = root.querySelector<HTMLElement>('.win-modal')!;
   const winTime = root.querySelector<HTMLElement>('.win-time')!;
   const modal = root.querySelector<HTMLElement>('.modal:not(.win-modal)')!;
   const timerEl = root.querySelector<HTMLElement>('.timer')!;
-  const stepsEl = root.querySelector<HTMLElement>('.sk-steps b')!;
+  const countEl = root.querySelector<HTMLElement>('.sk-steps b')!;
   const hintBtn = root.querySelector<HTMLButtonElement>('[data-act="hint"]')!;
   const peekBtn = root.querySelector<HTMLButtonElement>('[data-act="peek"]')!;
   const msgEl = root.querySelector<HTMLElement>('.hint-msg')!;
 
-  const locked = (i: number): boolean => cur[i] === i;
-  const exchange = (a: number, b: number): void => { [cur[a], cur[b]] = [cur[b], cur[a]]; };
+  const home = (i: number): Pt => [((i % n) + 0.5) * S, (Math.floor(i / n) + 0.5) * S];
 
-  function swap(a: number, b: number): boolean {
-    if (a === b || a < 0 || b < 0 || a >= N || b >= N || locked(a) || locked(b)) return false;
-    exchange(a, b);
-    moves.push(a * 36 + b);
-    return true;
+  /** 把整塊往內推，讓它不超出遊戲區 */
+  function clamp(g: number): void {
+    const list = members(st, g);
+    const xs = list.map((i) => home(i)[0] + st.off[i][0] + L.fx);
+    const ys = list.map((i) => home(i)[1] + st.off[i][1] + L.fy);
+    const pad = S * 0.6;
+    const fit = (lo: number, hi: number, max: number): number =>
+      hi - lo > max - 2 * pad ? max / 2 - (lo + hi) / 2 : lo < pad ? pad - lo : hi > max - pad ? max - pad - hi : 0;
+    const dx = fit(Math.min(...xs), Math.max(...xs), L.w);
+    const dy = fit(Math.min(...ys), Math.max(...ys), L.h);
+    for (const i of list) st.off[i] = [st.off[i][0] + dx, st.off[i][1] + dy];
   }
 
-  function undo(): void {
-    const m = moves.pop();
-    if (m !== undefined) exchange(Math.floor(m / 36), m % 36);
-    sel = -1;
+  /** 把還沒固定的拼片（塊）攤在框外 */
+  function scatter(): void {
+    const groups = [...new Set(order.filter((i) => !st.locked[i]).map((i) => st.group[i]))];
+    const slots: Pt[] = [];
+    const each = Math.ceil(groups.length / L.trays.length);
+    for (const t of L.trays as Rect[]) {
+      const cols = Math.max(1, Math.round(Math.sqrt((each * t.w) / t.h)));
+      const rows = Math.max(1, Math.ceil(each / cols));
+      for (let k = 0; k < cols * rows; k++) {
+        slots.push([t.x + ((k % cols) + 0.5) * (t.w / cols), t.y + (Math.floor(k / cols) + 0.5) * (t.h / rows)]);
+      }
+    }
+    groups.forEach((g, k) => {
+      const list = members(st, g);
+      const cx = list.reduce((a, i) => a + home(i)[0], 0) / list.length;
+      const cy = list.reduce((a, i) => a + home(i)[1], 0) / list.length;
+      const [x, y] = slots[k % slots.length];
+      // 固定的小偏移，看起來像隨手放的
+      const jx = (((g * 37) % 11) - 5) * 3, jy = (((g * 53) % 11) - 5) * 3;
+      for (const i of list) st.off[i] = [x - L.fx - cx + jx, y - L.fy - cy + jy];
+      clamp(g);
+    });
   }
 
+  function reset(): void {
+    st.group = order.map((_, i) => i);
+    st.locked = order.map(() => false);
+    st.off = order.map(() => [0, 0]);
+  }
+
+  // 存檔：每片一個數字＝100 ＋ 所屬的塊（已固定在框裡的記 36）
   function persist(): void {
-    if (finished || won) return;
-    if (!moves.length && secs === 0) return;
-    saveProgress('jigsaw', { d: opts.diff, n: opts.level, moves: moves.slice(), secs, hints });
+    if (finished || won || !touched) return;
+    const moves = st.group.map((g, i) => 100 + (st.locked[i] ? 36 : g));
+    saveProgress('jigsaw', { d: opts.diff, n: opts.level, moves, secs, hints });
   }
 
+  reset();
   const rs = opts.resume;
-  if (rs && rs.d === opts.diff && rs.n === opts.level) {
-    let ok = true;
-    for (const m of rs.moves) if (!swap(Math.floor(m / 36), m % 36)) { ok = false; break; }
-    if (!ok) { while (moves.length) undo(); } // 存檔不合法就從頭開始
-    else { hints = Math.max(0, Math.min(JIGSAW_HINTS, rs.hints)); secs = Math.max(0, Math.floor(rs.secs)); }
+  if (rs && rs.d === opts.diff && rs.n === opts.level && rs.moves.length === N && rs.moves.every((v) => v >= 100)) {
+    rs.moves.forEach((v, i) => {
+      if (v - 100 === 36) st.locked[i] = true;
+      else if (v - 100 < N) st.group[i] = v - 100;
+    });
+    hints = Math.max(0, Math.min(JIGSAW_HINTS, rs.hints));
+    secs = Math.max(0, Math.floor(rs.secs));
+    touched = true;
   }
+  scatter();
 
   const timer = window.setInterval(() => {
     if (document.hidden || isModalOpen() || won) return;
@@ -136,22 +180,39 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('pagehide', persist);
 
-  const SIDE = 600 / n;
+  function place(i: number): void {
+    pieces[i].setAttribute('transform', `translate(${L.fx + st.off[i][0]} ${L.fy + st.off[i][1]})`);
+  }
+
+  /** 疊放順序：固定的在最下面，剛動過的那塊在最上面 */
+  function raise(g: number): void {
+    for (const i of members(st, g)) layer.append(pieces[i]);
+  }
+
   function render(): void {
-    tiles.forEach((t, i) => {
-      const p = cur[i];
-      t.firstElementChild!.setAttribute('viewBox', `${(p % n) * SIDE} ${Math.floor(p / n) * SIDE} ${SIDE} ${SIDE}`);
-      t.classList.toggle('ok', locked(i));
-      t.classList.toggle('sel', i === sel);
-      t.classList.toggle('cursor', i === cursor);
+    boardEl.setAttribute('viewBox', `0 0 ${L.w} ${L.h}`);
+    frame.setAttribute('x', String(L.fx));
+    frame.setAttribute('y', String(L.fy));
+    full.setAttribute('transform', `translate(${L.fx} ${L.fy})`);
+    for (let i = N - 1; i >= 0; i--) if (st.locked[i]) layer.prepend(pieces[i]);
+    pieces.forEach((el, i) => {
+      place(i);
+      el.classList.toggle('ok', st.locked[i]);
+      // 已經接起來的那一側不畫邊線
+      const near = neighbors(i, n);
+      el.querySelectorAll('.jg-edge').forEach((e, k) => {
+        const q = near[k];
+        e.classList.toggle('joined', q >= 0 && st.group[q] === st.group[i]);
+      });
     });
-    stepsEl.textContent = String(moves.length);
+    const done = st.locked.filter(Boolean).length;
+    countEl.textContent = `${done}/${N}`;
     hintBtn.querySelector('.cnt')!.textContent = String(hints);
     timerEl.textContent = fmtTime(secs);
-    won = cur.every((p, i) => p === i);
+    won = done === N;
     boardEl.classList.toggle('done', won);
     winEl.hidden = !won;
-    winTime.textContent = `用時 ${fmtTime(secs)}・交換 ${moves.length} 次`;
+    winTime.textContent = `用時 ${fmtTime(secs)}`;
     if (won && !finished) {
       finished = true;
       recordClear('jigsaw', opts.diff, opts.level, secs);
@@ -159,52 +220,45 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
     } else persist();
   }
 
-  /** 點選：第一下選起來，第二下交換 */
-  function tap(i: number): void {
-    if (won) return;
-    msgEl.textContent = '';
-    if (locked(i)) msgEl.textContent = '這塊已經拼對了';
-    else if (sel < 0) sel = i;
-    else {
-      swap(sel, i);
-      sel = -1;
-    }
-    render();
-  }
-
   function setPeek(on: boolean): void {
-    full.hidden = !on;
+    full.style.display = on ? '' : 'none';
     peekBtn.setAttribute('aria-pressed', String(on));
   }
 
+  /** 提示：把一塊直接放進正確位置（優先剛拿過的，其次接得上框內拼片的） */
   function doHint(): void {
     if (hints <= 0) { msgEl.textContent = '提示次數用完了'; return; }
-    if (sel < 0) { msgEl.textContent = '先點一塊要放對的位置，再按提示'; return; }
+    const loose = order.filter((i) => !st.locked[i]);
+    if (!loose.length) return;
+    const p = last >= 0 && !st.locked[last] ? last
+      : loose.find((i) => neighbors(i, n).some((q) => q >= 0 && st.locked[q])) ?? Math.min(...loose);
     hints--;
-    swap(sel, cur.indexOf(sel));
-    sel = -1;
-    msgEl.textContent = '提示：這一格放上正確的拼片了';
+    touched = true;
+    for (const i of members(st, st.group[p])) st.off[i] = [0, 0];
+    settle(st, p);
+    msgEl.textContent = '提示：幫你把一塊放到正確位置了';
   }
 
   function doRestart(): void {
-    while (moves.length) undo();
-    sel = -1;
+    reset();
+    scatter();
     hints = JIGSAW_HINTS;
     secs = 0;
+    last = -1;
+    touched = false;
     finished = false;
     msgEl.textContent = '';
     clearSaved('jigsaw');
   }
 
   root.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement;
+    const t = e.target as Element;
     if (t.closest('.jg-full')) return setPeek(false);
     const b = t.closest<HTMLElement>('button');
     if (!b) return;
     const act = b.dataset.act;
-    if (act === 'peek') return setPeek(!!full.hidden);
-    if (act === 'undo') { if (!won) { undo(); msgEl.textContent = ''; } }
-    else if (act === 'hint') { if (!won) doHint(); }
+    if (act === 'peek') return setPeek(full.style.display === 'none');
+    if (act === 'hint') { if (!won) doHint(); }
     else if (act === 'restart') modal.hidden = false;
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
@@ -219,64 +273,61 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
   });
 
   // ===== 拖曳拼片 =====
-  let drag: { i: number; id: number; x: number; y: number; moved: boolean } | null = null;
-  const cellAt = (x: number, y: number): number => {
-    const box = boardEl.getBoundingClientRect();
-    const cx = Math.floor(((x - box.left) / box.width) * n);
-    const cy = Math.floor(((y - box.top) / box.height) * n);
-    return cx < 0 || cy < 0 || cx >= n || cy >= n ? -1 : cy * n + cx;
-  };
-  const drop = (): void => {
-    if (!drag) return;
-    tiles[drag.i].classList.remove('drag');
-    tiles[drag.i].style.transform = '';
-    drag = null;
+  let drag: { p: number; id: number; at: Pt; from: Pt[]; list: number[] } | null = null;
+  const toWorld = (e: PointerEvent): Pt => {
+    const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(boardEl.getScreenCTM()!.inverse());
+    return [q.x, q.y];
   };
   boardEl.addEventListener('pointerdown', (e) => {
-    const t = (e.target as Element).closest<HTMLElement>('.jg-tile');
-    if (!t || won || drag || (e.pointerType === 'mouse' && e.button > 0)) return;
-    drag = { i: Number(t.dataset.i), id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+    const el = (e.target as Element).closest<SVGGElement>('.jg-piece');
+    if (!el || won || drag || (e.pointerType === 'mouse' && e.button > 0)) return;
+    const p = Number(el.dataset.i);
+    if (st.locked[p]) return;
+    const list = members(st, st.group[p]);
+    drag = { p, id: e.pointerId, at: toWorld(e), from: list.map((i) => st.off[i]), list };
+    last = p;
+    msgEl.textContent = '';
+    raise(st.group[p]);
+    for (const i of list) pieces[i].classList.add('drag');
     boardEl.setPointerCapture(e.pointerId);
   });
   boardEl.addEventListener('pointermove', (e) => {
-    if (!drag || e.pointerId !== drag.id || locked(drag.i)) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx, dy) < 8) return;
-    drag.moved = true;
-    tiles[drag.i].classList.add('drag');
-    tiles[drag.i].style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
-  });
-  boardEl.addEventListener('pointerup', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const { i, moved } = drag;
-    drop();
-    const to = cellAt(e.clientX, e.clientY);
-    if (!moved) { if (to === i) tap(i); return; }
-    msgEl.textContent = '';
-    if (to >= 0 && to !== i && !swap(i, to)) msgEl.textContent = '那塊已經拼對了，不能換';
-    sel = -1;
-    render();
+    const [x, y] = toWorld(e);
+    const dx = x - drag.at[0], dy = y - drag.at[1];
+    drag.list.forEach((i, k) => {
+      st.off[i] = [drag!.from[k][0] + dx, drag!.from[k][1] + dy];
+      place(i);
+    });
   });
+  const drop = (e: PointerEvent): void => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { p, list } = drag;
+    drag = null;
+    for (const i of list) pieces[i].classList.remove('drag');
+    touched = true;
+    clamp(st.group[p]);
+    if (settle(st, p) && !st.locked[p]) raise(st.group[p]);
+    render();
+  };
+  boardEl.addEventListener('pointerup', drop);
   boardEl.addEventListener('pointercancel', drop);
 
+  // 視窗在直式與橫式版面之間切換時，重新擺放框外的拼片
+  const onLayout = (): void => {
+    L = wide.matches ? WIDE : TALL;
+    scatter();
+    render();
+  };
+  wide.addEventListener('change', onLayout);
+
   guard.unfinished = () => !won;
-  guard.dirty = () => !won && (secs > 0 || moves.length > 0);
+  guard.dirty = () => !won && (secs > 0 || touched);
 
   const onKey = (e: KeyboardEvent): void => {
-    if (e.ctrlKey || e.metaKey || e.altKey || won || isModalOpen()) {
-      if (e.key === 'Escape') modal.hidden = true;
-      return;
-    }
-    const step: Record<string, number> = { ArrowUp: -n, ArrowDown: n, ArrowLeft: -1, ArrowRight: 1 };
-    if (e.key in step) {
-      const next = cursor < 0 ? 0 : cursor + step[e.key];
-      const sameRow = Math.abs(step[e.key]) > 1 || cursor < 0 || Math.floor(next / n) === Math.floor(cursor / n);
-      if (next >= 0 && next < N && sameRow) cursor = next;
-      render();
-    } else if (e.key === ' ' && cursor >= 0) tap(cursor);
-    else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') { undo(); msgEl.textContent = ''; render(); }
-    else return;
-    e.preventDefault();
+    if (e.key !== 'Escape') return;
+    modal.hidden = true;
+    setPeek(false);
   };
   document.addEventListener('keydown', onKey);
 
@@ -286,6 +337,7 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
     guard.unfinished = () => false;
     guard.dirty = () => false;
     window.clearInterval(timer);
+    wide.removeEventListener('change', onLayout);
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', persist);
