@@ -1247,3 +1247,47 @@ body:has(.title-screen) .stage { display: none; }
   text-shadow: 0 1.5px 0 var(--ink), 1.5px 0 0 var(--ink), -1.5px 0 0 var(--ink), 0 -1.5px 0 var(--ink); }
 .lv-panel .tabs .tab.on::after { content: ''; position: absolute; left: 50%; bottom: -13px; translate: -50% 0; border: 8px solid transparent; border-top: 9px solid var(--ink); border-bottom: 0; }
 @media (hover: hover) { .lv-panel .tabs .tab:not(.on):hover { opacity: 0.85; } .lv-panel .tabs .tab.on:hover { transform: translateY(-2px) scale(1.06); } }
+
+/* ===== 聲音：右上角按鈕（成就左邊）＋設定視窗 ===== */
+.snd-fab { position: fixed; top: 10px; right: 106px; z-index: 5; width: 40px; height: 40px; padding: 6px; border: var(--line) solid var(--ink); border-radius: 50%; background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.snd-fab svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.snd-fab:active { transform: translateY(3px); box-shadow: none; }
+.menu-btn, .lobby-tools { right: 154px; }
+.topbar { padding-right: 144px; }
+@media (min-width: 900px) { .game .topbar { padding-right: 192px; } }
+@media (max-width: 699px) {
+  .help-btn, .ach-fab, .snd-fab { width: 34px; height: 34px; top: 8px; right: 8px; }
+  .help-btn { font-size: 19px; }
+  .ach-fab { right: 48px; padding: 3px; }
+  .snd-fab { right: 88px; padding: 4px; }
+  .lobby-tools { right: 130px; top: 5px; gap: 5px; }
+  .topbar { padding-right: 118px; }
+  .levels-screen .topbar { padding: 40px 0 0; min-height: 56px; }
+  .levels-screen .topbar .back { top: calc(50% + 20px); }
+}
+@media (max-width: 374px) {
+  .lobby-tools { right: 126px; gap: 4px; }
+  .lobby-tools .switch { padding-right: 6px; font-size: 13px; }
+  .lobby-tools .btn-small { font-size: 12px !important; padding: 0 7px; }
+}
+.snd-modal { z-index: 20; }
+.snd-card { width: min(360px, 100%); max-height: 100%; overflow-y: auto; }
+.snd-card h2 { margin: 0 0 10px; font-size: 22px; }
+.snd-card .snd-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; font-weight: 800; }
+.snd-vol input { flex: 1; min-width: 0; accent-color: var(--ink); cursor: pointer; }
+.snd-vol b { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.snd-now { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; text-align: left; font-weight: 800; }
+.snd-now small { display: block; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.snd-now .btn { padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+.snd-tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
+.snd-tracks .snd-track { padding: 6px 4px; font-size: 14px; min-height: 0; }
+.snd-tracks .snd-track.on { background: var(--butter); }
+.snd-tracks .snd-track:first-child { grid-column: 1 / -1; }
+.snd-tip { margin: 6px 0 0; font-size: 12px; color: var(--ink-soft); }
+/* 手機遊戲頁：右上多了聲音按鈕，把標題列收緊，關卡名稱維持兩行以內 */
+@media (max-width: 480px) {
+  .game .topbar { padding-right: 112px; gap: 4px; }
+  .game .topbar .back { padding: 6px 7px; font-size: 14px; }
+  .game .topbar .game-title { padding: 4px 4px 5px; font-size: 12px; }
+  .game .topbar .timer { font-size: 14px; padding: 3px 7px; }
+}

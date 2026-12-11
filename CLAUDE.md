@@ -23,6 +23,7 @@ Vite + TypeScript（strict），DOM/CSS，不用框架與遊戲引擎。介面�
 - 計時僅顯示，分頁隱藏時暫停
 - 支援電腦與手機
 - 不使用 cookie
+- 聲音：音樂與音效全用 Web Audio 即時合成（不放音檔）；src/audio/engine.ts（播放、音效）、src/audio/tracks.ts（6 首不同風格曲目）、src/ui/sound.ts（右上角喇叭按鈕與設定視窗）。預設開、音量 70%、隨機輪播（每 150 秒換一首）；設定存在同一個 localStorage key 的 audio 欄位，紀錄關閉時不寫入
 - localStorage：預設關閉，關閉時不得寫入任何資料。單一 key `penguin-puzzle-house`（key 存在 = 開啟）
 - 紀錄開關由開改關：確認後刪除已存資料
 - 「清除紀錄」是獨立按鈕，隨時可按：確認後清掉通關、最佳時間、未完成盤面（含記憶體中的），並關閉紀錄開關

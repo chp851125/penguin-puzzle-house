@@ -1,6 +1,7 @@
 // 成就系統：全部由通關紀錄（各關最佳時間）算出來，不另外存資料
 // 一般成就（全看通關數，不看時間）＋每款遊戲的銅／銀／金徽章；最難的是「藍企鵝徽章」（全部遊戲、全部難度、全部關卡通關）
 // 紀錄關閉時記憶體裡的通關仍會算成就（關掉網頁就沒了）
+import { sfx } from '../audio/engine';
 import { GAME_IDS, GameId, getClears, isEnabled, onClear } from '../game/records';
 import { DiffKey, LEVELS, LEVEL_CAP, PLAYABLE, iconPath } from './screens';
 
@@ -233,6 +234,7 @@ function nextToast(): void {
   const html = queue.shift();
   if (!html) { toastBusy = false; return; }
   toastBusy = true;
+  sfx('achieve');
   const el = document.createElement('div');
   el.className = 'ach-toast';
   el.setAttribute('role', 'status');

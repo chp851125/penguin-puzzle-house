@@ -113,6 +113,7 @@ import { installPointerScroll } from './ui/pointer';
 import { closePause, isPauseOpen, openPause } from './ui/pause';
 import { enhanceGame } from './ui/dock';
 import { achSummary, installAchievements, showAchievements } from './ui/achievements';
+import { installSound } from './ui/sound';
 
 const DATA: Record<DiffKey, { p: string; s: string }[]> = { easy, medium, hard, expert };
 
@@ -603,6 +604,7 @@ window.addEventListener('beforeunload', (e) => {
 
 installPointerScroll();
 installAchievements();
+installSound();
 
 // 底部放一筆「離開確認」用的歷史，再放大廳；一打開先顯示開始畫面（不佔歷史，按「開始遊戲」進大廳）
 history.replaceState({ s: 'exit' } satisfies St, '');
