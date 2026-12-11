@@ -886,7 +886,7 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
   .hero { position: absolute; bottom: 12px; width: var(--hw, 170px); z-index: 1; pointer-events: auto; cursor: pointer; }
   .hero[hidden] { display: none; }
   .hero-in { position: relative; z-index: 1; aspect-ratio: 317 / 420; }
-  .hero-in img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; display: block; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(74, 58, 46, 0.25)); }
+  .hero-in img { position: absolute; left: 50%; bottom: 0; height: 90%; max-width: none; translate: -50% 0; display: block; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(74, 58, 46, 0.25)); }
   .hero-1 .hero-in img { animation-delay: -1.6s; }
   @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, 0.975); } }
   .hero:hover .hero-in img { animation: hop 0.5s ease-in-out 2; }
@@ -894,11 +894,12 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
   .hero .bubble { z-index: 2; bottom: calc(100% + 4px); }
 }
 /* 大廳標題兩側的小主角（大主角站不下時才出現） */
-.logo-hero { display: inline-block; width: 1.02em; align-self: flex-end; margin: 0 0.08em -0.06em; cursor: pointer; }
-.logo-hero img { display: block; width: 100%; height: auto; aspect-ratio: 317 / 420; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }
+.logo-hero { display: inline-block; position: relative; aspect-ratio: 317 / 420; width: 1.02em; align-self: flex-end; margin: 0 0.08em -0.06em; cursor: pointer; }
+.logo-hero img { position: absolute; left: 50%; bottom: 0; height: 90%; max-width: none; translate: -50% 0; display: block; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }
 .logo-hero-1 img { animation-delay: -1.6s; }
 .has-heroes .logo-hero { display: none; }
-.logo-hero.fresh, .hero-in.fresh { animation: fresh 0.5s ease-out; }
+.logo-hero.jump, .hero-in.jump { animation: jump 0.4s ease-out; }
+@keyframes jump { 40% { translate: 0 -16px; } }
 @media (prefers-reduced-motion: reduce) {
   .pg-eye, .logo-hero img, .hero-in img { animation: none !important; }
 }
