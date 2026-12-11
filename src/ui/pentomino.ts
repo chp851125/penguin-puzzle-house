@@ -1,4 +1,4 @@
-// 五格拼板遊戲畫面（SVG）：把下方的拼板拖進框裡，剛好填滿；點一下拼板＝轉 90°，右鍵或「翻面」＝左右翻
+// 五格拼板遊戲畫面（SVG）：把下方的拼板拖進框裡，剛好填滿；點一下或右鍵＝轉 90°，「翻面」或 F＝左右翻
 import { SokoSaved } from '../game/records';
 import { flipO, rotateO, shape } from '../game/pentomino';
 import { CommonOptions, mountFrame, resumeNums, svgEl, tb } from './shell';
@@ -173,7 +173,7 @@ export function mountPentomino(root: HTMLElement, opts: CommonOptions & { resume
     const p = pieces[k];
     selected = k;
     frame.msg('');
-    if (e.pointerType === 'mouse' && e.button === 2) { turn(k, flipO); render(); return; }
+    if (e.pointerType === 'mouse' && e.button === 2) { turn(k, rotateO); render(); return; } // 右鍵＝轉 90°
     if (e.pointerType === 'mouse' && e.button > 0) return;
     if (p.locked) { frame.msg('這塊是提示放的，不能動'); render(); return; }
     const [x, y] = toSvg(e);
