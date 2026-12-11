@@ -88,10 +88,8 @@ export const GAMES = [
   { key: 'codebreak', name: '猜密碼', ready: true },
 ];
 
-/** 還沒有手繪圖示的遊戲先用暫代的 SVG 圖示（public/art/icons/<遊戲>.svg）；手繪圖切好後從這裡拿掉 */
-const SVG_ICONS = new Set(['shikaku', 'fillomino', 'hitori', 'binairo', 'suguru', 'pentomino', 'codebreak']);
 /** 遊戲圖示路徑（相對 public/art） */
-export const iconPath = (g: string): string => `icons/${g}.${SVG_ICONS.has(g) ? 'svg' : 'webp'}`;
+export const iconPath = (g: string): string => `icons/${g}.webp`;
 
 /** 開始畫面：手繪益智屋（public/art/title.webp），招牌上疊標題、門前放「開始遊戲」 */
 export function showTitle(root: HTMLElement, onStart: () => void): void {
@@ -221,6 +219,8 @@ export function showLevels(root: HTMLElement, nav: Nav, game: GameId, d: DiffKey
       h += `<button class="lv d-${curDiff}${best !== undefined ? ' cleared' : ''}" data-act="lv" data-n="${i}" aria-label="第 ${i} 關${best !== undefined ? `，已過關 ${fmtTime(best)}` : ''}"><b>${i}</b>${best !== undefined ? `<small>${fmtTime(best)}</small>` : ''}</button>`;
     }
     grid.innerHTML = h;
+    // 盤面底色跟著難度變，一眼看出現在選的是哪個難度
+    root.querySelector<HTMLElement>('.lv-panel')!.className = `lv-panel d-${curDiff}`;
     // 圖片拼圖：先預載第一個還沒過的關卡圖片，進關卡時就不會空白等待
     if (game === 'jigsaw') {
       const cap = LEVEL_CAP[`${game}-${curDiff}`] ?? LEVELS;

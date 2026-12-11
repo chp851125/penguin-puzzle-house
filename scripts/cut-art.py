@@ -165,6 +165,11 @@ grid('medals.webp', ['bronze', 'silver', 'gold', 'blue', 'black', 'locked'], 'me
 grid('trophies.webp', ['steps', 'books', 'fire', 'cup', 'map', 'bolt', 'clock', 'magnifier', 'crown'], 'trophies', 144)
 # 介面元件
 grid('ui-parts.webp', ['sign', 'btn-yellow', 'btn-blue', 'btn-pink', 'panel', 'tile', 'tile-done', 'flag', 'ribbon'], 'ui', 400)
+# 選關木牌（依難度上色）：art-src/tiles-diff.{webp,png,jpg} 3×3 前 8 格；沒有就跳過
+for e in ('webp', 'png', 'jpg'):
+    if os.path.exists(f'{src}/tiles-diff.{e}'):
+        grid(f'tiles-diff.{e}', [f'tile-{d}{x}' for d in ('easy', 'medium', 'hard', 'expert') for x in ('', '-done')], 'ui', 400)
+        break
 
 # 大圖：重新壓縮，加快載入
 for f in ('title.webp', 'lobby.webp', 'lobby-mobile.webp', 'win.webp'):

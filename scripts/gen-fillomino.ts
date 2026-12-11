@@ -7,6 +7,7 @@
 import { writeFileSync } from 'node:fs';
 
 const COUNT = 50;
+const KEEP_ONE = false; // 不強制每塊留數字：只要純推理解得完就拿掉
 const LEVELS = [
   { key: 'easy', n: 6, maxV: 5, pool: 150 },
   { key: 'medium', n: 8, maxV: 6, pool: 150 },
@@ -68,11 +69,9 @@ function partition(n: number, maxV: number, near: number[][]): number[] | null {
   return reg.map((r) => size[r]);
 }
 
-/** 純推理解題；解得完（且等於 sol）回傳分數，否則 -1 */
-function solve(n: number, maxV: number, near: number[][], given: number[], sol: number[]): number {
+/** 基本規則推到不能再推（直接改 cand）；回傳分數，矛盾回傳 -1 */
+function prop(n: number, maxV: number, near: number[][], cand: number[]): number {
   const N = n * n;
-  const FULL = ((1 << (maxV + 1)) - 1) & ~1;
-  const cand = given.map((v) => (v ? 1 << v : FULL));
   const val = (i: number): number => (cand[i] & (cand[i] - 1)) === 0 ? 31 - Math.clz32(cand[i]) : 0;
   let score = 0;
   for (let round = 0; round < 400; round++) {
@@ -138,8 +137,34 @@ function solve(n: number, maxV: number, near: number[][], given: number[], sol: 
         if (seen.size < v) { if (!remove(i, v, 3)) return -1; }
       }
     }
-    if (cand.every((m, i) => m === 1 << sol[i])) return score + round;
-    if (!changed) return -1;
+    if (!changed) return score + round;
+  }
+  return -1;
+}
+
+/** 純推理解題；解得完（且等於 sol）回傳分數，否則 -1。
+ *  基本規則卡住時才「試填排除」：某格假設填 v，只用基本規則推下去就矛盾 → 這格不是 v（分數加重） */
+function solve(n: number, maxV: number, near: number[][], given: number[], sol: number[]): number {
+  const FULL = ((1 << (maxV + 1)) - 1) & ~1;
+  const cand = given.map((v) => (v ? 1 << v : FULL));
+  let score = 0;
+  for (let pass = 0; pass < 300; pass++) {
+    const s = prop(n, maxV, near, cand);
+    if (s < 0) return -1;
+    score += s;
+    if (cand.every((m, i) => m === 1 << sol[i])) return score;
+    let hit = false;
+    for (let i = 0; i < cand.length && !hit; i++) {
+      const m = cand[i];
+      if (!(m & (m - 1))) continue;
+      for (let v = 1; v <= maxV; v++) {
+        if (!(m & (1 << v))) continue;
+        const c = cand.slice();
+        c[i] = 1 << v;
+        if (prop(n, maxV, near, c) < 0) { cand[i] &= ~(1 << v); hit = true; score += 8; }
+      }
+    }
+    if (!hit) return -1;
   }
   return -1;
 }
@@ -171,7 +196,7 @@ for (const lv of LEVELS) {
     let score = solve(n, maxV, near, given, sol);
     if (score < 0) continue;
     for (const i of shuffle(Array.from({ length: N }, (_, k) => k))) {
-      if (left[reg[i]] <= 1) continue;
+      if (KEEP_ONE && left[reg[i]] <= 1) continue;
       given[i] = 0;
       const s = solve(n, maxV, near, given, sol);
       if (s < 0) given[i] = sol[i];
