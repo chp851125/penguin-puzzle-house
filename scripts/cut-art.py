@@ -1,6 +1,6 @@
 # 手繪美術切圖：art-src（Gemini 產的原圖）→ public/art（圖示切片、主角去背、背景）
 # 用法：python scripts/cut-art.py art-src public/art（需要 pillow、numpy）
-import sys, os
+import sys, os, shutil
 from collections import deque
 import numpy as np
 from PIL import Image
@@ -171,8 +171,10 @@ for e in ('webp', 'png', 'jpg'):
         grid(f'tiles-diff.{e}', [f'tile-{d}{x}' for d in ('easy', 'medium', 'hard', 'expert') for x in ('', '-done')], 'ui', 400)
         break
 
-# 大圖：重新壓縮，加快載入
-for f in ('title.webp', 'lobby.webp', 'lobby-mobile.webp', 'win.webp'):
+# 封面直接用原圖（再壓縮畫質會變差）
+shutil.copyfile(f'{src}/title.webp', f'{out}/title.webp')
+# 其他大圖：重新壓縮，加快載入
+for f in ('lobby.webp', 'lobby-mobile.webp', 'win.webp'):
     Image.open(f'{src}/{f}').convert('RGB').save(f'{out}/{f}', quality=78, method=6)
 paper = Image.open(f'{src}/paper.webp').convert('RGB').resize((512, 512), Image.LANCZOS)
 paper.save(f'{out}/paper.webp', quality=70, method=6)
