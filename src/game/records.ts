@@ -104,6 +104,26 @@ function validSokoSaved(s: unknown, maxMove = 3): SokoSaved | null {
   return x;
 }
 
+/** 聲音設定：和紀錄放同一個 key，一樣只有紀錄開啟時才寫入；清除紀錄不會改目前的聲音設定 */
+export interface AudioPrefs {
+  music: boolean;
+  sfx: boolean;
+  volume: number; // 音樂音量 0～100
+  track: number; // -1＝隨機輪播
+}
+const audio: AudioPrefs = { music: true, sfx: true, volume: 70, track: -1 };
+try {
+  const a = (JSON.parse(localStorage.getItem(KEY) ?? 'null') as { audio?: Partial<AudioPrefs> } | null)?.audio;
+  if (a) {
+    if (typeof a.music === 'boolean') audio.music = a.music;
+    if (typeof a.sfx === 'boolean') audio.sfx = a.sfx;
+    if (typeof a.volume === 'number' && a.volume >= 0 && a.volume <= 100) audio.volume = a.volume;
+    if (Number.isInteger(a.track) && a.track! >= -1) audio.track = a.track!;
+  }
+} catch {
+  /* 讀不到就用預設值 */
+}
+
 const init = read();
 let enabled = init.exists;
 let data: Data = init.data;
@@ -111,7 +131,7 @@ let data: Data = init.data;
 function persist(): void {
   if (!enabled) return;
   try {
-    localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.setItem(KEY, JSON.stringify({ ...data, audio }));
   } catch {
     /* 寫入失敗就只留在記憶體 */
   }
@@ -126,6 +146,12 @@ function removeStored(): void {
 }
 
 export const isEnabled = (): boolean => enabled;
+
+export const getAudioPrefs = (): Readonly<AudioPrefs> => audio;
+export function setAudioPrefs(p: Partial<AudioPrefs>): void {
+  Object.assign(audio, p);
+  persist();
+}
 
 /** 開啟：寫入目前記憶體資料；關閉：刪除已存資料（記憶體一併清空，重新開啟不會復原） */
 export function setEnabled(on: boolean): void {
