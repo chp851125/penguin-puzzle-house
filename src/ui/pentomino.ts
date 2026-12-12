@@ -1,4 +1,4 @@
-// 五格拼板遊戲畫面（SVG）：把下方的拼板拖進框裡，剛好填滿；拖曳中按右鍵＝轉 90°，沒在拖曳時點一下＝翻面（觸控沒有右鍵，點一下＝轉 90°）
+// 五格拼板遊戲畫面（SVG）：把下方的拼板拖進框裡，剛好填滿；點一下＝轉 90°，右鍵＝翻面；左鍵按住拖曳時按右鍵＝轉 90°
 import { SokoSaved } from '../game/records';
 import { flipO, rotateO, shape } from '../game/pentomino';
 import { CommonOptions, mountFrame, resumeNums, svgEl, tb } from './shell';
@@ -198,22 +198,24 @@ export function mountPentomino(root: HTMLElement, opts: CommonOptions & { resume
     pieceLayer.append(p.g);
     render();
   });
-  svg.addEventListener('pointermove', (e) => {
+  const onMove = (e: PointerEvent): void => {
     if (!drag || e.pointerId !== drag.id) return;
     if (e.pointerType === 'mouse' && !(e.buttons & 1)) { endDrag(e); return; } // 左鍵先放開、右鍵還按著
+    // 左鍵按著時再按右鍵：瀏覽器不送 pointerdown（mousedown 也被 preventDefault 擋掉），只會送 button＝2 的 pointermove
+    if (e.pointerType === 'mouse' && e.button === 2 && e.buttons & 2) { turnDrag(rotateO); return; }
     const [x, y] = toSvg(e);
     drag.x = x; drag.y = y;
     if (!drag.moved && Math.hypot(x - drag.sx, y - drag.sy) < 6) return;
     drag.moved = true;
     setPos(pieces[drag.k], x - drag.dx, y - drag.dy, 1);
-  });
+  };
   const endDrag = (e: PointerEvent): void => {
     if (!drag || e.pointerId !== drag.id) return;
     const { k, moved } = drag;
     const p = pieces[k];
     if (!moved) {
       drag = null;
-      turn(k, e.pointerType === 'mouse' ? flipO : rotateO);
+      turn(k, rotateO);
       render();
       return;
     }
@@ -228,9 +230,7 @@ export function mountPentomino(root: HTMLElement, opts: CommonOptions & { resume
     }
     render();
   };
-  // 左鍵按著時再按右鍵，瀏覽器不會送 pointerdown，要聽 mousedown
-  const onRight = (e: MouseEvent): void => { if (e.button === 2) turnDrag(rotateO); };
-  window.addEventListener('mousedown', onRight);
+  window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
 
@@ -255,7 +255,7 @@ export function mountPentomino(root: HTMLElement, opts: CommonOptions & { resume
   render();
   return () => {
     frame.dispose();
-    window.removeEventListener('mousedown', onRight);
+    window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', endDrag);
     window.removeEventListener('pointercancel', endDrag);
   };
