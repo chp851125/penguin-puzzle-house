@@ -28,6 +28,22 @@ export function clueOf(line: number[]): number[] {
   return r.length ? r : [0];
 }
 
+/** 玩家塗出的連續段長度已和提示相同的列、行，剩下的空格自動打叉。只看提示不看解答，即時計算、不存檔 */
+export function autoCross(cells: number[], n: number, rowClues: number[][], colClues: number[][]): Set<number> {
+  const out = new Set<number>();
+  const scan = (idx: number[], clue: number[]): void => {
+    const line = idx.map((i) => (cells[i] === 1 ? 1 : 0));
+    // 還沒塗任何格子的列、行（例如提示是 0）不先標，避免一開始就送分
+    if (!line.includes(1) || clueOf(line).join() !== clue.join()) return;
+    idx.forEach((i) => { if (cells[i] === 0) out.add(i); });
+  };
+  for (let k = 0; k < n; k++) {
+    scan(Array.from({ length: n }, (_, c) => k * n + c), rowClues[k]);
+    scan(Array.from({ length: n }, (_, r) => r * n + k), colClues[k]);
+  }
+  return out;
+}
+
 /** 已完成的數字：玩家塗出的連續段，位置與長度和答案某一段完全一致，該段的提示數字才變灰 */
 function runsOf(line: number[]): string[] {
   const r: string[] = [];
@@ -145,9 +161,11 @@ export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void 
   const isWon = (): boolean => sol.every((s, i) => (cells[i] === 1) === (s === 1));
 
   function render(): void {
+    const auto = autoCross(cells, n, rowClues, colClues);
     cellEls.forEach((el, i) => {
       el.classList.toggle('fill', cells[i] === 1);
-      el.classList.toggle('cross', cells[i] === 2);
+      el.classList.toggle('cross', cells[i] === 2 || auto.has(i));
+      el.classList.toggle('auto', auto.has(i));
       el.classList.toggle('locked', locked.has(i));
       el.classList.toggle('selected', i === selected);
     });
