@@ -439,8 +439,8 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 }
 .ng-grid { position: relative; }
 .ng-corner { height: calc(var(--cs) * var(--cc) * 0.9); }
-.ng-clue { display: flex; align-items: center; justify-content: center; font-size: clamp(10px, calc(var(--cs) * 0.72), 20px); font-weight: 800; color: var(--ink); line-height: 1.05; }
-.ng-clue.done, .ng-clue span.done { color: #b9ab9d; font-weight: 600; }
+.ng-clue { display: flex; align-items: center; justify-content: center; font-size: clamp(10px, calc(var(--cs) * 0.72), 20px); font-weight: 800; color: var(--ink); line-height: 1.05; background: rgba(255, 247, 232, 0.9); }
+.ng-clue.done, .ng-clue span.done { color: var(--ink-soft); font-weight: 600; }
 .ng-col { flex-direction: column; justify-content: flex-end; padding-bottom: 3px; }
 .ng-row { justify-content: flex-end; padding-right: 6px; gap: calc(var(--cs) * 0.3); }
 .ng-cell { aspect-ratio: 1; background: var(--card); border-right: 1px solid var(--ink-soft); border-bottom: 1px solid var(--ink-soft); position: relative; cursor: pointer; }
