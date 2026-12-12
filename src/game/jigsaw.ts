@@ -109,7 +109,7 @@ function lock(st: JigsawState, g: number): void {
  * 回傳是否有接上或固定。
  */
 export function settle(st: JigsawState, p: number): boolean {
-  const tol = (PIC / st.n) * 0.22;
+  const tol = Math.max((PIC / st.n) * 0.22, 16); // 片數多時拼片很小，吸附範圍不能跟著太小
   const near = (a: Pt, b: Pt): boolean => Math.hypot(a[0] - b[0], a[1] - b[1]) < tol;
   const g = st.group[p];
   let snapped = false;

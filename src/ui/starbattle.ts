@@ -3,6 +3,7 @@ import { isModalOpen } from './help';
 import { NonoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } from '../game/records';
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
+import { autoMarks, lineGroups } from '../game/automark';
 
 export const STAR_HINTS = 3;
 
@@ -49,6 +50,7 @@ export function mountStarBattle(root: HTMLElement, opts: StarOptions): () => voi
   const sol = Array.from(solStr, Number);
   const cells: number[] = new Array(N).fill(0); // 0 空 1 星 2 叉
   const locked = new Set<number>();
+  const groups = [...lineGroups(n, () => k, () => k), ...[...new Set(reg)].map((g) => ({ cells: [...reg.keys()].filter((i) => reg[i] === g), need: k }))];
   let hints = STAR_HINTS;
   let secs = 0;
   let selected = -1;
@@ -189,10 +191,12 @@ export function mountStarBattle(root: HTMLElement, opts: StarOptions): () => voi
 
   function render(): void {
     const bad = badStars();
+    const auto = autoMarks(cells, n, groups);
     for (let i = 0; i < N; i++) {
       const g = marks[i];
       g.classList.toggle('is-star', cells[i] === 1);
-      g.classList.toggle('is-x', cells[i] === 2);
+      g.classList.toggle('is-x', cells[i] === 2 || auto.has(i));
+      g.classList.toggle('auto', auto.has(i));
       g.classList.toggle('locked', locked.has(i));
       g.classList.toggle('bad', bad.has(i));
     }

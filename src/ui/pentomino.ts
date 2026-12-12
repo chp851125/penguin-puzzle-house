@@ -1,4 +1,4 @@
-// 五格拼板遊戲畫面（SVG）：把下方的拼板拖進框裡，剛好填滿；點一下或右鍵＝轉 90°，「翻面」或 F＝左右翻
+// 五格拼板遊戲畫面（SVG）：把下方的拼板拖進框裡，剛好填滿；拖曳中按右鍵＝轉 90°，沒在拖曳時點一下＝翻面（觸控沒有右鍵，點一下＝轉 90°）
 import { SokoSaved } from '../game/records';
 import { flipO, rotateO, shape } from '../game/pentomino';
 import { CommonOptions, mountFrame, resumeNums, svgEl, tb } from './shell';
@@ -86,8 +86,9 @@ export function mountPentomino(root: HTMLElement, opts: CommonOptions & { resume
       else if (act === 'hint') doHint();
     },
     key: (e) => {
-      if (e.key === 'r' || e.key === 'R') turn(selected, rotateO);
-      else if (e.key === 'f' || e.key === 'F') turn(selected, flipO);
+      const f = /^r$/i.test(e.key) ? rotateO : /^f$/i.test(e.key) ? flipO : null;
+      if (f && drag) turnDrag(f);
+      else if (f) turn(selected, f);
       else return false;
       return true;
     },
@@ -155,6 +156,19 @@ export function mountPentomino(root: HTMLElement, opts: CommonOptions & { resume
     if (p.at >= 0 && !fits(p, p.o, p.at)) p.at = -1;
   }
 
+  /** 拖曳中轉或翻：抓住的那一點留在游標下 */
+  function turnDrag(f: (o: number) => number): void {
+    if (!drag) return;
+    const p = pieces[drag.k], cs = shape(p.L, p.o);
+    const pw = (Math.max(...cs.map((c) => c[1])) + 1) * U, ph = (Math.max(...cs.map((c) => c[0])) + 1) * U;
+    const { dx, dy } = drag;
+    if (f === rotateO) { drag.dx = ph - dy; drag.dy = dx; } else drag.dx = pw - dx;
+    p.o = f(p.o);
+    drag.moved = true;
+    drawShape(p);
+    setPos(p, drag.x - drag.dx, drag.y - drag.dy, 1);
+  }
+
   // ===== 拖曳 =====
   const toSvg = (e: PointerEvent): [number, number] => {
     const pt = svg.createSVGPoint();
@@ -162,7 +176,7 @@ export function mountPentomino(root: HTMLElement, opts: CommonOptions & { resume
     const q = pt.matrixTransform(svg.getScreenCTM()!.inverse());
     return [q.x, q.y];
   };
-  let drag: { k: number; dx: number; dy: number; sx: number; sy: number; moved: boolean; id: number } | null = null;
+  let drag: { k: number; dx: number; dy: number; sx: number; sy: number; x: number; y: number; moved: boolean; id: number } | null = null;
   svg.addEventListener('contextmenu', (e) => e.preventDefault());
   svg.addEventListener('pointerdown', (e) => {
     if (frame.won()) return;
@@ -173,20 +187,22 @@ export function mountPentomino(root: HTMLElement, opts: CommonOptions & { resume
     const p = pieces[k];
     selected = k;
     frame.msg('');
-    if (e.pointerType === 'mouse' && e.button === 2) { turn(k, rotateO); render(); return; } // 右鍵＝轉 90°
+    if (e.pointerType === 'mouse' && e.button === 2) { turn(k, flipO); render(); return; } // 沒在拖曳時右鍵＝翻面
     if (e.pointerType === 'mouse' && e.button > 0) return;
     if (p.locked) { frame.msg('這塊是提示放的，不能動'); render(); return; }
     const [x, y] = toSvg(e);
     const [hx, hy, s] = homeXY(p, k);
     // 抓起時放大成原尺寸，抓的位置對到同一格
     const lx = (x - hx) / s, ly = (y - hy) / s;
-    drag = { k, dx: lx, dy: ly, sx: x, sy: y, moved: false, id: e.pointerId };
+    drag = { k, dx: lx, dy: ly, sx: x, sy: y, x, y, moved: false, id: e.pointerId };
     pieceLayer.append(p.g);
     render();
   });
   svg.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) { endDrag(e); return; } // 左鍵先放開、右鍵還按著
     const [x, y] = toSvg(e);
+    drag.x = x; drag.y = y;
     if (!drag.moved && Math.hypot(x - drag.sx, y - drag.sy) < 6) return;
     drag.moved = true;
     setPos(pieces[drag.k], x - drag.dx, y - drag.dy, 1);
@@ -197,7 +213,7 @@ export function mountPentomino(root: HTMLElement, opts: CommonOptions & { resume
     const p = pieces[k];
     if (!moved) {
       drag = null;
-      turn(k, rotateO); // 點一下＝轉 90°
+      turn(k, e.pointerType === 'mouse' ? flipO : rotateO);
       render();
       return;
     }
@@ -212,6 +228,9 @@ export function mountPentomino(root: HTMLElement, opts: CommonOptions & { resume
     }
     render();
   };
+  // 左鍵按著時再按右鍵，瀏覽器不會送 pointerdown，要聽 mousedown
+  const onRight = (e: MouseEvent): void => { if (e.button === 2) turnDrag(rotateO); };
+  window.addEventListener('mousedown', onRight);
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
 
@@ -236,6 +255,7 @@ export function mountPentomino(root: HTMLElement, opts: CommonOptions & { resume
   render();
   return () => {
     frame.dispose();
+    window.removeEventListener('mousedown', onRight);
     window.removeEventListener('pointerup', endDrag);
     window.removeEventListener('pointercancel', endDrag);
   };
