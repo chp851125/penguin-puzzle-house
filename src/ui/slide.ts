@@ -4,6 +4,7 @@ import { SokoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } 
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { DX, DY, isSolved, parseSlide, sizeOf, solveSlide, step } from '../game/slide';
+import { winCardHtml } from './win';
 
 export const SLIDE_HINTS = 3;
 
@@ -62,14 +63,7 @@ export function mountSlide(root: HTMLElement, opts: SlideOptions): () => void {
         </div>
       </div>
       <div class="modal win-modal" hidden role="dialog" aria-modal="true">
-        <div class="modal-card win-card">
-          <h3>過關了！</h3>
-          <p class="win-time"></p>
-          <div class="modal-btns win-btns">
-            <button class="btn btn-sub" data-act="levels">回選關</button>
-            ${opts.onNext ? '<button class="btn" data-act="next">下一關</button>' : ''}
-          </div>
-        </div>
+        ${winCardHtml(opts.title, !!opts.onNext)}
       </div>
       ${decorHtml(1)}
     </main>`;

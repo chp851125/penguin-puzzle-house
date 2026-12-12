@@ -411,9 +411,6 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 
 /* 過關視窗：置中、擋住背景 */
 .win-modal { z-index: 30; }
-.win-modal .modal-card { padding: 24px 28px; }
-.win-modal h3 { margin: 0 0 4px; font-size: 26px; }
-.win-time { margin: 0; color: var(--ink-soft); font-size: 18px; }
 .confirm-modal { z-index: 40; }
 .game .tools .btn-danger { grid-column: span 2; }
 .game .tools .btn-danger:last-child { grid-column: 1 / -1; }
@@ -422,9 +419,6 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .levels .lv.cleared { background: #d8d3ca; color: var(--ink-soft); border-color: var(--ink-soft); box-shadow: 0 var(--shadow-y) 0 var(--ink-soft); }
 .levels .lv.cleared:active { background: #c9c3b8; }
 .levels .lv.cleared small { color: var(--ink-soft); }
-.win-card { max-width: none; width: min(92vw, 440px); }
-.win-btns { flex-wrap: nowrap; }
-.win-btns .btn { flex: 1; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
 
 /* ===== 數織 ===== */
 .nono { max-width: 520px; }
@@ -1128,16 +1122,23 @@ body:has(.title-screen) .stage { display: none; }
 }
 
 /* ===== 過關視窗：手繪慶祝圖，兩隻主角在左右，字和按鈕在中間 ===== */
-.win-modal .modal-card.win-card { width: min(94vw, 680px); aspect-ratio: 16 / 9; max-height: 92vh; padding: 0 19%; display: flex; flex-direction: column; justify-content: center; align-items: center;
+.win-modal .modal-card.win-card { max-width: none; width: min(94vw, 680px); aspect-ratio: 16 / 9; max-height: 92vh; padding: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
   background: #fff8ec url(/art/win.webp) center / cover no-repeat; animation: win-pop 0.35s cubic-bezier(.3, 1.5, .5, 1); }
-.win-modal .win-card h3 { white-space: nowrap; font-size: clamp(24px, 5vw, 34px); font-weight: 900; color: #e8654f; text-shadow: 0 2px 0 #fffaf0, 2px 0 0 #fffaf0, -2px 0 0 #fffaf0, 0 -2px 0 #fffaf0; }
-.win-modal .win-card .win-time { font-weight: 800; color: var(--ink); }
-.win-card .win-btns { flex-wrap: wrap; width: 100%; }
+.win-card p { margin: 0; white-space: nowrap; }
+.win-card .win-level { font-size: 16px; font-weight: 800; color: var(--ink-soft); }
+.win-card h3 { margin: 4px 0 12px; white-space: nowrap; font-size: 52px; line-height: 1.15; font-weight: 900; letter-spacing: 0.1em; text-indent: 0.1em; color: #e8654f; text-shadow: 0 3px 0 #fffaf0, 3px 0 0 #fffaf0, -3px 0 0 #fffaf0, 0 -3px 0 #fffaf0; }
+.win-card .win-time { padding: 4px 16px; border-radius: 999px; background: rgba(255, 211, 110, 0.5); font-size: 16px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.win-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 36%; margin-top: 20px; }
+.win-btns .btn { width: 100%; margin: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+.win-btns .win-next { grid-column: 1 / -1; }
 @keyframes win-pop { from { scale: 0.7; opacity: 0; } }
 @media (max-width: 560px) {
-  .win-modal .modal-card.win-card { aspect-ratio: auto; min-height: 260px; padding: 28px 22%; background-size: auto 100%; }
-  .win-modal .win-card h3 { font-size: 26px; }
-  .win-card .win-btns { flex-direction: column; }
+  /* 手機：圖在上方完整顯示，標題放兩隻企鵝中間，用時與按鈕在圖的下方 */
+  .win-modal .modal-card.win-card { width: min(94vw, 380px); aspect-ratio: auto; max-height: none; padding: 62px 20px 20px; justify-content: flex-start; background: #fdf3df url(/art/win.webp) top center / 100% auto no-repeat; }
+  .win-card .win-level { font-size: 13px; }
+  .win-card h3 { margin: 2px 0 0; font-size: 32px; letter-spacing: 0.04em; text-indent: 0.04em; }
+  .win-card .win-time { margin-top: 78px; }
+  .win-btns { width: 100%; margin-top: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .win-modal .modal-card.win-card { animation: none; } }
 

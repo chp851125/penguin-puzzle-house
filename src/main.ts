@@ -255,6 +255,11 @@ function pause(): void {
   });
 }
 
+// 過關視窗的「回大廳」（src/ui/win.ts，所有遊戲共用）
+app.addEventListener('click', (e) => {
+  if (current.s === 'game' && (e.target as HTMLElement).closest('[data-act="lobby"]')) history.go(-2);
+});
+
 // Esc：遊戲中沒有其他視窗時打開暫停選單（其他視窗開著時交給該視窗自己關）
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || current.s !== 'game' || isPauseOpen()) return;

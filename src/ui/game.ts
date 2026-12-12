@@ -8,6 +8,7 @@ import { Saved, clearSaved, fmtTime, recordClear, saveProgress } from '../game/r
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { isEnabled } from '../game/records';
+import { winCardHtml } from './win';
 
 export interface GameOptions {
   puzzle: string;
@@ -65,14 +66,7 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
         </div>
       </div>
       <div class="modal win-modal" hidden role="dialog" aria-modal="true">
-        <div class="modal-card win-card">
-          <h3>過關了！</h3>
-          <p class="win-time"></p>
-          <div class="modal-btns win-btns">
-            <button class="btn btn-sub" data-act="levels">回選關</button>
-            ${opts.onNext ? '<button class="btn" data-act="next">下一關</button>' : ''}
-          </div>
-        </div>
+        ${winCardHtml(opts.title, !!opts.onNext)}
       </div>
       ${decorHtml(1)}
     </main>`;
