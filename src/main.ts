@@ -97,7 +97,7 @@ import { mountBattleships } from './ui/battleships';
 import { mountTents } from './ui/tents';
 import { mountSlide } from './ui/slide';
 import { mountIceSlide } from './ui/iceslide';
-import { GameId, getJigsawSaved, getIceSaved, getSlideSaved, getSokoSaved, getHashiSaved, getKakuroSaved, getStarSaved, getTentSaved, getBattleSaved, getFutoSaved, getSkySaved, getAkariSaved, getNurikabeSaved, getLitsSaved, getKlotskiSaved, getKenSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved, isEnabled } from './game/records';
+import { GameId, getJigsawSaved, getIceSaved, getSlideSaved, getSokoSaved, getHashiSaved, getKakuroSaved, getStarSaved, getTentSaved, getBattleSaved, getFutoSaved, getSkySaved, getAkariSaved, getNurikabeSaved, getLitsSaved, getKlotskiSaved, getKenSaved, getNonoSaved, getSaved, getSavedRef, getSlitherSaved } from './game/records';
 import { mountHashi } from './ui/hashi';
 import { mountKakuro } from './ui/kakuro';
 import { mountSokoban } from './ui/sokoban';
@@ -272,7 +272,21 @@ function render(st: St, resume = false): void {
   renderScreen(st, resume);
   menuBtn.hidden = st.s !== 'game';
   syncAch();
-  if (st.s === 'game') enhanceGame(app);
+  if (st.s === 'game') {
+    enhanceGame(app);
+    addPauseButton();
+  }
+}
+
+// 標題列「← 選關」旁的暫停按鈕（所有遊戲共用；不冒泡到各遊戲的點擊處理）
+function addPauseButton(): void {
+  const b = document.createElement('button');
+  b.className = 'btn btn-sub pause-btn';
+  b.setAttribute('aria-label', '暫停');
+  b.title = '暫停（Esc）';
+  b.innerHTML = '<span></span><span></span>';
+  b.addEventListener('click', (e) => { e.stopPropagation(); pause(); });
+  app.querySelector('.game .topbar .back')?.after(b);
 }
 
 function renderScreen(st: St, resume = false): void {
@@ -577,9 +591,6 @@ const nav: Nav = {
   toGame: (g, d, n, resume = false, replace = false) => go({ s: 'game', g, d, n }, resume, replace),
 };
 
-const leaveMsg = (): string =>
-  `這一關還沒過關，確定要離開嗎？${isEnabled() ? '進度會保存，之後可從「繼續遊戲」接續。' : '紀錄是關閉的，進度不會保存。'}`;
-
 window.addEventListener('popstate', async (e) => {
   const st = e.state as St | null;
   if (exiting) { history.back(); return; }
@@ -594,10 +605,10 @@ window.addEventListener('popstate', async (e) => {
   const skip = skipGuard;
   skipGuard = false;
   if (current.s === 'game' && !skip && guard.unfinished()) {
-    if (!(await askConfirm(leaveMsg(), '離開', '繼續玩'))) {
-      history.pushState(current, '');
-      return;
-    }
+    // 未過關要離開遊戲（← 選關、瀏覽器上一頁）：留在原畫面並打開暫停選單
+    history.pushState(current, '');
+    pause();
+    return;
   }
   render(st, st.s === 'game');
 });

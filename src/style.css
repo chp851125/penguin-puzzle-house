@@ -954,10 +954,13 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 @media (max-width: 899px) { .menu-btn { display: none; } }
 @media (min-width: 900px) { .game .topbar { padding-right: 144px; } }
 .pause-modal { z-index: 25; }
-.pause-card { width: min(360px, 100%); position: relative; padding-top: 34px; }
+.pause-card { width: min(360px, 100%); position: relative; padding-top: 40px; }
 .pause-card h3 { margin: 0; font-size: 24px; }
-.pause-peng { position: absolute; left: 50%; top: -58px; width: 84px; translate: -50% 0; }
-.pause-peng img { display: block; width: 100%; height: auto; }
+.pause-peng { position: absolute; left: 50%; top: -54px; height: 86px; translate: -50% 0; }
+.pause-peng img { display: block; width: auto; height: 100%; }
+.pause-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px; align-self: center; width: 40px; height: 38px; padding: 0; }
+.pause-btn span { width: 5px; height: 15px; border-radius: 2px; background: var(--ink); }
+@media (max-width: 480px) { .pause-btn { width: 30px; height: 32px; gap: 3px; } .pause-btn span { width: 4px; height: 13px; } }
 .pause-title { margin: 2px 0 6px; color: var(--ink-soft); font-size: 15px; }
 .pause-note { margin: 0 0 8px; font-size: 13px; color: var(--ink-soft); line-height: 1.45; }
 .pause-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
@@ -1299,4 +1302,12 @@ body:has(.title-screen) .stage { display: none; }
   .game .topbar .back { padding: 6px 7px; font-size: 14px; }
   .game .topbar .game-title { padding: 4px 4px 5px; font-size: 12px; }
   .game .topbar .timer { font-size: 14px; padding: 3px 7px; }
+}
+/* 手機遊戲頁：標題列多了暫停按鈕，其餘再收緊，讓關卡名稱維持兩行以內 */
+@media (max-width: 480px) {
+  .game .topbar { gap: 3px; }
+  .game .topbar .back { padding: 6px 5px; font-size: 13px; }
+  .game .topbar .game-title { padding: 4px 1px 5px; }
+  .game .topbar .timer { font-size: 13px; padding: 3px 5px; }
+  .pause-btn { width: 27px; }
 }
