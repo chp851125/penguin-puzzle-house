@@ -84,12 +84,27 @@ const MILES: [number, string, Tier][] = [
   [5, '暖身完成', 'bronze'], [10, '小有心得', 'bronze'], [20, '漸漸上手', 'bronze'], [30, '解謎常客', 'bronze'],
   [50, '益智愛好者', 'silver'], [75, '越玩越順', 'silver'], [100, '百關企鵝', 'silver'], [150, '熱愛解謎', 'silver'],
   [200, '益智狂熱', 'gold'], [300, '解謎達人', 'gold'], [500, '五百關大師', 'gold'],
+  [750, '停不下來', 'gold'], [1000, '千關傳說', 'gold'], [1500, '益智屋長老', 'gold'], [2000, '解謎機器', 'gold'], [3000, '企鵝賢者', 'gold'], [4000, '最後一哩路', 'gold'],
 ];
+
+/** 各難度的累計通關：關數、名稱、等級（中後期也一直有目標） */
+const DIFF_MILES: [DiffKey, string, [number, string, Tier][]][] = [
+  ['easy', '簡單', [[25, '輕鬆愉快', 'bronze'], [50, '得心應手', 'bronze'], [100, '信手拈來', 'silver'], [200, '基本功扎實', 'silver'], [400, '簡單制霸', 'gold'], [800, '簡單收藏家', 'gold']]],
+  ['medium', '中等', [[25, '漸露鋒芒', 'bronze'], [50, '穩紮穩打', 'silver'], [100, '中流砥柱', 'silver'], [200, '實力派', 'gold'], [400, '中等制霸', 'gold'], [800, '中等收藏家', 'gold']]],
+  ['hard', '困難', [[25, '不怕困難', 'silver'], [50, '硬派玩家', 'silver'], [100, '百鍊成鋼', 'gold'], [200, '難不倒我', 'gold'], [400, '困難制霸', 'gold'], [800, '困難收藏家', 'gold']]],
+  ['expert', '專家', [[25, '專家認證', 'gold'], [50, '頂尖高手', 'gold'], [100, '燒腦狂人', 'gold'], [200, '燒腦大師', 'gold'], [400, '專家制霸', 'gold'], [800, '專家收藏家', 'gold']]],
+];
+/** 某難度至少過一關的遊戲數 */
+const gamesD = (c: Ctx, d: DiffKey): number => GAME_IDS.filter((g) => c.cnt[g][d] > 0).length;
+/** 四種難度都過關的遊戲數 */
+const gamesAllD = (c: Ctx): number => GAME_IDS.filter((g) => DK.every((d) => c.cnt[g][d] > 0)).length;
+const milesOf = (k: DiffKey): Ach[] => DIFF_MILES.filter(([d]) => d === k).flatMap(([d, dn, list]) =>
+  list.map(([n, name, tier]): Ach => ({ id: `${d}${n}`, name, desc: `累計通關 ${n} 個「${dn}」關卡`, tier, badge: txt(String(n), n >= 100 ? 13 : 15), prog: (c) => atLeast(sumD(c, d), n) })));
 
 // 全部依通關數計算，不看時間；除了最後的黑／藍企鵝徽章，都是一般玩家玩一陣子就拿得到的
 export const ACHIEVEMENTS: Ach[] = [
   { id: 'clear1', name: '第一步', desc: '第一次過關', tier: 'bronze', badge: TROPHY.steps, prog: (c) => atLeast(sumAll(c), 1) },
-  ...MILES.map(([n, name, tier]): Ach => ({ id: `clear${n}`, name, desc: `累計通關 ${n} 關`, tier, badge: txt(String(n), n >= 100 ? 13 : 15), prog: (c) => atLeast(sumAll(c), n) })),
+  ...MILES.map(([n, name, tier]): Ach => ({ id: `clear${n}`, name, desc: `累計通關 ${n} 關`, tier, badge: txt(String(n), n >= 1000 ? 10.5 : n >= 100 ? 13 : 15), prog: (c) => atLeast(sumAll(c), n) })),
   { id: 'try3', name: '到處看看', desc: '3 款不同的遊戲都過關', tier: 'bronze', badge: TROPHY.map, prog: (c) => atLeast(games(c, 1), 3) },
   { id: 'try5', name: '好奇寶寶', desc: '5 款不同的遊戲都過關', tier: 'bronze', badge: TROPHY.map, prog: (c) => atLeast(games(c, 1), 5) },
   { id: 'try10', name: '館內探險家', desc: '10 款不同的遊戲都過關', tier: 'silver', badge: TROPHY.map, prog: (c) => atLeast(games(c, 1), 10) },
@@ -98,14 +113,26 @@ export const ACHIEVEMENTS: Ach[] = [
   { id: 'fav30', name: '死忠玩家', desc: '同一款遊戲通關 30 關', tier: 'silver', badge: G.foot, prog: (c) => atLeast(Math.max(...GAME_IDS.map((g) => sumG(c, g))), 30) },
   { id: 'five5', name: '多才多藝', desc: '5 款遊戲各通關 5 關', tier: 'silver', badge: TROPHY.crown, prog: (c) => atLeast(games(c, 5), 5) },
   { id: 'ten10', name: '十項全能', desc: '10 款遊戲各通關 10 關', tier: 'gold', badge: TROPHY.crown, prog: (c) => atLeast(games(c, 10), 10) },
+  ...milesOf('easy'),
   { id: 'medium1', name: '漸入佳境', desc: '通關一個「中等」關卡', tier: 'bronze', badge: G.star, prog: (c) => atLeast(sumD(c, 'medium'), 1) },
   { id: 'medium10', name: '穩定進步', desc: '累計通關 10 個「中等」關卡', tier: 'bronze', badge: txt('10'), prog: (c) => atLeast(sumD(c, 'medium'), 10) },
+  ...milesOf('medium'),
   { id: 'hard1', name: '迎接挑戰', desc: '通關一個「困難」關卡', tier: 'silver', badge: G.star, prog: (c) => atLeast(sumD(c, 'hard'), 1) },
   { id: 'hard10', name: '越挫越勇', desc: '累計通關 10 個「困難」關卡', tier: 'silver', badge: txt('10'), prog: (c) => atLeast(sumD(c, 'hard'), 10) },
+  ...milesOf('hard'),
   { id: 'expert1', name: '專家登場', desc: '通關一個「專家」關卡', tier: 'gold', badge: G.star, prog: (c) => atLeast(sumD(c, 'expert'), 1) },
   { id: 'expert10', name: '專家常客', desc: '累計通關 10 個「專家」關卡', tier: 'gold', badge: txt('10'), prog: (c) => atLeast(sumD(c, 'expert'), 10) },
+  ...milesOf('expert'),
+  { id: 'all4x1', name: '四級跳', desc: '同一款遊戲的四種難度都過關', tier: 'bronze', badge: TROPHY.fire, prog: (c) => atLeast(Math.max(...GAME_IDS.map((g) => DK.filter((d) => c.cnt[g][d] > 0).length)), 4) },
+  { id: 'all4x5', name: '難易通吃', desc: '5 款遊戲的四種難度都過關', tier: 'silver', badge: TROPHY.fire, prog: (c) => atLeast(gamesAllD(c), 5) },
+  { id: 'all4x15', name: '全方位玩家', desc: '15 款遊戲的四種難度都過關', tier: 'gold', badge: TROPHY.fire, prog: (c) => atLeast(gamesAllD(c), 15) },
+  { id: 'all4xall', name: '無所不能', desc: `${GAME_IDS.length} 款遊戲的四種難度都過關`, tier: 'gold', badge: TROPHY.fire, prog: (c) => atLeast(gamesAllD(c), GAME_IDS.length) },
+  { id: 'hardGames10', name: '到處踢館', desc: '10 款遊戲的「困難」都過關', tier: 'silver', badge: TROPHY.bolt, prog: (c) => atLeast(gamesD(c, 'hard'), 10) },
+  { id: 'expertGames10', name: '跨界專家', desc: '10 款遊戲的「專家」都過關', tier: 'gold', badge: TROPHY.bolt, prog: (c) => atLeast(gamesD(c, 'expert'), 10) },
   { id: 'gradEasy', name: '簡單畢業', desc: '任一款遊戲的「簡單」全部通關', tier: 'silver', badge: TROPHY.books, prog: (c) => anyDiffDone(c, 'easy') },
   { id: 'gradMedium', name: '中等畢業', desc: '任一款遊戲的「中等」全部通關', tier: 'gold', badge: TROPHY.books, prog: (c) => anyDiffDone(c, 'medium') },
+  { id: 'gradHard', name: '困難畢業', desc: '任一款遊戲的「困難」全部通關', tier: 'gold', badge: TROPHY.books, prog: (c) => anyDiffDone(c, 'hard') },
+  { id: 'gradExpert', name: '專家畢業', desc: '任一款遊戲的「專家」全部通關', tier: 'gold', badge: TROPHY.books, prog: (c) => anyDiffDone(c, 'expert') },
   { id: 'nums', name: '數字小精靈', desc: '數獨、數和、不等式、摩天樓、聰明格各通關 5 關', tier: 'silver', badge: G.num, prog: group(NUMS, 5) },
   { id: 'paint', name: '塗格小畫家', desc: '數織、數黑、LITS、星戰各通關 5 關', tier: 'silver', badge: G.paint, prog: group(PAINT, 5) },
   { id: 'link', name: '連線高手', desc: '數迴、數橋各通關 5 關', tier: 'bronze', badge: G.link, prog: group(LINK, 5) },
@@ -179,7 +206,7 @@ const bar = (p: Prog): string =>
 
 function card(a: Ach, c: Ctx): string {
   const p = a.prog(c), ok = done(p);
-  const pct = a.id === 'gradEasy' || a.id === 'gradMedium';
+  const pct = a.id.startsWith('grad');
   return `<div class="ach${ok ? ' got' : ''} t-${a.tier}"><div class="ach-medal">${medal(a.tier, a.badge)}</div>
     <div class="ach-info"><b>${a.name}</b><span>${a.desc}</span>${ok ? '<em>已獲得 ✓</em>' : pct ? bar({ cur: Math.floor(p.cur), max: 100 }).replace(/<small>.*<\/small>/, `<small>最多完成 ${Math.floor(p.cur)}%</small>`) : bar(p)}</div></div>`;
 }

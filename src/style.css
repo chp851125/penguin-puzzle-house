@@ -490,6 +490,7 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .sb-frame { fill: none; stroke: var(--ink); stroke-width: 3.5; }
 .sb-sel { fill: none; stroke: #ffc94d; stroke-width: 3.5; pointer-events: none; }
 .sb-mark { pointer-events: none; }
+.sb-mark.auto { opacity: 0.5; } /* 自動標記比自己標的淡 */
 .sb-star { display: none; fill: #ffd84d; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
 .sb-mark.is-star .sb-star { display: block; }
 .sb-mark.is-star.locked .sb-star { fill: #f0b429; }
@@ -839,7 +840,7 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 
 /* 圖片拼圖：一個大 SVG 同時放拼圖框與框外的拼片 */
 .jg-defs { position: absolute; }
-.jigsaw .sl-box { --W: min(100cqw, max(220px, calc((100dvh - 190px) * 0.507))); margin-inline: auto; }
+.jigsaw .sl-box { --W: min(100cqw, max(220px, calc((100dvh - 216px) * 0.507))); margin-inline: auto; }
 .jg-board { display: block; width: 100%; height: auto; overflow: visible; touch-action: none; user-select: none; }
 .jg-frame { fill: var(--card); stroke: var(--ink); stroke-width: 5; stroke-dasharray: 14 10; }
 .jg-piece use { pointer-events: none; }
@@ -856,7 +857,8 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .jg-board.loading .jg-wait { display: block; }
 .jg-board .jg-pieces { transition: opacity 0.25s; }
 .jg-ref { flex: 0 0 auto; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; }
-.jg-ref i { font-style: normal; font-size: 28px; line-height: 1; }
+.jg-ref svg { display: block; width: 100%; height: auto; border-radius: 8px; border: 2px solid var(--ink); }
+.jg-board.fine .jg-edge { stroke-width: 2; }
 .jg-ref small { display: block; font-size: 13px; font-weight: 800; }
 .jg-peek-card { width: min(92vw, 78vh, 640px); padding: 12px; }
 .jg-peek-card svg { display: block; width: 100%; height: auto; border: 2.5px solid var(--ink); border-radius: 10px; }
@@ -864,12 +866,13 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 @media (max-width: 899px) {
   .jigsaw .side { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 8px; }
   .jigsaw .sk-ctrl { margin-bottom: 0; gap: 8px; }
-  .jigsaw .jg-ref { width: 58px; }
+  .jigsaw .decor { display: none; } /* 盤面要大，下面不放裝飾企鵝 */
+  .jigsaw .jg-ref { width: 88px; border-radius: 14px; }
 }
 @media (min-width: 900px) {
-  .nono.sokoban.jigsaw { --jw: min(calc(100vw - 260px), calc((100dvh - 230px) * 2.143)); max-width: none; grid-template-columns: var(--jw) 120px; }
+  .nono.sokoban.jigsaw { --jw: min(calc(100vw - 308px), calc((100dvh - 230px) * 2.143)); max-width: none; grid-template-columns: var(--jw) 168px; }
   .jigsaw .sl-box { --W: var(--jw); }
-  .jigsaw .jg-ref { width: 100%; }
+  .jigsaw .jg-ref { width: 100%; border-radius: 16px; }
 }
 
 /* ===== 企鵝：眨眼、走路時腳步與翅膀擺動、轉身 ===== */
@@ -1227,12 +1230,16 @@ body:has(.title-screen) .stage { display: none; }
   .cb-pad .cb-color { width: 34px; height: 34px; }
 }
 @media (min-width: 900px) {
-  .nono.numgrid, .nono.codebreak { grid-template-columns: var(--bs) 176px; }
+  .nono.numgrid { grid-template-columns: var(--bs) 176px; }
+  .nono.codebreak { grid-template-columns: var(--bs) 208px; }
+  /* 送出是主要動作：獨占一列；其餘四個兩兩一列 */
+  .codebreak .side .tools [data-act="submit"] { grid-column: 1 / -1; width: 100%; flex-direction: row; gap: 8px; min-height: 44px; font-size: 16px; }
+  .codebreak .side .tools > [data-act="hint"]:has(+ [data-act="restart"]) { grid-column: auto; }
   .numgrid .side, .codebreak .side { margin-top: 8px; }
   .numgrid .tools, .codebreak .tools, .pentomino .tools, .binairo .tools, .hitori .tools { flex-direction: row; flex-wrap: wrap; gap: 8px; }
   .nono.pentomino, .nono.binairo, .nono.hitori { grid-template-columns: var(--bs) 176px; }
   .numgrid .tools [data-act="restart"], .codebreak .tools [data-act="restart"], .pentomino .tools [data-act="restart"], .binairo .tools [data-act="restart"], .hitori .tools [data-act="restart"] { margin-top: 0; }
-  .cb-pad { grid-template-columns: repeat(4, 1fr); gap: 10px 8px; margin-bottom: 14px; }
+  .cb-pad { grid-template-columns: repeat(var(--pc), 1fr); gap: 10px 8px; margin-bottom: 14px; }
   .codebreak .sl-box { --W: var(--bs); }
 }
 /* 五格拼板：框＋拼板區比較高，用高度限制縮放，不讓頁面捲動 */

@@ -3,6 +3,7 @@ import { isModalOpen } from './help';
 import { NonoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } from '../game/records';
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
+import { autoMarks, lineGroups } from '../game/automark';
 
 export const TENT_HINTS = 3;
 
@@ -42,6 +43,7 @@ export function mountTents(root: HTMLElement, opts: TentOptions): () => void {
   };
   const cells: number[] = new Array(N).fill(0); // 0 空 1 帳篷 2 草地（沒有帳篷）
   const locked = new Set<number>();
+  const groups = lineGroups(n, (r) => rowT[r], (c) => colT[c]);
   let hints = TENT_HINTS;
   let secs = 0;
   let selected = -1;
@@ -187,10 +189,12 @@ export function mountTents(root: HTMLElement, opts: TentOptions): () => void {
 
   function render(): void {
     const { bad, rowOver, colOver, rowC, colC } = badTents();
+    const auto = autoMarks(cells, n, groups);
     for (let i = 0; i < N; i++) {
       const g = marks[i];
       g.classList.toggle('is-tent', cells[i] === 1);
-      g.classList.toggle('is-grass', cells[i] === 2);
+      g.classList.toggle('is-grass', cells[i] === 2 || (auto.has(i) && !tree[i]));
+      g.classList.toggle('auto', auto.has(i));
       g.classList.toggle('locked', locked.has(i));
       g.classList.toggle('bad', bad.has(i));
     }

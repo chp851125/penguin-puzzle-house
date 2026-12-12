@@ -34,7 +34,7 @@ export function mountCodebreak(root: HTMLElement, opts: CommonOptions & { resume
 
   const frame = mountFrame(root, {
     id: 'codebreak', cls: 'codebreak', opts,
-    pad: `<div class="cb-pad">${Array.from({ length: colors }, (_, c) => `<button class="btn btn-sub cb-color" data-c="${c}" aria-label="${PEG_NAMES[c]}" style="--peg:${PEG_COLORS[c]}"><span>${c + 1}</span></button>`).join('')}</div>`,
+    pad: `<div class="cb-pad" style="--pc:${colors > 6 ? 4 : 3}">${Array.from({ length: colors }, (_, c) => `<button class="btn btn-sub cb-color" data-c="${c}" aria-label="${PEG_NAMES[c]}" style="--peg:${PEG_COLORS[c]}"><span>${c + 1}</span></button>`).join('')}</div>`,
     tools: tb('submit', '✔', '送出') + tb('erase', '⌫', '清除'),
     hints: start.hints, secs: start.secs,
     isWon: () => solved,

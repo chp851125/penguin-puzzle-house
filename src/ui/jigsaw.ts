@@ -46,7 +46,7 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
       <div class="ng-wrap"><div class="sl-box">
         <svg class="jg-defs" width="0" height="0" aria-hidden="true"><defs><g id="jg-pic"><image href="${pic}" width="${PIC}" height="${PIC}"/></g>${shapes
           .map((p, i) => `<clipPath id="jg-clip${i}"><path d="${p.outline}" transform="${grow(i)}"/></clipPath>`).join('')}</defs></svg>
-        <svg class="jg-board loading" role="group" aria-label="拼圖盤面">
+        <svg class="jg-board loading${n > 10 ? ' fine' : ''}" role="group" aria-label="拼圖盤面">
           <rect class="jg-frame" width="${PIC}" height="${PIC}" rx="6"/>
           <text class="jg-wait" x="${PIC / 2}" y="${PIC / 2}" text-anchor="middle" dominant-baseline="middle">圖片載入中…</text>
           <g class="jg-pieces">${shapes.map((p, i) => `<g class="jg-piece" data-i="${i}"><g clip-path="url(#jg-clip${i})"><use href="#jg-pic"/></g><path class="jg-hit" d="${p.outline}"/>${p.sides
@@ -55,7 +55,7 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
       </div></div>
       <div class="side">
       <div class="sk-ctrl">
-        <button class="btn btn-sub jg-ref" data-act="peek" aria-label="看原圖"><i>🖼️</i><small>看原圖</small></button>
+        <button class="btn btn-sub jg-ref" data-act="peek" aria-label="放大看原圖"><svg viewBox="0 0 600 600" aria-hidden="true"><use href="#jg-pic"/></svg><small>🔍 放大</small></button>
         <div class="sk-steps">已拼好<b></b></div>
       </div>
       <div class="tools">

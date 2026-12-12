@@ -3,6 +3,7 @@ import { isModalOpen } from './help';
 import { NonoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } from '../game/records';
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
+import { autoMarks, lineGroups } from '../game/automark';
 
 export const BS_HINTS = 3;
 
@@ -80,6 +81,7 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
     if (hintW[i]) { cells[i] = 2; locked.add(i); }
   }
   const given = new Set(locked); // 題目附的提示（重新開始時保留）
+  const groups = lineGroups(n, (r) => rowT[r], (c) => colT[c]);
   let hints = BS_HINTS;
   let secs = 0;
   let selected = -1;
@@ -244,10 +246,12 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
 
   function render(): void {
     const { bad, rowOver, colOver, rowC, colC, counts } = badShips();
+    const auto = autoMarks(cells, n, groups, { diagonal: true, given });
     for (let i = 0; i < N; i++) {
       const g = marks[i];
       g.classList.toggle('is-ship', cells[i] === 1);
-      g.classList.toggle('is-water', cells[i] === 2);
+      g.classList.toggle('is-water', cells[i] === 2 || auto.has(i));
+      g.classList.toggle('auto', auto.has(i));
       g.classList.toggle('locked', locked.has(i));
       g.classList.toggle('given', given.has(i));
       g.classList.toggle('bad', bad.has(i));
