@@ -458,6 +458,7 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .ng-cell.locked.fill { background: var(--penguin-dark); }
 .ng-cell.cross::before, .ng-cell.cross::after { content: ""; position: absolute; left: 24%; right: 24%; top: calc(50% - 1.5px); height: 3px; border-radius: 2px; background: var(--danger); transform: rotate(45deg); }
 .ng-cell.cross::after { transform: rotate(-45deg); }
+.ng-cell.auto::before, .ng-cell.auto::after { opacity: 0.45; } /* 自動打叉比自己打的淡 */
 .ng-cell.selected { box-shadow: inset 0 0 0 3px #ffc94d; }
 
 /* 數迴：SVG 盤面，沿用數織的版面與工具列 */
