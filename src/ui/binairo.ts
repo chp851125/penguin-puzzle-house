@@ -1,4 +1,5 @@
 // 二進位遊戲畫面（SVG）：每格放藍或黑；不能 3 個同色相連；每列每行藍黑各半；任兩列（行）不能一樣
+import { boardState } from './undo';
 import { NonoSaved } from '../game/records';
 import { CommonOptions, cellPicker, mountFrame, resumeNums, svgEl, tb } from './shell';
 
@@ -57,6 +58,7 @@ export function mountBinairo(root: HTMLElement, opts: CommonOptions & { resume?:
       else return false;
       return true;
     },
+    state: boardState([cells], locked),
     render,
   });
 

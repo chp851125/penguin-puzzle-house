@@ -4,6 +4,7 @@ import { NonoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } 
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { winCardHtml } from './win';
+import { boardState, createUndo, UNDO_BTN } from './undo';
 
 export const LITS_HINTS = 3;
 
@@ -61,6 +62,7 @@ export function mountLits(root: HTMLElement, opts: LitsOptions): () => void {
       <div class="tools">
         <button class="btn btn-sub tb on" data-act="mode-sea" aria-pressed="true"><i>⬛</i><span>塗黑</span></button>
         <button class="btn btn-sub tb" data-act="mode-dot" aria-pressed="false"><i>•</i><span>打點</span></button>
+        ${UNDO_BTN}
         <button class="btn btn-sub tb" data-act="hint"><i>❓</i><span>提示</span><b class="cnt">${hints}</b></button>
         <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
         ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
@@ -154,7 +156,10 @@ export function mountLits(root: HTMLElement, opts: LitsOptions): () => void {
     return lines.filter((v) => v === lines[0]).length === 2 ? 'S' : 'L';
   }
 
+  const history = createUndo(boardState([cells], locked));
+
   function render(): void {
+    history.track();
     const bad = new Set<number>(); // 違反規則的黑格
     for (let i = 0; i < N; i++) {
       if (i % n === n - 1 || i >= N - n) continue;
@@ -266,6 +271,7 @@ export function mountLits(root: HTMLElement, opts: LitsOptions): () => void {
     finished = false;
     msgEl.textContent = '';
     clearSaved('lits');
+    history.clear();
   }
 
   root.addEventListener('click', (e) => {
@@ -275,6 +281,7 @@ export function mountLits(root: HTMLElement, opts: LitsOptions): () => void {
     if (act === 'mode-sea') mode = 1;
     else if (act === 'mode-dot') mode = 2;
     else if (act === 'hint') doHint();
+    else if (act === 'undo') { if (!won) { history.undo(); msgEl.textContent = ''; } }
     else if (act === 'restart') modal.hidden = false;
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
@@ -325,6 +332,7 @@ export function mountLits(root: HTMLElement, opts: LitsOptions): () => void {
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', persist);
+    history.dispose();
     window.removeEventListener('pointerup', endDrag);
     window.removeEventListener('pointercancel', endDrag);
   };

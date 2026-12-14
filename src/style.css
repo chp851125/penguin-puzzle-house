@@ -411,6 +411,7 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 
 /* 過關視窗：置中、擋住背景 */
 .win-modal { z-index: 30; }
+.win-modal.dismissed { display: none; }
 .confirm-modal { z-index: 40; }
 .game .tools .btn-danger { grid-column: span 2; }
 .game .tools .btn-danger:last-child { grid-column: 1 / -1; }
@@ -1134,7 +1135,7 @@ body:has(.title-screen) .stage { display: none; }
 .win-card .win-time { padding: 4px 16px; border-radius: 999px; background: rgba(255, 211, 110, 0.5); font-size: 16px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
 .win-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 36%; margin-top: 20px; }
 .win-btns .btn { width: 100%; margin: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
-.win-btns .win-next { grid-column: 1 / -1; }
+.win-btns .win-next, .win-btns [data-act="close-win"] { grid-column: 1 / -1; }
 @keyframes win-pop { from { scale: 0.7; opacity: 0; } }
 @media (max-width: 560px) {
   /* 手機：圖在上方完整顯示，標題放兩隻企鵝中間，用時與按鈕在圖的下方 */
@@ -1310,4 +1311,11 @@ body:has(.title-screen) .stage { display: none; }
   .game .topbar .game-title { padding: 4px 1px 5px; }
   .game .topbar .timer { font-size: 13px; padding: 3px 5px; }
   .pause-btn { width: 27px; }
+}
+
+/* 手機版工具列多了「復原」：按鈕多的遊戲縮窄，不超出畫面 */
+@media (max-width: 899px) {
+  .nono .tools .tb { flex: 0 1 56px; min-width: 0; }
+  .nono.jigsaw .side .tools { min-width: 0; gap: 4px; }
+  .nono.jigsaw .side .tools .tb { width: 48px; flex-basis: 48px; }
 }

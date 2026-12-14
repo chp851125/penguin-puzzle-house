@@ -6,6 +6,7 @@ import { layout } from '../game/hashi';
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { winCardHtml } from './win';
+import { boardState, createUndo, UNDO_BTN } from './undo';
 
 export const HASHI_HINTS = 3;
 
@@ -58,6 +59,7 @@ export function mountHashi(root: HTMLElement, opts: HashiOptions): () => void {
       <div class="ng-wrap"><div class="sl-box"></div></div>
       <div class="side">
       <div class="tools">
+        ${UNDO_BTN}
         <button class="btn btn-sub tb" data-act="hint"><i>💡</i><span>提示</span><b class="cnt">${hints}</b></button>
         <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
         ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
@@ -137,7 +139,10 @@ export function mountHashi(root: HTMLElement, opts: HashiOptions): () => void {
 
   const isWon = (): boolean => sol.every((s, i) => cells[i] === s);
 
+  const history = createUndo(boardState([cells], locked));
+
   function render(): void {
+    history.track();
     for (let e = 0; e < E; e++) {
       const v = cells[e];
       const [m, l1, l2] = bridgeEls[e];
@@ -269,6 +274,7 @@ export function mountHashi(root: HTMLElement, opts: HashiOptions): () => void {
     finished = false;
     msgEl.textContent = '';
     clearSaved('hashi');
+    history.clear();
   }
 
   root.addEventListener('click', (e) => {
@@ -276,6 +282,7 @@ export function mountHashi(root: HTMLElement, opts: HashiOptions): () => void {
     if (!b) return;
     const act = b.dataset.act;
     if (act === 'hint') doHint();
+    else if (act === 'undo') { if (!won) { history.undo(); msgEl.textContent = ''; } }
     else if (act === 'restart') modal.hidden = false;
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
@@ -306,6 +313,7 @@ export function mountHashi(root: HTMLElement, opts: HashiOptions): () => void {
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', persist);
+    history.dispose();
     window.removeEventListener('pointerup', endDrag);
     window.removeEventListener('pointercancel', endDrag);
   };

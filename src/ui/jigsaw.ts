@@ -5,6 +5,7 @@ import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { JigsawState, PIC, Pt, jigsawPicUrl, members, neighbors, pieceShapes, preloadJigsawPic, settle } from '../game/jigsaw';
 import { winCardHtml } from './win';
+import { createUndo, UNDO_BTN } from './undo';
 
 export const JIGSAW_HINTS = 3;
 
@@ -60,6 +61,7 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
         <div class="sk-steps">已拼好<b></b></div>
       </div>
       <div class="tools">
+        ${UNDO_BTN}
         <button class="btn btn-sub tb" data-act="hint"><i>💡</i><span>提示</span><b class="cnt">${hints}</b></button>
         <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
         ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
@@ -199,7 +201,20 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
     for (const i of members(st, g)) layer.append(pieces[i]);
   }
 
+  const history = createUndo({
+    get: () => JSON.stringify([L.w, st.off, st.group, st.locked]),
+    set: (s) => {
+      const [w, off, group, locked] = JSON.parse(s) as [number, Pt[], number[], boolean[]];
+      st.off = off;
+      st.group = group;
+      st.locked = locked;
+      if (w !== L.w) scatter(); // 版面換過了：框外的拼片重新擺
+      for (const i of order) if (!st.locked[i]) raise(st.group[i]);
+    },
+  });
+
   function render(): void {
+    history.track();
     boardEl.setAttribute('viewBox', `0 0 ${L.w} ${L.h}`);
     frame.setAttribute('x', String(L.fx));
     frame.setAttribute('y', String(L.fy));
@@ -258,6 +273,7 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
     finished = false;
     msgEl.textContent = '';
     clearSaved('jigsaw');
+    history.clear();
   }
 
   root.addEventListener('click', (e) => {
@@ -269,6 +285,7 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
     if (act === 'peek') return setPeek(true);
     if (act === 'unpeek') return setPeek(false);
     if (act === 'hint') { if (!won) doHint(); }
+    else if (act === 'undo') { if (!won) { history.undo(); msgEl.textContent = ''; } }
     else if (act === 'restart') modal.hidden = false;
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
@@ -327,6 +344,7 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
   const onLayout = (): void => {
     L = wide.matches ? WIDE : TALL;
     scatter();
+    history.sync();
     render();
   };
   wide.addEventListener('change', onLayout);
@@ -351,5 +369,6 @@ export function mountJigsaw(root: HTMLElement, opts: JigsawOptions): () => void 
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', persist);
+    history.dispose();
   };
 }

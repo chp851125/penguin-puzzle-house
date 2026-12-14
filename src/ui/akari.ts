@@ -4,6 +4,7 @@ import { NonoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } 
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { winCardHtml } from './win';
+import { boardState, createUndo, UNDO_BTN } from './undo';
 
 export const AKARI_HINTS = 3;
 
@@ -74,6 +75,7 @@ export function mountAkari(root: HTMLElement, opts: AkariOptions): () => void {
       <div class="tools">
         <button class="btn btn-sub tb on" data-act="mode-bulb" aria-pressed="true"><i>💡</i><span>放燈</span></button>
         <button class="btn btn-sub tb" data-act="mode-dot" aria-pressed="false"><i>•</i><span>打點</span></button>
+        ${UNDO_BTN}
         <button class="btn btn-sub tb" data-act="hint"><i>❓</i><span>提示</span><b class="cnt">${hints}</b></button>
         <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
         ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
@@ -157,7 +159,10 @@ export function mountAkari(root: HTMLElement, opts: AkariOptions): () => void {
 
   const isWon = (): boolean => sol.every((s, i) => (cells[i] === 1) === s);
 
+  const history = createUndo(boardState([cells], locked));
+
   function render(): void {
+    history.track();
     const lit = new Set<number>();
     const bad = new Set<number>(); // 互相照到、或讓數字牆超過的燈
     for (let i = 0; i < N; i++) {
@@ -263,6 +268,7 @@ export function mountAkari(root: HTMLElement, opts: AkariOptions): () => void {
     finished = false;
     msgEl.textContent = '';
     clearSaved('akari');
+    history.clear();
   }
 
   root.addEventListener('click', (e) => {
@@ -272,6 +278,7 @@ export function mountAkari(root: HTMLElement, opts: AkariOptions): () => void {
     if (act === 'mode-bulb') mode = 1;
     else if (act === 'mode-dot') mode = 2;
     else if (act === 'hint') doHint();
+    else if (act === 'undo') { if (!won) { history.undo(); msgEl.textContent = ''; } }
     else if (act === 'restart') modal.hidden = false;
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
@@ -322,6 +329,7 @@ export function mountAkari(root: HTMLElement, opts: AkariOptions): () => void {
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', persist);
+    history.dispose();
     window.removeEventListener('pointerup', endDrag);
     window.removeEventListener('pointercancel', endDrag);
   };

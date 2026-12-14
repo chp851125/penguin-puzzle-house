@@ -9,6 +9,7 @@ import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { isEnabled } from '../game/records';
 import { winCardHtml } from './win';
+import { createUndo, UNDO_BTN } from './undo';
 
 export interface GameOptions {
   puzzle: string;
@@ -51,6 +52,7 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
       <div class="tools">
         <button class="btn btn-sub tb" data-act="note" aria-pressed="false"><i>✎</i><span>筆記</span></button>
         <button class="btn btn-sub tb" data-act="erase"><i>⌫</i><span>清除</span></button>
+        ${UNDO_BTN}
         <button class="btn btn-sub tb" data-act="hint"><i>💡</i><span>提示</span><b class="cnt">3</b></button>
         <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
         ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
@@ -118,7 +120,13 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('pagehide', persist);
 
+  const history = createUndo({
+    get: () => JSON.stringify(g.cells.map((c) => [c.value, c.notes, c.locked])),
+    set: (s) => (JSON.parse(s) as [number, number, boolean][]).forEach(([value, notes, locked], i) => Object.assign(g.cells[i], { value, notes, locked })),
+  });
+
   function render(): void {
+    history.track();
     const bad = findConflicts(g.cells);
     const sel = g.selected;
     const sv = sel >= 0 ? g.cells[sel].value : 0;
@@ -182,6 +190,7 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
         correct: '這格不需要提示（不扣次數）',
       }[res];
     }
+    else if (b.dataset.act === 'undo') { if (!g.won) { history.undo(); msgEl.textContent = ''; } }
     else if (b.dataset.act === 'restart') modal.hidden = false;
     else if (b.dataset.act === 'back' || b.dataset.act === 'levels') return opts.onBack();
     else if (b.dataset.act === 'next') return opts.onNext?.();
@@ -202,6 +211,7 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     finished = false;
     msgEl.textContent = '';
     clearSaved('sudoku');
+    history.clear();
   }
 
   // 離開遊戲前的確認（瀏覽器上一頁由 main.ts 處理）
@@ -240,5 +250,6 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', persist);
+    history.dispose();
   };
 }

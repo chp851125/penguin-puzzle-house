@@ -5,6 +5,7 @@ import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { autoMarks, lineGroups } from '../game/automark';
 import { winCardHtml } from './win';
+import { boardState, createUndo, UNDO_BTN } from './undo';
 
 export const STAR_HINTS = 3;
 
@@ -74,6 +75,7 @@ export function mountStarBattle(root: HTMLElement, opts: StarOptions): () => voi
       <div class="tools">
         <button class="btn btn-sub tb on" data-act="mode-star" aria-pressed="true"><i>★</i><span>放星</span></button>
         <button class="btn btn-sub tb" data-act="mode-cross" aria-pressed="false"><i>✕</i><span>打叉</span></button>
+        ${UNDO_BTN}
         <button class="btn btn-sub tb" data-act="hint"><i>💡</i><span>提示</span><b class="cnt">${hints}</b></button>
         <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
         ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
@@ -183,7 +185,10 @@ export function mountStarBattle(root: HTMLElement, opts: StarOptions): () => voi
     return bad;
   }
 
+  const history = createUndo(boardState([cells], locked));
+
   function render(): void {
+    history.track();
     const bad = badStars();
     const auto = autoMarks(cells, n, groups);
     for (let i = 0; i < N; i++) {
@@ -274,6 +279,7 @@ export function mountStarBattle(root: HTMLElement, opts: StarOptions): () => voi
     finished = false;
     msgEl.textContent = '';
     clearSaved('starbattle');
+    history.clear();
   }
 
   root.addEventListener('click', (e) => {
@@ -283,6 +289,7 @@ export function mountStarBattle(root: HTMLElement, opts: StarOptions): () => voi
     if (act === 'mode-star') mode = 1;
     else if (act === 'mode-cross') mode = 2;
     else if (act === 'hint') doHint();
+    else if (act === 'undo') { if (!won) { history.undo(); msgEl.textContent = ''; } }
     else if (act === 'restart') modal.hidden = false;
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
@@ -333,6 +340,7 @@ export function mountStarBattle(root: HTMLElement, opts: StarOptions): () => voi
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', persist);
+    history.dispose();
     window.removeEventListener('pointerup', endDrag);
     window.removeEventListener('pointercancel', endDrag);
   };

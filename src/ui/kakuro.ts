@@ -4,6 +4,7 @@ import { Saved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } from
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { winCardHtml } from './win';
+import { boardState, createUndo, UNDO_BTN } from './undo';
 
 export const KAKURO_HINTS = 3;
 
@@ -101,6 +102,7 @@ export function mountKakuro(root: HTMLElement, opts: KakuroOptions): () => void 
       <div class="tools">
         <button class="btn btn-sub tb" data-act="note" aria-pressed="false"><i>✎</i><span>筆記</span></button>
         <button class="btn btn-sub tb" data-act="erase"><i>⌫</i><span>清除</span></button>
+        ${UNDO_BTN}
         <button class="btn btn-sub tb" data-act="hint"><i>💡</i><span>提示</span><b class="cnt">${hints}</b></button>
         <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
         ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
@@ -233,7 +235,10 @@ export function mountKakuro(root: HTMLElement, opts: KakuroOptions): () => void 
   /** 已填滿且正確的段，提示數字變綠 */
   const runDone = (run: Run): boolean => run.cells.every((i) => vals[i] === sol[i]);
 
+  const history = createUndo(boardState([vals, notes], locked));
+
   function render(): void {
+    history.track();
     const bad = badCells();
     const hl = new Set<number>();
     if (selected >= 0) {
@@ -334,6 +339,7 @@ export function mountKakuro(root: HTMLElement, opts: KakuroOptions): () => void 
     finished = false;
     msgEl.textContent = '';
     clearSaved('kakuro');
+    history.clear();
   }
 
   root.addEventListener('click', (e) => {
@@ -344,6 +350,7 @@ export function mountKakuro(root: HTMLElement, opts: KakuroOptions): () => void 
     else if (act === 'note') noteMode = !noteMode;
     else if (act === 'erase') erase();
     else if (act === 'hint') doHint();
+    else if (act === 'undo') { if (!won) { history.undo(); msgEl.textContent = ''; } }
     else if (act === 'restart') modal.hidden = false;
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
@@ -395,5 +402,6 @@ export function mountKakuro(root: HTMLElement, opts: KakuroOptions): () => void 
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', persist);
+    history.dispose();
   };
 }

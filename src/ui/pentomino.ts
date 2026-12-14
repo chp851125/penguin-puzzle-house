@@ -92,6 +92,10 @@ export function mountPentomino(root: HTMLElement, opts: CommonOptions & { resume
       else return false;
       return true;
     },
+    state: {
+      get: () => JSON.stringify(pieces.map((p) => [p.o, p.at, p.locked])),
+      set: (v) => (JSON.parse(v) as [number, number, boolean][]).forEach(([o, at, locked], k) => Object.assign(pieces[k], { o, at, locked })),
+    },
     render,
   });
 
