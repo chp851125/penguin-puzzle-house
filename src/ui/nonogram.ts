@@ -278,7 +278,7 @@ export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void 
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
     else if (act === 'skip') {
-      void askConfirm(`這一關還沒過關，確定要直接進下一關嗎？${isEnabled() ? '本關進度會先保存。' : '紀錄是關閉的，進度不會保存。'}`, '下一關', '繼續玩')
+      void askConfirm(`這一關還沒過關，確定要直接進下一關嗎？${isEnabled() ? '本關進度會先保存。' : '紀錄是關閉的，進度不會保存。'}`, '下一關', '繼續玩', true)
         .then((ok) => { if (ok) opts.onNext?.(); });
       return;
     }
@@ -306,8 +306,8 @@ export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void 
     else if (k === 'ArrowDown') move(1, 0);
     else if (k === 'ArrowLeft') move(0, -1);
     else if (k === 'ArrowRight') move(0, 1);
-    else if ((k === ' ' || k === 'Enter' || k === 'x' || k === 'X' || k === 'Backspace' || k === 'Delete') && selected >= 0) {
-      const v = k === 'x' || k === 'X' ? 2 : k === 'Backspace' || k === 'Delete' ? 0 : 1;
+    else if ((k === ' ' || k === 'Backspace' || k === 'Delete') && selected >= 0) {
+      const v = k === ' ' ? mode : 0;
       paint(selected, cells[selected] === v ? 0 : v);
     } else return;
     e.preventDefault();

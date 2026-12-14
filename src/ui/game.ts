@@ -196,7 +196,7 @@ export function mountGame(root: HTMLElement, opts: GameOptions): () => void {
     else if (b.dataset.act === 'next') return opts.onNext?.();
     else if (b.dataset.act === 'skip') {
       // 還沒過關就跳下一關：先確認
-      void askConfirm(`這一關還沒過關，確定要直接進下一關嗎？${isEnabled() ? '本關進度會先保存。' : '紀錄是關閉的，進度不會保存。'}`, '下一關', '繼續玩')
+      void askConfirm(`這一關還沒過關，確定要直接進下一關嗎？${isEnabled() ? '本關進度會先保存。' : '紀錄是關閉的，進度不會保存。'}`, '下一關', '繼續玩', true)
         .then((ok) => { if (ok) opts.onNext?.(); });
       return;
     }

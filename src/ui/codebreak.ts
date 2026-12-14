@@ -56,8 +56,7 @@ export function mountCodebreak(root: HTMLElement, opts: CommonOptions & { resume
       else if (k === 'Backspace' || k === 'Delete') {
         if (cur[slot] < 0 || revealed.has(slot)) slot = Math.max(0, slot - 1);
         if (!revealed.has(slot)) cur[slot] = -1;
-      } else if (k === 'Enter') submit();
-      else return false;
+      } else return false;
       return true;
     },
     state: {

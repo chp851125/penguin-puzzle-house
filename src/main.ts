@@ -110,6 +110,7 @@ import { GameKey, showHelp } from './ui/help';
 import { refreshStage } from './ui/stage';
 import { askConfirm, guard } from './ui/confirm';
 import { installPointerScroll } from './ui/pointer';
+import { installKeys } from './ui/keys';
 import { closePause, isPauseOpen, openPause } from './ui/pause';
 import { enhanceGame } from './ui/dock';
 import { achSummary, installAchievements, showAchievements } from './ui/achievements';
@@ -263,7 +264,7 @@ app.addEventListener('click', (e) => {
 // Esc：遊戲中沒有其他視窗時打開暫停選單（其他視窗開著時交給該視窗自己關）
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || current.s !== 'game' || isPauseOpen()) return;
-  if (document.querySelector('.modal:not([hidden])')) return;
+  if (document.querySelector('.modal:not([hidden]):not(.dismissed)')) return;
   e.preventDefault();
   pause();
 }, true);
@@ -619,6 +620,7 @@ window.addEventListener('beforeunload', (e) => {
 });
 
 installPointerScroll();
+installKeys();
 installAchievements();
 installSound();
 

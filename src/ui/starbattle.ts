@@ -294,7 +294,7 @@ export function mountStarBattle(root: HTMLElement, opts: StarOptions): () => voi
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
     else if (act === 'skip') {
-      void askConfirm(`這一關還沒過關，確定要直接進下一關嗎？${isEnabled() ? '本關進度會先保存。' : '紀錄是關閉的，進度不會保存。'}`, '下一關', '繼續玩')
+      void askConfirm(`這一關還沒過關，確定要直接進下一關嗎？${isEnabled() ? '本關進度會先保存。' : '紀錄是關閉的，進度不會保存。'}`, '下一關', '繼續玩', true)
         .then((ok) => { if (ok) opts.onNext?.(); });
       return;
     }
@@ -322,8 +322,8 @@ export function mountStarBattle(root: HTMLElement, opts: StarOptions): () => voi
     else if (key === 'ArrowDown') move(1, 0);
     else if (key === 'ArrowLeft') move(0, -1);
     else if (key === 'ArrowRight') move(0, 1);
-    else if ((key === ' ' || key === 'Enter' || key === 'x' || key === 'X' || key === 'Backspace' || key === 'Delete') && selected >= 0) {
-      const v = key === 'x' || key === 'X' ? 2 : key === 'Backspace' || key === 'Delete' ? 0 : 1;
+    else if ((key === ' ' || key === 'Backspace' || key === 'Delete') && selected >= 0) {
+      const v = key === ' ' ? mode : 0;
       paint(selected, cells[selected] === v ? 0 : v);
     } else return;
     e.preventDefault();
