@@ -4,6 +4,7 @@ import { NonoSaved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } 
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { winCardHtml } from './win';
+import { boardState, createUndo, UNDO_BTN } from './undo';
 
 export const SLITHER_HINTS = 3;
 
@@ -75,6 +76,7 @@ export function mountSlitherlink(root: HTMLElement, opts: SlitherOptions): () =>
       <div class="tools">
         <button class="btn btn-sub tb on" data-act="mode-line" aria-pressed="true"><i>╱</i><span>畫線</span></button>
         <button class="btn btn-sub tb" data-act="mode-cross" aria-pressed="false"><i>✕</i><span>打叉</span></button>
+        ${UNDO_BTN}
         <button class="btn btn-sub tb" data-act="hint"><i>💡</i><span>提示</span><b class="cnt">${hints}</b></button>
         <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
         ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
@@ -165,7 +167,10 @@ export function mountSlitherlink(root: HTMLElement, opts: SlitherOptions): () =>
 
   const isWon = (): boolean => sol.every((s, i) => (cells[i] === 1) === (s === 1));
 
+  const history = createUndo(boardState([cells], locked));
+
   function render(): void {
+    history.track();
     for (let e = 0; e < E; e++) {
       const el = edgeEls[e];
       el.classList.toggle('on', cells[e] === 1);
@@ -273,6 +278,7 @@ export function mountSlitherlink(root: HTMLElement, opts: SlitherOptions): () =>
     finished = false;
     msgEl.textContent = '';
     clearSaved('slitherlink');
+    history.clear();
   }
 
   root.addEventListener('click', (e) => {
@@ -282,6 +288,7 @@ export function mountSlitherlink(root: HTMLElement, opts: SlitherOptions): () =>
     if (act === 'mode-line') mode = 1;
     else if (act === 'mode-cross') mode = 2;
     else if (act === 'hint') doHint();
+    else if (act === 'undo') { if (!won) { history.undo(); msgEl.textContent = ''; } }
     else if (act === 'restart') modal.hidden = false;
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
@@ -312,6 +319,7 @@ export function mountSlitherlink(root: HTMLElement, opts: SlitherOptions): () =>
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', persist);
+    history.dispose();
     window.removeEventListener('pointerup', endDrag);
     window.removeEventListener('pointercancel', endDrag);
   };

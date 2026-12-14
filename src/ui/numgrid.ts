@@ -1,4 +1,5 @@
 // 數字盤面共用（數塊、數域）：選格、數字鍵、筆記、清除、提示、鍵盤；各遊戲提供違規判斷與額外繪製
+import { boardState } from './undo';
 import { GameId, Saved } from '../game/records';
 import { CommonOptions, cellPicker, mountFrame, resumeNums, svgEl, tb } from './shell';
 
@@ -78,6 +79,7 @@ export function mountNumGrid(root: HTMLElement, opts: CommonOptions & { resume?:
       else return false;
       return true;
     },
+    state: boardState([vals, notes], locked),
     render,
   });
 

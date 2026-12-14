@@ -1,4 +1,5 @@
 // 刪數遊戲畫面（SVG）：塗黑格子讓每列每行留下的數字不重複；黑格不相鄰；白格全部相連
+import { boardState } from './undo';
 import { NonoSaved } from '../game/records';
 import { CommonOptions, cellPicker, mountFrame, resumeNums, svgEl, tb } from './shell';
 
@@ -72,6 +73,7 @@ export function mountHitori(root: HTMLElement, opts: CommonOptions & { resume?: 
       } else return false;
       return true;
     },
+    state: boardState([cells], locked),
     render,
   });
 

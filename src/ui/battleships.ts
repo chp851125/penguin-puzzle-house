@@ -5,6 +5,7 @@ import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { autoMarks, lineGroups } from '../game/automark';
 import { winCardHtml } from './win';
+import { boardState, createUndo, UNDO_BTN } from './undo';
 
 export const BS_HINTS = 3;
 
@@ -106,6 +107,7 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
       <div class="tools">
         <button class="btn btn-sub tb on" data-act="mode-ship" aria-pressed="true"><i>🧊</i><span>放冰山</span></button>
         <button class="btn btn-sub tb" data-act="mode-water" aria-pressed="false"><i>〜</i><span>標水</span></button>
+        ${UNDO_BTN}
         <button class="btn btn-sub tb" data-act="hint"><i>💡</i><span>提示</span><b class="cnt">${hints}</b></button>
         <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
         ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
@@ -238,7 +240,10 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
     return { bad, rowOver, colOver, rowC, colC, counts };
   }
 
+  const history = createUndo(boardState([cells], locked));
+
   function render(): void {
+    history.track();
     const { bad, rowOver, colOver, rowC, colC, counts } = badShips();
     const auto = autoMarks(cells, n, groups, { diagonal: true, given });
     for (let i = 0; i < N; i++) {
@@ -343,6 +348,7 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
     finished = false;
     msgEl.textContent = '';
     clearSaved('battleships');
+    history.clear();
   }
 
   root.addEventListener('click', (e) => {
@@ -352,6 +358,7 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
     if (act === 'mode-ship') mode = 1;
     else if (act === 'mode-water') mode = 2;
     else if (act === 'hint') doHint();
+    else if (act === 'undo') { if (!won) { history.undo(); msgEl.textContent = ''; } }
     else if (act === 'restart') modal.hidden = false;
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
@@ -402,6 +409,7 @@ export function mountBattleships(root: HTMLElement, opts: BattleOptions): () => 
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', persist);
+    history.dispose();
     window.removeEventListener('pointerup', endDrag);
     window.removeEventListener('pointercancel', endDrag);
   };

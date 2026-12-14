@@ -300,7 +300,7 @@ export function showHelp(game: GameKey | null): void {
     el.innerHTML = `<div class="modal-card help-card">
       <h2>${game ? `${it.name}玩法` : '玩法介紹'}</h2>
       ${many ? `<div class="help-nav"><button class="btn btn-sub nav-btn" data-nav="-1" aria-label="上一個">‹</button><div class="help-page" aria-live="polite">${it.name}<small>${idx + 1} / ${items.length}</small></div><button class="btn btn-sub nav-btn" data-nav="1" aria-label="下一個">›</button></div>` : ''}
-      <div class="help-body">${it.html}</div>
+      <div class="help-body">${it.html}${it.html.includes('復原') ? '' : '<h3>復原</h3><p>「復原」可以回到上一步，不限次數；按住拖曳的一整筆算一步，用掉的提示次數不會退回。電腦可按 Z 或 Ctrl+Z。</p>'}</div>
       <div class="modal-btns"><button class="btn" data-close>關閉</button></div>
     </div>`;
   };

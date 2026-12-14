@@ -4,6 +4,7 @@ import { Saved, clearSaved, fmtTime, isEnabled, recordClear, saveProgress } from
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { winCardHtml } from './win';
+import { boardState, createUndo, UNDO_BTN } from './undo';
 
 export const KENKEN_HINTS = 3;
 
@@ -74,6 +75,7 @@ export function mountKenken(root: HTMLElement, opts: KenkenOptions): () => void 
       <div class="tools">
         <button class="btn btn-sub tb" data-act="note" aria-pressed="false"><i>✎</i><span>筆記</span></button>
         <button class="btn btn-sub tb" data-act="erase"><i>⌫</i><span>清除</span></button>
+        ${UNDO_BTN}
         <button class="btn btn-sub tb" data-act="hint"><i>💡</i><span>提示</span><b class="cnt">${hints}</b></button>
         <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
         ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
@@ -199,7 +201,10 @@ export function mountKenken(root: HTMLElement, opts: KenkenOptions): () => void 
     return bad;
   }
 
+  const history = createUndo(boardState([vals, notes], locked));
+
   function render(): void {
+    history.track();
     const bad = badCells();
     for (let i = 0; i < N; i++) {
       const inLine = selected >= 0 && i !== selected && (Math.floor(i / n) === Math.floor(selected / n) || i % n === selected % n);
@@ -290,6 +295,7 @@ export function mountKenken(root: HTMLElement, opts: KenkenOptions): () => void 
     finished = false;
     msgEl.textContent = '';
     clearSaved('kenken');
+    history.clear();
   }
 
   root.addEventListener('click', (e) => {
@@ -300,6 +306,7 @@ export function mountKenken(root: HTMLElement, opts: KenkenOptions): () => void 
     else if (act === 'note') noteMode = !noteMode;
     else if (act === 'erase') erase();
     else if (act === 'hint') doHint();
+    else if (act === 'undo') { if (!won) { history.undo(); msgEl.textContent = ''; } }
     else if (act === 'restart') modal.hidden = false;
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
@@ -347,5 +354,6 @@ export function mountKenken(root: HTMLElement, opts: KenkenOptions): () => void 
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', persist);
+    history.dispose();
   };
 }

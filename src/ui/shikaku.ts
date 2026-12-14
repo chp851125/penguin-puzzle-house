@@ -72,6 +72,7 @@ export function mountShikaku(root: HTMLElement, opts: CommonOptions & { resume?:
     snapshot: (secs, hints) => ({ d: opts.diff, n: opts.level, moves: boxes.map((x) => x.a * N + x.b + (x.locked ? N * N : 0)), secs, hints }),
     restart: () => { boxes = []; selected = -1; },
     act: (act) => { if (act === 'hint') doHint(); },
+    state: { get: () => JSON.stringify(boxes), set: (v) => { boxes = JSON.parse(v) as Box[]; } },
     render,
   });
 

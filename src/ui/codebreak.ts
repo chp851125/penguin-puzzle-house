@@ -60,6 +60,17 @@ export function mountCodebreak(root: HTMLElement, opts: CommonOptions & { resume
       else return false;
       return true;
     },
+    state: {
+      get: () => JSON.stringify([guesses, [...revealed], cur, solved]),
+      set: (v) => {
+        const [g, r, c, done] = JSON.parse(v) as [number[][], number[], number[], boolean];
+        guesses.splice(0, guesses.length, ...g);
+        revealed.clear();
+        r.forEach((k) => revealed.add(k));
+        cur.splice(0, cur.length, ...c);
+        solved = done;
+      },
+    },
     render,
   });
 

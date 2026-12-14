@@ -5,6 +5,7 @@ import { GameId, NonoSaved, Saved, SokoSaved, clearSaved, fmtTime, isEnabled, re
 import { decorHtml } from './decor';
 import { askConfirm, guard } from './confirm';
 import { winCardHtml } from './win';
+import { BoardState, createUndo, UNDO_BTN } from './undo';
 
 export interface CommonOptions {
   puzzle: string;
@@ -30,6 +31,7 @@ export interface FrameSpec {
   restart: () => void; // 清空盤面（提示次數與時間由外框重設）
   act: (act: string, el: HTMLElement) => void; // 遊戲自己的按鈕
   key?: (e: KeyboardEvent) => boolean; // 處理了就回傳 true
+  state: BoardState; // 供復原用的盤面快照
   render: () => void; // 重畫盤面（最後要呼叫 frame.update()）
 }
 
@@ -63,6 +65,7 @@ export function mountFrame(root: HTMLElement, s: FrameSpec): Frame {
       ${s.pad ?? ''}
       <div class="tools">
         ${s.tools}
+        ${UNDO_BTN}
         <button class="btn btn-sub tb" data-act="hint"><i>💡</i><span>提示</span><b class="cnt">${hints}</b></button>
         <button class="btn btn-danger tb" data-act="restart"><i>↺</i><span>重來</span></button>
         ${opts.onNext ? '<button class="btn btn-sub tb" data-act="skip"><i>⏭</i><span>下一關</span></button>' : ''}
@@ -105,6 +108,8 @@ export function mountFrame(root: HTMLElement, s: FrameSpec): Frame {
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('pagehide', persist);
 
+  const history = createUndo(s.state);
+
   const frame: Frame = {
     box: root.querySelector<HTMLElement>('.sl-box')!,
     msg: (t) => { msgEl.textContent = t; },
@@ -116,6 +121,7 @@ export function mountFrame(root: HTMLElement, s: FrameSpec): Frame {
     hints: () => hints,
     won: () => won,
     update: () => {
+      history.track();
       won = s.isWon();
       winEl.hidden = !won;
       winTime.textContent = `用時 ${fmtTime(secs)}`;
@@ -135,6 +141,7 @@ export function mountFrame(root: HTMLElement, s: FrameSpec): Frame {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('pagehide', persist);
+      history.dispose();
     },
   };
 
@@ -150,6 +157,7 @@ export function mountFrame(root: HTMLElement, s: FrameSpec): Frame {
         .then((ok) => { if (ok) opts.onNext?.(); });
       return;
     }
+    else if (act === 'undo') { if (!won) { history.undo(); msgEl.textContent = ''; } }
     else if (act === 'cancel') modal.hidden = true;
     else if (act === 'confirm') {
       s.restart();
@@ -158,6 +166,7 @@ export function mountFrame(root: HTMLElement, s: FrameSpec): Frame {
       finished = false;
       msgEl.textContent = '';
       clearSaved(s.id);
+      history.clear();
       modal.hidden = true;
     } else {
       if (won) return;
