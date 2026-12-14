@@ -12,8 +12,8 @@ const PAUSE: Record<string, string> = { resume: 'Esc', next: 'Enter', prev: '←
 const LABEL_ONLY = new Set(['N', '⌫']);
 const LABEL_ONLY_ACT = new Set(['rot', 'flip']);
 
-// 過關視窗、標題列的返回與暫停、開始遊戲
-const TIP_ONLY = '.win-card button, [data-act="back"], .pause-btn, [data-act="start"]';
+// 過關視窗、暫停選單、標題列的返回與暫停、開始遊戲
+const TIP_ONLY = '.win-card button, .pause-btns button, [data-act="back"], .pause-btn, [data-act="start"]';
 
 const topModal = (): HTMLElement | null => {
   const all = document.querySelectorAll<HTMLElement>('.modal:not([hidden]):not(.dismissed)');
