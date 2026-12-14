@@ -69,5 +69,4 @@ export function openPause(a: PauseActions): void {
   });
   window.addEventListener('keydown', onKey, true);
   document.body.append(el);
-  el.querySelector<HTMLElement>('.pause-main')?.focus();
 }

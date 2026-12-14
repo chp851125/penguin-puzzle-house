@@ -311,7 +311,7 @@ export function mountKenken(root: HTMLElement, opts: KenkenOptions): () => void 
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
     else if (act === 'skip') {
-      void askConfirm(`這一關還沒過關，確定要直接進下一關嗎？${isEnabled() ? '本關進度會先保存。' : '紀錄是關閉的，進度不會保存。'}`, '下一關', '繼續玩')
+      void askConfirm(`這一關還沒過關，確定要直接進下一關嗎？${isEnabled() ? '本關進度會先保存。' : '紀錄是關閉的，進度不會保存。'}`, '下一關', '繼續玩', true)
         .then((ok) => { if (ok) opts.onNext?.(); });
       return;
     }

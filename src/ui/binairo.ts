@@ -54,6 +54,7 @@ export function mountBinairo(root: HTMLElement, opts: CommonOptions & { resume?:
       else if (k === 'ArrowRight') move(0, 1);
       else if (selected >= 0 && (k === '1' || k === 'b' || k === 'B')) paint(selected, cells[selected] === 1 ? 0 : 1);
       else if (selected >= 0 && (k === '2' || k === 'k' || k === 'K' || k === '0')) paint(selected, cells[selected] === 2 ? 0 : 2);
+      else if (selected >= 0 && k === ' ') paint(selected, cells[selected] === mode ? 0 : mode);
       else if (selected >= 0 && (k === 'Backspace' || k === 'Delete')) paint(selected, 0);
       else return false;
       return true;

@@ -1,5 +1,4 @@
 // 復原（回到上一步，不限次數）：比對盤面快照，有變動就記一步；滑鼠／手指按住期間的變動併成一步
-import { isModalOpen } from './help';
 
 export interface BoardState {
   get: () => string;
@@ -31,16 +30,9 @@ export function createUndo({ get, set }: BoardState) {
   };
   const down = (): void => { if (!held) commit(); held = true; };
   const up = (): void => { held = false; commit(); };
-  // Z／Ctrl+Z 等同按下復原鈕
-  const onKey = (e: KeyboardEvent): void => {
-    if ((e.key !== 'z' && e.key !== 'Z') || e.altKey || isModalOpen()) return;
-    e.preventDefault();
-    document.querySelector<HTMLElement>('.game [data-act="undo"]')?.click();
-  };
   window.addEventListener('pointerdown', down, true);
   window.addEventListener('pointerup', up);
   window.addEventListener('pointercancel', up);
-  document.addEventListener('keydown', onKey);
   return {
     /** 每次重畫盤面時呼叫 */
     track: (): void => { if (!held) commit(); },
@@ -59,7 +51,6 @@ export function createUndo({ get, set }: BoardState) {
       window.removeEventListener('pointerdown', down, true);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
-      document.removeEventListener('keydown', onKey);
     },
   };
 }

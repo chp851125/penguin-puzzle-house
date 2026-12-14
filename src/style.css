@@ -1319,3 +1319,12 @@ body:has(.title-screen) .stage { display: none; }
   .nono.jigsaw .side .tools { min-width: 0; gap: 4px; }
   .nono.jigsaw .side .tools .tb { width: 48px; flex-basis: 48px; }
 }
+
+/* 快捷鍵標示（src/ui/keys.ts）：按鈕右下角的小鍵帽，只在有滑鼠的電腦上顯示 */
+@media (hover: hover) and (pointer: fine) {
+  :where([data-key]) { position: relative; }
+  [data-key]::after { content: attr(data-key); position: absolute; right: -5px; bottom: -7px; z-index: 2; min-width: 16px; padding: 0 4px; border: 1.5px solid var(--ink); border-bottom-width: 3px; border-radius: 5px; background: #fff; color: var(--ink); font-size: 10px; font-weight: 700; line-height: 13px; text-align: center; pointer-events: none; }
+  [data-key]::after { bottom: -9px; }
+  /* 工具磚：鍵帽放圖示左上角，不壓到名稱（右上角是提示次數） */
+  .tools .tb.art[data-key]::after { top: -5px; bottom: auto; right: auto; left: calc(50% - 31px); }
+}

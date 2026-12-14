@@ -10,7 +10,7 @@ export const guard = {
 
 let openDialog: HTMLElement | null = null;
 
-export function askConfirm(msg: string, okText = '確定', cancelText = '取消'): Promise<boolean> {
+export function askConfirm(msg: string, okText = '確定', cancelText = '取消', enterOk = false): Promise<boolean> {
   openDialog?.remove();
   return new Promise((resolve) => {
     const el = document.createElement('div');
@@ -19,7 +19,7 @@ export function askConfirm(msg: string, okText = '確定', cancelText = '取消'
     el.setAttribute('aria-modal', 'true');
     el.innerHTML = `<div class="modal-card"><p>${msg}</p><div class="modal-btns">
       <button class="btn btn-sub" data-v="0">${cancelText}</button>
-      <button class="btn btn-danger" data-v="1">${okText}</button></div></div>`;
+      <button class="btn btn-danger" data-v="1"${enterOk ? ' data-enter' : ''}>${okText}</button></div></div>`;
     const done = (v: boolean): void => {
       document.removeEventListener('keydown', onKey, true);
       el.remove();
@@ -36,6 +36,6 @@ export function askConfirm(msg: string, okText = '確定', cancelText = '取消'
     document.addEventListener('keydown', onKey, true);
     document.body.append(el);
     openDialog = el;
-    el.querySelector<HTMLElement>('button')?.focus();
+    el.querySelector<HTMLElement>(enterOk ? '[data-v="1"]' : 'button')?.focus();
   });
 }

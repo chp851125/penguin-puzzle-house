@@ -86,7 +86,7 @@ export function mountPentomino(root: HTMLElement, opts: CommonOptions & { resume
       else if (act === 'hint') doHint();
     },
     key: (e) => {
-      const f = /^r$/i.test(e.key) ? rotateO : /^f$/i.test(e.key) ? flipO : null;
+      const f = /^z$/i.test(e.key) ? rotateO : /^x$/i.test(e.key) ? flipO : null;
       if (f && drag) turnDrag(f);
       else if (f) turn(selected, f);
       else return false;

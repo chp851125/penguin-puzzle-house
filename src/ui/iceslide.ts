@@ -269,7 +269,7 @@ export function mountIceSlide(root: HTMLElement, opts: IceOptions): () => void {
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
     else if (act === 'skip') {
-      void askConfirm(`這一關還沒過關，確定要直接進下一關嗎？${isEnabled() ? '本關進度會先保存。' : '紀錄是關閉的，進度不會保存。'}`, '下一關', '繼續玩')
+      void askConfirm(`這一關還沒過關，確定要直接進下一關嗎？${isEnabled() ? '本關進度會先保存。' : '紀錄是關閉的，進度不會保存。'}`, '下一關', '繼續玩', true)
         .then((ok) => { if (ok) opts.onNext?.(); });
       return;
     }
@@ -314,7 +314,7 @@ export function mountIceSlide(root: HTMLElement, opts: IceOptions): () => void {
     if (e.ctrlKey || e.metaKey || e.altKey || won) return;
     if (!modal.hidden) { if (e.key === 'Escape') modal.hidden = true; return; }
     if (e.key in KEYS) move(KEYS[e.key]);
-    else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') { undo(); msgEl.textContent = ''; render(); }
+    else if (e.key === 'Backspace') { undo(); msgEl.textContent = ''; render(); }
     else return;
     e.preventDefault();
   };

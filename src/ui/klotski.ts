@@ -248,7 +248,7 @@ export function mountKlotski(root: HTMLElement, opts: KlotskiOptions): () => voi
     else if (act === 'back' || act === 'levels') return opts.onBack();
     else if (act === 'next') return opts.onNext?.();
     else if (act === 'skip') {
-      void askConfirm(`這一關還沒過關，確定要直接進下一關嗎？${isEnabled() ? '本關進度會先保存。' : '紀錄是關閉的，進度不會保存。'}`, '下一關', '繼續玩')
+      void askConfirm(`這一關還沒過關，確定要直接進下一關嗎？${isEnabled() ? '本關進度會先保存。' : '紀錄是關閉的，進度不會保存。'}`, '下一關', '繼續玩', true)
         .then((ok) => { if (ok) opts.onNext?.(); });
       return;
     }
@@ -306,7 +306,7 @@ export function mountKlotski(root: HTMLElement, opts: KlotskiOptions): () => voi
     } else if (e.key === ' ') {
       const order = pieces.map((p) => p.at).sort((a, b) => a - b);
       selected = order.find((a) => a > selected) ?? order[0];
-    } else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') { undo(); msgEl.textContent = ''; }
+    } else if (e.key === 'Backspace') { undo(); msgEl.textContent = ''; }
     else return;
     e.preventDefault();
     render();
