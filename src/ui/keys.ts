@@ -1,5 +1,5 @@
 // 按鈕的鍵盤快捷鍵（所有畫面共用）：按鍵＝點下對應按鈕，按鈕旁用 data-key 標出按鍵（電腦版才顯示，見 style.css）
-// TIP_ONLY 的按鈕不畫鍵帽，改在滑鼠移上去的提示文字說明
+// 只有遊戲中右側的工具畫鍵帽，其他按鈕改在滑鼠移上去的提示文字說明
 // 對話框開著時只找最上層對話框裡的按鈕；否則找目前畫面上的按鈕
 
 const ACT: Record<string, string> = {
@@ -11,9 +11,6 @@ const PAUSE: Record<string, string> = { resume: 'Esc', next: 'Enter', prev: '←
 // 只標按鍵、實際動作由各遊戲自己的鍵盤處理（拖曳中旋轉、清除時跳格等需要遊戲狀態）
 const LABEL_ONLY = new Set(['N', '⌫']);
 const LABEL_ONLY_ACT = new Set(['rot', 'flip']);
-
-// 過關視窗、暫停選單、標題列的返回與暫停、開始遊戲
-const TIP_ONLY = '.win-card button, .pause-btns button, [data-act="back"], .pause-btn, [data-act="start"]';
 
 const topModal = (): HTMLElement | null => {
   const all = document.querySelectorAll<HTMLElement>('.modal:not([hidden]):not(.dismissed)');
@@ -76,9 +73,10 @@ function onKey(e: KeyboardEvent): void {
 function label(): void {
   for (const b of document.querySelectorAll<HTMLElement>('button')) {
     const k = keyOf(b);
-    if (k && !b.matches(TIP_ONLY)) b.dataset.key = k;
+    const cap = !!b.closest('.game .side');
+    if (k && cap) b.dataset.key = k;
     else delete b.dataset.key;
-    if (k && b.matches(TIP_ONLY) && !b.title) b.title = `快捷鍵：${k}`;
+    if (k && !cap && !b.title) b.title = `快捷鍵：${k}`;
   }
 }
 

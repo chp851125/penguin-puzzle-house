@@ -52,7 +52,6 @@ export function openPause(a: PauseActions): void {
       <button class="btn btn-sub" data-p="levels">回選關</button>
       <button class="btn btn-sub" data-p="lobby">回大廳</button>
     </div>
-    <p class="pause-key">按 Esc 繼續</p>
   </div>`;
   el.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
