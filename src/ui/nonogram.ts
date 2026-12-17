@@ -174,6 +174,11 @@ export function mountNonogram(root: HTMLElement, opts: NonoOptions): () => void 
       el.classList.toggle('locked', locked.has(i));
       el.classList.toggle('selected', i === selected);
     });
+    const sr = selected >= 0 ? Math.floor(selected / n) : -1;
+    const sc = selected >= 0 ? selected % n : -1;
+    cellEls.forEach((el, i) => el.classList.toggle('hl', sr >= 0 && (Math.floor(i / n) === sr || i % n === sc)));
+    rowEls.forEach((el, r) => el.classList.toggle('hl', r === sr));
+    colEls.forEach((el, c) => el.classList.toggle('hl', c === sc));
     for (let r = 0; r < n; r++) {
       const line = cells.slice(r * n, r * n + n).map((v) => (v === 1 ? 1 : 0));
       markClue(rowEls[r], line, rowLine(r), rowClues[r]);
