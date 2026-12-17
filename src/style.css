@@ -462,8 +462,7 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .ng-cell.cross::after { transform: rotate(-45deg); }
 .ng-cell.auto::before, .ng-cell.auto::after { opacity: 0.45; } /* 自動打叉比自己打的淡 */
 .ng-cell.selected { box-shadow: inset 0 0 0 3px #ffc94d; }
-.ng-cell.hl { background-image: linear-gradient(rgba(255, 201, 77, 0.38), rgba(255, 201, 77, 0.38)); } /* 所選格的整列、整行底色 */
-.ng-clue.hl { background: rgba(255, 201, 77, 0.55); border-radius: 8px; }
+.ng-clue.hl { background: #ffc94d; border-radius: 8px; } /* 只標示所選格對應的列／行提示，不改盤面格子顏色 */
 
 /* 數迴：SVG 盤面，沿用數織的版面與工具列 */
 .sl-box { --W: min(100cqw, max(300px, calc(100dvh - 260px))); width: var(--W); }
