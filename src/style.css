@@ -90,7 +90,8 @@ body {
 .game-title { margin: 4px 0; text-align: center; font-size: 22px; }
 .board {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: repeat(9, minmax(0, 1fr));
   width: min(100%, max(280px, calc(100dvh - 300px)));
   margin: 0 auto;
   aspect-ratio: 1;
