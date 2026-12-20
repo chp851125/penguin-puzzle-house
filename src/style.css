@@ -548,6 +548,7 @@ body.drag-scrolling, body.drag-scrolling * { cursor: grabbing !important; }
 .nono .topbar .timer { margin: 0; background: var(--butter); border: 2px solid var(--ink); border-radius: var(--radius-pill); padding: 3px 14px; font-size: 18px; font-weight: 800; }
 .nono .topbar .hint-msg { margin: 0; flex: 0 0 100%; min-height: 2em; box-sizing: border-box; text-align: center; font-size: 18px; font-weight: 700; line-height: 1.3; color: var(--ink); padding: 3px 12px; border-radius: var(--radius-pill); border: 2px solid transparent; }
 .nono .topbar .hint-msg:not(:empty) { background: var(--butter); border-color: var(--ink); }
+.starbattle .topbar .hint-msg:empty::before { content: attr(data-rule); color: var(--ink-soft); }
 .nono .tools { display: flex; flex-wrap: nowrap; gap: 8px; }
 .nono .tools .tb { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 56px; min-height: 56px; padding: 4px 2px; border-radius: 16px; font-size: 12px; line-height: 1.1; flex: 0 0 auto; }
 .nono .tools .tb i { font-style: normal; font-size: 20px; line-height: 1.1; }
