@@ -69,7 +69,7 @@ export function mountStarBattle(root: HTMLElement, opts: StarOptions): () => voi
 
   root.innerHTML = `
     <main class="game nono starbattle">
-      <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${opts.title}</h2><span class="timer" aria-label="計時">00:00</span><p class="hint-msg" aria-live="polite"></p></div>
+      <div class="topbar"><button class="btn btn-sub back" data-act="back">← 選關</button><h2 class="game-title">${opts.title}</h2><span class="timer" aria-label="計時">00:00</span><p class="hint-msg" aria-live="polite" data-rule="每列、每行、每個色塊，各放 ${k} 顆星"></p></div>
       <div class="ng-wrap"><div class="sl-box"></div></div>
       <div class="side">
       <div class="tools">
